@@ -245,15 +245,16 @@ public class PvpDimensions implements ModInitializer {
 	private static void promoteArenaButtons() {
 		// A Pandorical before 15.17 sends {players} as typed, so there inviting stays a command.
 		java.util.List<ActionMenuApi.Button> buttons = new java.util.ArrayList<>(java.util.List.of(
-			ActionMenuApi.Button.runs("minecraft:iron_sword", "Arenas", "pvp"),
+			ActionMenuApi.Button.runs("minecraft:iron_sword", "All arenas", "pvp"),
 			ActionMenuApi.Button.runs("minecraft:oak_door", "Join", "pvp join")));
 		if (PandoricalVersion.atLeast("15.17.0")) buttons.add(ActionMenuApi.Button.runs("minecraft:player_head", "Invite", "pvp invite {players}"));
 		buttons.addAll(java.util.List.of(
 			ActionMenuApi.Button.runs("minecraft:chest", "Loadout", "pvp loadout"),
-			ActionMenuApi.Button.runs("minecraft:bell", "Begin", "pvp begin"),
-			ActionMenuApi.Button.runs("minecraft:iron_door", "Leave", "pvp leave"),
-			ActionMenuApi.Button.runs("minecraft:map", "Demos", "pvp demos")));
+			ActionMenuApi.Button.runs("minecraft:lime_banner", "Begin", "pvp begin"),
+			ActionMenuApi.Button.runs("minecraft:iron_door", "Leave", "pvp leave")));
 		PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":arena", "Arena", buttons);
+		// Every mod's demo, not the arena's: on the server's menu, beside Mods.
+		PandoricalApi.actionMenus().suggestButton(ActionMenuApi.Button.runs("minecraft:map", "Demos", "pvp demos"));
 
 		PandoricalApi.commandHelp().describe("/pvp", "Open the arena menu.");
 		PandoricalApi.commandHelp().describe("/pvp join", "Pick an arena that is running to join; with its name, go straight in.");
