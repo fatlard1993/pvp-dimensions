@@ -29,7 +29,13 @@
     "pandorical": ">=15.39.0"
   },
   "suggests": {
-    "pinata": "*"
+    "pinata": "*",
+    "chest-utils": "*",
+    "dead-heads": "*",
+    "loot-ender": "*",
+    "spawn-lock-justfatlard": "*",
+    "baby-skeletons-justfatlard": "*",
+    "beets-bears-justfatlard": "*"
   },
   "custom": {
     "modmenu": {
