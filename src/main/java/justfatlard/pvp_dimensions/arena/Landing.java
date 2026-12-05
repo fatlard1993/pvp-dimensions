@@ -92,12 +92,22 @@ public final class Landing {
 		for (Runnable go : ready) go.run();
 	}
 
-	/** The server is stopping: everyone still waiting goes now, the ground loaded on the spot. */
+	/**
+	 * The server is stopping: everyone still waiting goes now, the ground loaded on the spot. One
+	 * trip that throws is logged and the rest still go, so nobody after it is left where they were
+	 * nor anything the stop clears after this left uncleared.
+	 */
 	static void flush() {
 		List<Runnable> all = new ArrayList<>();
 		for (Waiting wait : waiting.values()) all.add(wait.go());
 		waiting.clear();
-		for (Runnable go : all) go.run();
+		for (Runnable go : all) {
+			try {
+				go.run();
+			} catch (RuntimeException e) {
+				PvpDimensions.LOGGER.error("A player waiting for their ground could not be sent on as the server stopped", e);
+			}
+		}
 	}
 
 	/** The trip to this spot, made safe; null where there is nowhere safe to stand near it. */

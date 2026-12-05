@@ -200,7 +200,11 @@ public final class Arenas {
 	}
 
 	public static void stopping(MinecraftServer server) {
-		Landing.flush();
+		try {
+			Landing.flush();
+		} catch (RuntimeException e) {
+			PvpDimensions.LOGGER.error("Players waiting for their ground could not all be sent on as the server stopped", e);
+		}
 		for (ServerBossEvent bar : bars.values()) bar.removeAllPlayers();
 		bars.clear();
 		preparing.clear();
