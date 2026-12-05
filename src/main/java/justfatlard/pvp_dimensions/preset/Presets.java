@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import com.google.gson.Gson;
@@ -29,6 +30,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -61,6 +63,17 @@ public final class Presets {
 	private static HolderLookup.@Nullable Provider registries;
 	private static @Nullable MinecraftServer running;
 	private static final String TERRAIN_SUFFIX = ".terrain";
+	/**
+	 * Every write and delete of the folder, one after another off the server thread, so a preset
+	 * saved then deleted (or saved twice) lands on disk in that order. Only ever replaced on the
+	 * server thread; joined when the server stops and before the folder is read.
+	 */
+	private static CompletableFuture<Void> writing = CompletableFuture.completedFuture(null);
+
+	@FunctionalInterface
+	private interface FileWork {
+		void run() throws IOException;
+	}
 
 	public static Path folder() {
 		return FabricLoader.getInstance().getConfigDir().resolve("pvp-dimensions").resolve("presets");
@@ -72,6 +85,7 @@ public final class Presets {
 	}
 
 	public static void load(MinecraftServer server) {
+		settle();
 		running = server;
 		registries = server.registryAccess();
 		adoptOldShared();
@@ -83,7 +97,10 @@ public final class Presets {
 		}
 	}
 
-	/** Read the folder, whatever is in it: the one time it is asked, at startup. */
+	/**
+	 * Read the folder, whatever is in it: the one time it is asked, at startup, before the server
+	 * ticks, which is why it reads on the server thread while saving does not.
+	 */
 	private static void reread() {
 		byId.clear();
 		lacking.clear();
@@ -172,14 +189,47 @@ public final class Presets {
 		String key = id != null ? id : freshId(preset.name);
 		byId.put(key, copy(preset));
 		lacking.put(key, List.of());
-		try {
-			Files.createDirectories(folder());
-			Files.writeString(folder().resolve(key + ".json"), GSON.toJson(writeFile(preset)), StandardCharsets.UTF_8);
-			keepGround(key, preset);
-		} catch (IOException e) {
-			PvpDimensions.LOGGER.error("Preset {} could not be saved", key, e);
-		}
+		// Made here, where the registries and the preset are safe to read; only the bytes go off the thread.
+		String text = GSON.toJson(writeFile(preset));
+		Path folder = folder();
+		@Nullable Path ground = preset.source == Preset.Source.SAVED && !preset.saved.isEmpty() ? SavedTerrains.folder(preset.saved) : null;
+		queue("Preset " + key + " could not be saved", () -> {
+			Files.createDirectories(folder);
+			writeWhole(folder.resolve(key + ".json"), text);
+		});
+		if (ground != null) queue("The ground for preset " + key + " could not be kept beside it", () -> keepGround(folder, key, ground));
 		return key;
+	}
+
+	/** File work put at the end of the line, off the server thread; what it throws is logged as {@code failed}. */
+	private static void queue(String failed, FileWork work) {
+		writing = writing.thenRunAsync(() -> {
+			try {
+				work.run();
+			} catch (IOException | RuntimeException e) {
+				PvpDimensions.LOGGER.error("{}", failed, e);
+			}
+		}, Util.ioPool());
+	}
+
+	/** Every queued write down: when the server stops, and before the folder is read. */
+	public static void settle() {
+		writing.join();
+	}
+
+	/** Through a file beside it moved into place, so a crash mid-write leaves the last save whole. */
+	private static void writeWhole(Path file, String text) throws IOException {
+		Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+		Files.writeString(temporary, text, StandardCharsets.UTF_8);
+		move(temporary, file);
+	}
+
+	private static void move(Path from, Path to) throws IOException {
+		try {
+			Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+		} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+			Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		}
 	}
 
 	/**
@@ -211,17 +261,20 @@ public final class Presets {
 	 * <p>So the pair of files is the whole preset and copying them is the whole move. Written once
 	 * and then left alone: the ground does not change under a preset, and copying it on every edit
 	 * would make saving a name change cost megabytes.
+	 *
+	 * <p>Copied into a folder of its own first and moved into place whole, since a copy cut short
+	 * where the finished one goes would be taken for finished and never made again.
 	 */
-	private static void keepGround(String id, Preset preset) {
-		if (preset.source != Preset.Source.SAVED || preset.saved.isEmpty()) return;
-		Path beside = folder().resolve(id + TERRAIN_SUFFIX);
-		if (Files.exists(beside)) return;
-		Path from = SavedTerrains.folder(preset.saved);
-		if (from == null || !Files.isDirectory(from)) return;
+	private static void keepGround(Path folder, String id, Path from) throws IOException {
+		Path beside = folder.resolve(id + TERRAIN_SUFFIX);
+		if (Files.exists(beside) || !Files.isDirectory(from)) return;
+		Path copying = folder.resolve(id + TERRAIN_SUFFIX + ".copying");
+		if (Files.exists(copying)) deleteTree(copying);
+		Needs.copyTree(from, copying);
 		try {
-			Needs.copyTree(from, beside);
-		} catch (IOException e) {
-			PvpDimensions.LOGGER.error("The ground for preset {} could not be kept beside it", id, e);
+			Files.move(copying, beside, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+		} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+			Files.move(copying, beside);
 		}
 	}
 
@@ -289,15 +342,14 @@ public final class Presets {
 	public static boolean delete(String id) {
 		if (byId.remove(id) == null) return false;
 		lacking.remove(id);
-		try {
-			Files.deleteIfExists(folder().resolve(id + ".json"));
+		Path folder = folder();
+		queue("Preset " + id + " could not be deleted", () -> {
+			Files.deleteIfExists(folder.resolve(id + ".json"));
 			// The ground kept beside it goes too, or the folder fills with the maps of presets
 			// nobody has any more.
-			Path ground = folder().resolve(id + TERRAIN_SUFFIX);
+			Path ground = folder.resolve(id + TERRAIN_SUFFIX);
 			if (Files.isDirectory(ground)) deleteTree(ground);
-		} catch (IOException e) {
-			PvpDimensions.LOGGER.error("Preset {} could not be deleted", id, e);
-		}
+		});
 		return true;
 	}
 
