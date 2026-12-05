@@ -91,8 +91,13 @@ public final class SavedTerrains {
 		known.clear();
 		try {
 			Files.createDirectories(root);
+			try {
+				recover(root);
+			} catch (IOException e) {
+				PvpDimensions.LOGGER.error("Saved terrains cut short mid-save could not be put right", e);
+			}
 			try (Stream<Path> folders = Files.list(root)) {
-				for (Path folder : folders.filter(Files::isDirectory).toList()) {
+				for (Path folder : folders.filter(Files::isDirectory).filter(folder -> !leftover(folder)).toList()) {
 					Path meta = folder.resolve("meta.json");
 					if (!Files.exists(meta)) continue;
 					try {
@@ -139,12 +144,33 @@ public final class SavedTerrains {
 		return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]+", "_");
 	}
 
+	/** Beside a terrain's folder while its new copy is written; never a name {@link #clean} can make. */
+	private static final String WRITING = ".writing";
+	/** Beside a terrain's folder for the moment the new copy takes its place. */
+	private static final String REPLACED = ".replaced";
 	/**
-	 * Copy an arena's blocks into a new saved terrain and write the files off the server thread.
+	 * The folders of terrains being saved now, so two saves of one never write into the same
+	 * folder, nor {@link #recover} clear one still being written. Forgotten when the server stops,
+	 * since a save whose job the stop dropped never finishes to let go of its own.
+	 */
+	private static final java.util.Set<Path> saving = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+	/** When the server has stopped. */
+	public static void clear() {
+		saving.clear();
+	}
+
+	/**
+	 * Copy an arena's blocks into a saved terrain and write the files off the server thread.
 	 * Each chunk is copied whole in one tick, which is only a copy of its block arrays, so that a
 	 * door or anything else standing in it is never caught half changed; turning that copy into a
 	 * file happens off the server thread. {@code done} hears the count of chunks written once every
 	 * file is down, or -1 on failure.
+	 *
+	 * <p>The files go into a folder beside the terrain's own, which takes its place only once every
+	 * one of them is down, so a terrain saved over keeps its last copy whole until the new one is:
+	 * a crash, a stop or a failed chunk partway through leaves the old one as it was. See
+	 * {@link #recover} for a crash in the moment between the two.
 	 */
 	public static void save(ServerLevel level, Footprint footprint, String name, String biome, int surfaceY, int highestY, int wallTop,
 			java.util.function.IntConsumer done) {
@@ -154,22 +180,27 @@ public final class SavedTerrains {
 		}
 		String clean = clean(name);
 		Path folder = root.resolve(clean);
-		try {
-			if (Files.exists(folder)) {
-				try (Stream<Path> old = Files.walk(folder)) {
-					old.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
-				}
-			}
-			Files.createDirectories(folder);
-		} catch (IOException e) {
-			PvpDimensions.LOGGER.error("Saved terrain {} could not be started", clean, e);
+		if (!saving.add(folder)) {
+			PvpDimensions.LOGGER.warn("Saved terrain {} is already being saved", clean);
 			done.accept(-1);
 			return;
 		}
+		Path writing = root.resolve(clean + WRITING);
+		Path replaced = root.resolve(clean + REPLACED);
+		MinecraftServer server = level.getServer();
+		java.util.concurrent.atomic.AtomicBoolean failed = new java.util.concurrent.atomic.AtomicBoolean();
+		CompletableFuture<Void> started = CompletableFuture.runAsync(() -> {
+			try {
+				deleteTree(writing);
+				Files.createDirectories(writing);
+			} catch (IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+		}, Util.ioPool());
 
 		AtomicInteger next = new AtomicInteger();
 		int total = footprint.chunks() * footprint.chunks();
-		List<CompletableFuture<Void>> writing = new ArrayList<>(total);
+		List<CompletableFuture<Void>> chunks = new ArrayList<>(total);
 		Jobs.add(() -> {
 			int index = next.getAndIncrement();
 			if (index >= total) {
@@ -181,36 +212,123 @@ public final class SavedTerrains {
 				json.addProperty("surface_y", meta.surfaceY());
 				json.addProperty("highest_y", meta.highestY());
 				json.addProperty("wall_top", meta.wallTop());
-				CompletableFuture.allOf(writing.toArray(CompletableFuture[]::new)).thenRunAsync(() -> {
-					try {
-						Files.writeString(folder.resolve("meta.json"), GSON.toJson(json), StandardCharsets.UTF_8);
-						level.getServer().execute(() -> {
-							known.put(clean, meta);
-							done.accept(total);
-						});
-					} catch (IOException e) {
-						PvpDimensions.LOGGER.error("Saved terrain {} could not be finished", clean, e);
-						level.getServer().execute(() -> done.accept(-1));
+				List<CompletableFuture<Void>> all = new ArrayList<>(chunks);
+				all.add(started);
+				CompletableFuture.allOf(all.toArray(CompletableFuture[]::new)).handleAsync((ignored, thrown) -> {
+					boolean ok = thrown == null && !failed.get();
+					if (ok) {
+						try {
+							Files.writeString(writing.resolve("meta.json"), GSON.toJson(json), StandardCharsets.UTF_8);
+							replace(writing, folder, replaced);
+						} catch (IOException | RuntimeException e) {
+							PvpDimensions.LOGGER.error("Saved terrain {} could not be finished; the copy it had is kept", clean, e);
+							ok = false;
+						}
+					} else {
+						PvpDimensions.LOGGER.error("Saved terrain {} was not saved; the copy it had is kept", clean, thrown);
 					}
+					if (!ok) {
+						try {
+							deleteTree(writing);
+						} catch (IOException e) {
+							PvpDimensions.LOGGER.warn("Saved terrain {}'s unfinished copy could not be cleared", clean, e);
+						}
+					}
+					boolean saved = ok;
+					saving.remove(folder);
+					server.execute(() -> {
+						if (saved) known.put(clean, meta);
+						done.accept(saved ? total : -1);
+					});
+					return null;
 				}, Util.ioPool());
 				return true;
 			}
 			int i = index % footprint.chunks();
 			int j = index / footprint.chunks();
-			Snapshot snapshot = Snapshot.of(level, footprint.minChunkX() + i, footprint.minChunkZ() + j);
-			Path file = folder.resolve(i + "_" + j + ".nbt");
-			writing.add(CompletableFuture.supplyAsync(snapshot::toTag, Util.backgroundExecutor()).thenAcceptAsync(tag -> {
+			Path file = writing.resolve(i + "_" + j + ".nbt");
+			Snapshot snapshot;
+			try {
+				snapshot = Snapshot.of(level, footprint.minChunkX() + i, footprint.minChunkZ() + j);
+			} catch (RuntimeException e) {
+				PvpDimensions.LOGGER.error("Saved terrain chunk {} could not be copied", file, e);
+				failed.set(true);
+				return false;
+			}
+			chunks.add(CompletableFuture.supplyAsync(snapshot::toTag, Util.backgroundExecutor()).thenAcceptBothAsync(started, (tag, ignored) -> {
 				try {
 					NbtIo.writeCompressed(tag, file);
 				} catch (IOException e) {
-					PvpDimensions.LOGGER.error("Saved terrain chunk {} could not be written", file, e);
+					throw new java.io.UncheckedIOException(e);
 				}
 			}, Util.ioPool()).exceptionally(e -> {
-				PvpDimensions.LOGGER.error("Saved terrain chunk {} could not be made", file, e);
+				PvpDimensions.LOGGER.error("Saved terrain chunk {} could not be written", file, e);
+				failed.set(true);
 				return null;
 			}));
 			return false;
 		});
+	}
+
+	/**
+	 * The finished copy put in place of the old one: the old one moved aside, the new one moved in,
+	 * the old one deleted. Each move is one rename, and a folder can't be renamed over one with
+	 * files in it, hence the two.
+	 */
+	private static void replace(Path writing, Path folder, Path replaced) throws IOException {
+		deleteTree(replaced);
+		if (Files.exists(folder)) move(folder, replaced);
+		move(writing, folder);
+		deleteTree(replaced);
+	}
+
+	private static void move(Path from, Path to) throws IOException {
+		try {
+			Files.move(from, to, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+		} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+			Files.move(from, to);
+		}
+	}
+
+	private static void deleteTree(Path tree) throws IOException {
+		if (!Files.exists(tree)) return;
+		try (Stream<Path> walk = Files.walk(tree)) {
+			for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+		}
+	}
+
+	/** A folder a save writes beside a terrain's own, never a terrain. */
+	private static boolean leftover(Path folder) {
+		String name = folder.getFileName().toString();
+		return name.endsWith(WRITING) || name.endsWith(REPLACED);
+	}
+
+	/**
+	 * What a save cut short left behind, put right before the terrains are read. A terrain whose
+	 * folder is missing beside one moved aside was stopped between the two moves of
+	 * {@link #replace}: the new copy goes in if it was finished (its meta is written last), the old
+	 * one back otherwise. Whatever is left of either is deleted.
+	 */
+	private static void recover(Path root) throws IOException {
+		List<Path> leftovers;
+		try (Stream<Path> folders = Files.list(root)) {
+			leftovers = folders.filter(Files::isDirectory).filter(SavedTerrains::leftover).toList();
+		}
+		for (Path leftover : leftovers) {
+			String file = leftover.getFileName().toString();
+			String name = file.substring(0, file.lastIndexOf('.'));
+			Path folder = root.resolve(name);
+			if (saving.contains(folder)) continue;
+			Path writing = root.resolve(name + WRITING);
+			Path replaced = root.resolve(name + REPLACED);
+			if (!Files.exists(folder)) {
+				if (Files.exists(writing.resolve("meta.json"))) move(writing, folder);
+				else if (Files.exists(replaced)) move(replaced, folder);
+				if (Files.exists(folder)) PvpDimensions.LOGGER.warn("Saved terrain {} was put back after a save that was cut short", name);
+			}
+			deleteTree(writing);
+			deleteTree(replaced);
+		}
 	}
 
 	/**

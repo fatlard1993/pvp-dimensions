@@ -102,6 +102,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(Arenas::stopping);
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
+			justfatlard.pvp_dimensions.world.SavedTerrains.clear();
 			server = null;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Arenas::tick);

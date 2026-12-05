@@ -201,7 +201,49 @@ public final class SavedGroundLays implements FabricClientGameTest {
 					}
 				}
 			});
+
+			savedOverKeepsWhole(server);
 		}
+	}
+
+	/**
+	 * Saving over a terrain swaps the new copy in whole, and a save stopped between moving the old
+	 * one aside and the new one in is put right at the next load rather than leaving no terrain.
+	 * Saving used to delete the old copy before writing the new one.
+	 */
+	private static void savedOverKeepsWhole(TestServerContext server) {
+		AtomicInteger again = new AtomicInteger(-2);
+		server.runOnServer(s -> {
+			Arena arena = Tables.arena(s);
+			SavedTerrains.save(Arenas.level(s, arena), arena.footprint(), NAME, "minecraft:plains",
+				arena.surfaceY, arena.highestY, arena.wallTop, again::set);
+			// The old copy is still whole while the new one is written.
+			check(java.nio.file.Files.exists(SavedTerrains.folder(NAME).resolve("0_0.nbt")), "saving over the terrain deleted it before the new copy was down");
+			file(0, 0);
+		});
+		server.waitFor(s -> again.get() != -2, 1200);
+
+		server.runOnServer(s -> {
+			check(again.get() == CHUNKS * CHUNKS, "saving over the terrain failed: " + again.get());
+			Path folder = SavedTerrains.folder(NAME);
+			Path writing = folder.resolveSibling(NAME + ".writing");
+			Path replaced = folder.resolveSibling(NAME + ".replaced");
+			check(!java.nio.file.Files.exists(writing) && !java.nio.file.Files.exists(replaced), "saving over the terrain left a folder beside it");
+			for (int i = 0; i < CHUNKS; i++) {
+				for (int j = 0; j < CHUNKS; j++) file(i, j);
+			}
+
+			// Cut short just after the old copy was moved aside: no terrain folder, the old one beside it.
+			try {
+				java.nio.file.Files.move(folder, replaced);
+			} catch (IOException e) {
+				throw new AssertionError("could not stage a save cut short", e);
+			}
+			SavedTerrains.load(s);
+			check(SavedTerrains.meta(NAME) != null, "a save cut short between its two moves lost the terrain");
+			check(java.nio.file.Files.isDirectory(folder) && !java.nio.file.Files.exists(replaced), "the old copy was not put back in its place");
+			file(0, 0);
+		});
 	}
 
 	/**
