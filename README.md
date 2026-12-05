@@ -1,6 +1,6 @@
 # PvP Dimensions
 
-Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, with a border round it. Everyone is invited with a button in chat, the empty obsidian frame beside you lights up as a way in, and when the time runs out everybody is sent back to where they came from.
+Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension made for arenas, with a border round it. Everyone is invited with a button in chat, the empty obsidian frame beside you lights up as a way in, and when the time runs out everybody is sent back to where they came from.
 
 ## Starting one
 
@@ -11,6 +11,8 @@ Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made 
 - Any settings the preset's admin let users change, such as how long it lasts or how big it is: set them for this game; the preset itself stays as it was.
 
 The ground takes a few seconds to make, and you are taken in the moment it is ready.
+
+With Pandorical, the **Arena** action menu has the everyday ones as buttons: **All arenas** (the menu), **Join**, **Invite**, **Loadout**, **Begin** and **Leave**.
 
 ## Who can
 
@@ -53,6 +55,7 @@ What the arena is won by before its time runs out. Whoever gets there first wins
 - **King of the hill**: a gold pad under a beacon's beam, in the middle or anywhere, that can't be broken. Every second one side has it to itself counts for that side; two sides on it at once is a fight, and counts for nobody. Whoever holds it glows. The first to a set time wins, or with none set, whoever held it longest when time is up. **The hill moves** somewhere new every few minutes, if you like.
 - **Banking** (teams): each team has a bank, a chest painted its colour that can't be broken, nor the block under it. What is in it is the team's score: every item worth what **points each** lists (a stack of five diamonds in the list makes each diamond worth five), anything not listed nothing. The richest bank when time is up wins, or the first to a set score. Gather, bring it home, and take from theirs if you can get at it.
 - **Race**: the first to stand on an emerald pad under a beacon's beam wins it, for themselves or their team. Everyone starts the same distance from it, on a ring round it, and comes back there after a death. The finish stands in the middle or anywhere, and is got to **across the ground**, **up a tower** by the ladder inside, **up in the sky**, twenty blocks over the ground with nothing under it but what you build, or **dug down to**, buried twelve blocks deep with sparks rising over it to show where.
+- **The odd one out**: everyone but one is told a place, the Village, the End City or another, and a part to play in it; the one left out is told only that they don't know. While the talking goes on everyone sits on a seat they can't walk off, asking each other about the place out loud. `/pvp accuse <player>` puts a name up, and `/pvp agree`, or **Agree** on the notice or in chat, backs it within twenty seconds; once more than half of those still standing back it, blades are out on anybody, for thirty seconds or until the first death. The one who didn't know going down wins it for everyone else; everyone who knew going down, or the clock running out with the odd one never found, wins it for them.
 - **The ball games** are played with a sulfur cube with a block inside. Hit it to kick it where you are looking, or walk into it to dribble; it can't be hurt, bucketed, sheared, lit or led away, and it stops against whoever it runs into. **The ball** is the block it swallowed, and plays the way that block does: dirt is the everyday ball, hay goes far, ice slides, iron hardly moves, honeycomb stops dead, magma burns whoever touches it, and planks are wild, bouncing most of the way across an arena from one kick. A ball nobody has touched for half a minute, out of everyone's reach, comes back to the middle.
 - **Soccer** (teams): each team has a goal at its own end, that can't be broken. **The goals** are **nets on the ground**, white posts and a net of the team's colour, or **lines to push it over**, counting it anywhere past the line. A goal counts for whoever touched the ball last, an own goal for the other side, and the ball goes back to the middle. The first to a set number of goals wins, or the most when time is up. **Balls** puts up to three in play at once, knocking into each other; each goal sends only that ball back.
 - **Keep-away**: one ball, no goals. It is yours, or your team's, from the moment you touch it until somebody else does, and every second it is yours counts. Whoever has it glows. The first to a set time wins, or whoever kept it longest.
@@ -69,6 +72,7 @@ What the arena is won by before its time runs out. Whoever gets there first wins
 - **Minesweeper** (teams): every team has the same size of field at its own end, twenty-two mines in twelve by twelve, and races to uncover every square without a mine. Right-click to uncover; crouch and right-click to flag. Numbers lie on the uncovered squares, and a square touching no mine opens up everything round it; right-click a number with all its flags down to uncover the rest of its neighbours. The first square of a field is never a mine. Every square uncovered is a point, and points add up across fields: uncover a mine and the field goes up, a few seconds later the team starts a new one, and the points already won are kept. Clearing a field wins outright; when time runs out, the most points wins.
 - **Landing hits**: what counts is a blow landing, not the harm it does, so it plays with fighting off. **What counts** is thrown things (a snowball fight), fists and blades (boxing), either, or **a kicked ball** (dodgeball): a ball somebody kicked hitting you hard is their hit. Teammates don't count. The first to a number of hits wins, or the most when time is up.
 - **Lives**, with any goal: each player's own or **one pool per team** (a free for all counts each player's own). A player out of lives watches as a spectator. With players fighting, the last player or team standing wins; side by side against the mobs, everyone out ends it. Lives bring a death back inside even when **Respawn inside** is off.
+- **Rounds**: one game, or best of two, three, five, seven or nine, played over with the same people and teams on the same ground, which is not made again between rounds (a colour takeover's paint is taken up). Most rounds won takes it, it stops once the rest can't change the answer, and a series that ends level is a draw.
 - **End with one side left**: once only one team, or one player, is still inside.
 - **Lasts** five minutes to a week, or for good. The time left is a bar at the top of the screen.
 
@@ -76,12 +80,11 @@ Colour takeover, destroying bases, banking, and a race up into the sky or down u
 
 **Prizes**: give a preset one prize, or several, and each win draws one of them at random and announces it to everyone inside. It is handed to each winner as they get home, on top of their own pack, so an arena that keeps things apart does not take it back; a winner who was dead or offline at the end gets it on the way back too. Where it costs something to join, the winners can share the pot as well (see Gear).
 
-**The preset itself**, at the bottom of the tab:
+**The preset itself**: its **Name** and **Picture** head the tab, and at the bottom are:
 
-- **Name**, **Picture**, and whether **users can start it**.
+- Whether **users can start it**.
 - **Users may change**: settings a user can set for their own game when they start this preset: how long it lasts, how big it is, teams, lives, kills to win, mobs to take down, divisions, how many mobs. They appear under the preset when a user picks it, and change that game only.
 - **This match**: the preset written out in plain sentences, made from it each time, so it can't drift from what the arena does.
-- **Share**: **Export**, for another server (above).
 
 ### Players
 
@@ -177,7 +180,9 @@ Demos never use up the arenas the server allows at once; they have their own lim
 | `/pvp join [arena]`, `/pvp leave` | anyone | In and out |
 | `/pvp begin`, `/pvp team <colour>` | host, players | Start the fight; pick a team in the waiting room, or just after arriving late |
 | `/pvp loadout [number]` | players | The loadout screen, or pick one |
-| `/pvp invite <names \| everyone> [arena]`, `/pvp light <arena>` | host, players | Invite more (to the arena you're in or host, unless named); light another frame |
+| `/pvp invite <names \| everyone> [arena]` | host, players | Invite more, to the arena you're in or host unless named |
+| `/pvp light <arena>` | host | Light another frame |
+| `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |
 | `/pvp end [arena]`, `/pvp list` | host, anyone | End one; list them |
 | `/pvp demos`, `/pvp demo <mod>` | anyone | Every mod's demo, played or not; play one, from home or from inside another |
 | `/pvp preset list \| show \| new \| copy \| delete` | admins | Presets; `new` on its own asks what kind of match, `new kind <KIND>` makes one straight off |
@@ -189,7 +194,7 @@ Demos never use up the arenas the server allows at once; they have their own lim
 
 ## Server settings
 
-In `config/pvp-dimensions/server.properties`, and on the mod's page of the Pandorical mod menu for ops: **arenas at once** (4), **arenas each user may run** (1), how many minutes a **waiting room** waits (15), whether to **offer mod demos** to players (on), and how many **demos at once** (8).
+In `config/pvp-dimensions/server.properties`, and on the mod's page of the Pandorical mod menu for ops: **arenas at once** (`max_arenas`, 4), **arenas each user may run** (`user_arenas`, 1), how many minutes a **waiting room** waits (`lobby_minutes`, 15), whether to **offer mod demos** to players (`onboarding`, 1 for on), and how many **demos at once** (`demo_arenas`, 8). Admins are not counted against the per-user limit.
 
 ## On screen
 

@@ -64,12 +64,15 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Balls.java`, `mixin/SulfurCubeMixin.java` | The sulfur cube balls the ball games are played with: finding them, who touched each last, fetching one back, who may hit which, and the balls knocking into each other every tick |
 | `arena/Soccer.java`, `arena/KeepAway.java`, `arena/HotPotato.java`, `arena/Golf.java`, `arena/Pool.java`, `arena/Battleship.java`, `arena/GuessWho.java`, `arena/Dodgeball.java`, `arena/Bowling.java` | The ball games: goals as nets or lines, one ball or several; the ball held; the fuse; the course; the table and its turns; the hidden fleets and the boards fired from; the galleries of suspects, their levers and the accusation; a ball as a hit; the lanes, the pins and the score sheet |
 | `arena/ConnectFour.java`, `arena/Mastermind.java`, `arena/Memory.java`, `arena/Minesweeper.java`, `arena/Turns.java`, `arena/Boards.java` | The board games played by right-clicking blocks: the frame and four in a row; the code boards and their pegs; the cards; the minefields and the numbers lying on them; whose turn it is, shared by every game taken in turns; where a board goes and its signs |
+| `arena/Spies.java`, `arena/Asks.java` | The odd one out: the cards, the seats, a name put up and backed, the scramble; Asks is the tray or chat question for a name, and for an invitation |
+| `arena/Hits.java` | Landing hits: a blow counted, not its harm |
+| `arena/Rounds.java` | Best of several: wiping a round, the series score, a takeover's paint taken up |
 | `arena/CopsRobbers.java` | Cops and robbers: the cops a third of the players, the jail and springing it, the vault, the hideout and the gold kept in play |
 | `arena/Banks.java`, `arena/TeamChests.java` | Banking's scores; who may open a team's chest, lockpicks and all |
 | `arena/Fees.java` | What it costs to join, the pot, and handing it out or back |
 | `arena/Horde.java` | The fallen as zombies on the mobs' side |
 | `arena/Weather.java`, `arena/Fog.java` | Each arena's own weather, told to its players; fog by how far the server lets a client draw |
-| `integration/ChestUtils.java`, `integration/LootEnder.java`, `integration/DeadHeads.java` | Painted team chests and no locking in arenas; picking a team's chest; each arena's head lock time. By reflection |
+| `integration/ChestUtils.java`, `integration/LootEnder.java`, `integration/DeadHeads.java`, `integration/SpawnLock.java` | Painted team chests and no locking in arenas; picking a team's chest; each arena's head lock time; nobody held at the spawn let into an arena or demo. By reflection |
 | `arena/Scoreboard.java`, `ui/GameHud.java` | The fight as a few lines for one player; drawn in the corner with Pandorical's HUD |
 | `arena/Loadouts.java`, `ui/PickScreen.java` | Kits to pick from, caps, swapping just after a spawn; the screen for a loadout and a late joiner's team |
 | `arena/GoalCompass.java` | A compass pointed at the goal, into Map++'s slot where it can go |
@@ -78,7 +81,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Powers.java` | Custom's flight and endless blocks, given on top of survival |
 | `arena/Traps.java` | Who put each block down, for crediting a trap's kill |
 | `arena/Moments.java` | The moments worth a cheer: kill bursts, long shots, assists, avenging, captures, the hill, waves, big game, surviving |
-| `preset/Sharing.java` | Exporting and importing presets, and the mods a preset needs |
+| `preset/Needs.java` | The mods a preset names beyond the game, and whether this server has them; sharing is copying the file |
 | `arena/GiantSmash.java` | The giant's one attack: a marked spot, cracking, then the smash that breaks it |
 | `arena/ZombieBreaks.java` | A stuck zombie banging through what's in its way, doors and trapdoors first, where the preset allows |
 | `arena/Waves.java` | Mobs in waves: sending each, counting what is left, what comes after the last |
@@ -149,6 +152,10 @@ server by itself as Tester, `./gradlew runSecondClient` a second as Tester2, for
 two: teams, the horde, a race, and `./gradlew runThirdClient` a third as Tester3, for what takes
 three: an assist, a teammate avenged. Start them after the server, from an up-to-date build: a
 build while the server runs replaces jars it is still reading classes from.
+
+`./gradlew runClientGameTest` runs the client gametests in `src/gametest`, listed in its
+`fabric.mod.json`: the ball and board games played through, the demos, saved ground, going home. The
+setup is Pandorical's shared `gametest.gradle`.
 
 ## Art
 
