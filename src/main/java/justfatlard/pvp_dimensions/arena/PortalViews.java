@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
-/** Exits seen through Pandorical's immersive portals, in a class of its own: it names types a Pandorical before 15.24.1 does not have. */
+/** Exits seen through Pandorical's immersive portals. */
 public final class PortalViews {
 	private PortalViews() {}
 
