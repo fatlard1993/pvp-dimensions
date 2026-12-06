@@ -3,6 +3,9 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.4": [
+      "A guide meets a demo's player, where npcd is installed."
+    ],
     "1.14.3": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "Saving a terrain over an old one keeps the old copy whole until the new one is written, so a crash or a stop partway through no longer loses it.",
