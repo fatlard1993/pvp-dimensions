@@ -84,6 +84,7 @@ public class PvpDimensions implements ModInitializer {
 		Access.init();
 		Visit.init();
 		justfatlard.pvp_dimensions.onboarding.Demos.register();
+		justfatlard.pvp_dimensions.integration.Guides.register();
 		ItemSessions.init();
 		Arenas.init();
 		ServerConfig.load();
@@ -100,6 +101,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.addPhaseOrdering(Event.DEFAULT_PHASE, STRAY_HEADS);
 		ServerLifecycleEvents.SERVER_STARTED.register(STRAY_HEADS, Arenas::forgetStrayHeads);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Arenas::stopping);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> justfatlard.pvp_dimensions.integration.Guides.stopping());
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
 			justfatlard.pvp_dimensions.world.SavedTerrains.clear();
@@ -160,6 +162,8 @@ public class PvpDimensions implements ModInitializer {
 			justfatlard.pvp_dimensions.arena.Loadouts.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Moments.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.onboarding.Demos.forget(handler.getPlayer().getUUID());
+			// A demo ended by its player logging out never sees them leave it: the guide goes now.
+			justfatlard.pvp_dimensions.integration.Guides.leave(handler.getPlayer());
 		});
 
 		// An ender chest is the one pack that is the same everywhere: in an arena that keeps

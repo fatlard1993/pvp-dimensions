@@ -15,9 +15,10 @@ import org.jspecify.annotations.Nullable;
  *                 rather than as soon as it is stepped into
  * @param preset   the arena it is played as, already made safe for a demo
  * @param hook     the mod's scripted steps, where it declared any
+ * @param guide    who meets the player there, where npcd is installed
  */
 public record Demo(String id, String name, String icon, List<String> about, boolean finishes, Preset preset,
-		@Nullable DemoHook hook) {
+		@Nullable DemoHook hook, Guide guide) {
 
 	/** "Fire Arrows demo"; a demo already named as one is not called a "demo demo". */
 	public static String title(String name) {

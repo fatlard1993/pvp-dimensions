@@ -166,6 +166,14 @@ public final class Demos {
 		Demo demo = of(arena);
 		if (demo == null) return;
 		Progress.enter(player, demo.id());
+		if (justfatlard.pvp_dimensions.integration.Guides.meets(player, demo)) {
+			// The guide explains it; one npcd would not make leaves them the kit and the chat after all.
+			if (justfatlard.pvp_dimensions.integration.Guides.meet(player, arena, demo)) {
+				call(demo, player, arena, DemoHook::arrived);
+				return;
+			}
+			justfatlard.pvp_dimensions.arena.Travel.equip(player, arena, true);
+		}
 		player.sendSystemMessage(Say.line(demo.title()).withStyle(net.minecraft.ChatFormatting.BOLD));
 		for (String line : demo.about()) Say.to(player, line);
 		Say.to(player, Say.line((demo.finishes() ? "Finish it to tick it off. " : "")
@@ -182,6 +190,7 @@ public final class Demos {
 		Demo demo = of(arena);
 		if (demo == null) return;
 		if (won) finish(player, demo);
+		justfatlard.pvp_dimensions.integration.Guides.leave(player);
 		call(demo, player, arena, DemoHook::left);
 		if (hopping.contains(player.getUUID())) return;
 		Demo next = next(player, demo.id());

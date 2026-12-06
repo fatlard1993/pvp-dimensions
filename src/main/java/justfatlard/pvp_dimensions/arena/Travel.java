@@ -148,7 +148,10 @@ public final class Travel {
 		boolean zombie = member.zombie && preset.hordeOn() && arena.phase == Arena.Phase.LIVE;
 		return new TeleportTransition(level, destination, Vec3.ZERO, player.getYRot(), 0, Set.of(), entity -> {
 			if (!(entity instanceof ServerPlayer arrived)) return;
-			if (equip) equip(arrived, arena, true);
+			// A demo's guide hands the kit over itself, where one will meet them.
+			boolean guided = !arena.demo.isEmpty()
+				&& justfatlard.pvp_dimensions.integration.Guides.meets(arrived, justfatlard.pvp_dimensions.onboarding.Demos.of(arena));
+			if (equip && !guided) equip(arrived, arena, true);
 			if (zombie) Horde.rise(arrived, arena, member);
 			Borders.send(arrived, arena);
 			Fog.show(arrived, arena);

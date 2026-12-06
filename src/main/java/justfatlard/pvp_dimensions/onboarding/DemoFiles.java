@@ -58,6 +58,7 @@ public final class DemoFiles {
 
 	static final String FILE = "pvp-dimensions/demo.json";
 	static final String TERRAIN = "pvp-dimensions/demo.terrain";
+	static final String GUIDE_SKIN = "pvp-dimensions/demo-guide.png";
 	/** Inside an installed copy of a demo's ground: the mod version it was copied from. */
 	private static final String STAMP = "demo_version.txt";
 
@@ -96,7 +97,7 @@ public final class DemoFiles {
 				List<String> lines = lines(about.get("about"));
 				if (lines.isEmpty() && !mod.getMetadata().getDescription().isBlank()) lines = List.of(mod.getMetadata().getDescription());
 				out.add(new Demo(id, name, string(about, "icon", preset.icon), lines,
-					about.has("finish") && about.get("finish").getAsBoolean(), preset, hooks.get(id)));
+					about.has("finish") && about.get("finish").getAsBoolean(), preset, hooks.get(id), guide(mod, about, name)));
 			} catch (Exception e) {
 				PvpDimensions.LOGGER.error("{}'s demo could not be read and was left out", id, e);
 			}
@@ -164,6 +165,19 @@ public final class DemoFiles {
 			}
 		}
 		return out;
+	}
+
+	/** The demo's guide, from its file's guide block and the skin beside it; a plain one without either. */
+	private static Guide guide(ModContainer mod, JsonObject about, String name) throws IOException {
+		JsonObject json = about.has("guide") && about.get("guide").isJsonObject() ? about.getAsJsonObject("guide") : new JsonObject();
+		Guide plain = Guide.plain(name);
+		Optional<Path> skin = mod.findPath(GUIDE_SKIN);
+		float scale = json.has("scale") ? json.get("scale").getAsFloat() : 1F;
+		if (!(scale > 0F)) throw new IOException("its guide's scale must be above nought");
+		return new Guide(string(json, "name", plain.name()), skin.isPresent() ? Files.readAllBytes(skin.get()) : null,
+			json.has("slim") && json.get("slim").getAsBoolean(),
+			json.has("model") ? json.get("model").getAsString() : null,
+			json.has("texture") ? json.get("texture").getAsString() : null, scale);
 	}
 
 	private static String string(JsonObject json, String key, String fallback) {
