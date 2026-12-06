@@ -3,6 +3,13 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.3": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+      "Saving a terrain over an old one keeps the old copy whole until the new one is written, so a crash or a stop partway through no longer loses it.",
+      "A player whose trip home fails as the server stops no longer keeps everyone after them from being sent home, nor the arenas' state from being cleared.",
+      "Saving or deleting a preset writes its file off the server thread and whole, so a big preset's ground being copied no longer stalls the server and a crash mid-save no longer leaves a torn file.",
+      "The arena menu's invite button and an exit's view of the gate you came by no longer ask which pandorical is running, since every one this loads beside has them."
+    ],
     "1.14.2": [
       "Names Chest Utils, Dead Heads, Loot Ender, Spawn Lock, Baby Skeletons and Beets Bears as the companions it works with, so a mod list shows them.",
       "Describes itself as arenas on fresh ground, naming a few of the games, since arenas share three dimensions rather than each having one."
