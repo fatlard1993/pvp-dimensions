@@ -24,10 +24,16 @@ import net.minecraft.server.level.ServerPlayer;
  *
  * <p>Demos are written by hand in other mods' jars, where a wrong id is dropped without a word; with
  * only this mod and the test mod loaded it plays the two of theirs, and loaded beside the whole suite
- * (fabric.addMods) it plays all of them. Every problem is gathered and reported together.
+ * (fabric.addMods) it checks all of them. Every problem is gathered and reported together.
+ *
+ * <p>Playing one takes seconds, and the suite has dozens: this mod's own demos are played every run, and a
+ * quarter of the others, rotating by the day, so each is played every four days. The icon and mob checks,
+ * which cost nothing, cover every demo every run. {@code -Dpvp_dimensions.every_demo=true} plays them all.
  */
 public final class EveryDemoPlays implements FabricClientGameTest {
 	private static final int TO_GO_LIVE = 2400;
+	/** How many runs it takes to play every other mod's demo once. */
+	private static final int ROTATION = 4;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -38,6 +44,8 @@ public final class EveryDemoPlays implements FabricClientGameTest {
 
 			List<String> ids = server.computeOnServer(s -> Demos.all().stream().map(Demo::id).toList());
 			List<String> problems = new ArrayList<>();
+			java.util.Set<String> played = played(ids, java.time.LocalDate.now().toEpochDay(), Boolean.getBoolean("pvp_dimensions.every_demo"));
+			System.out.println("[pvp-dimensions test] playing " + played.size() + " of " + ids.size() + " demos: " + played);
 			for (String id : ids) {
 				server.runOnServer(s -> {
 					Demo demo = Demos.get(id);
@@ -51,6 +59,9 @@ public final class EveryDemoPlays implements FabricClientGameTest {
 							&& !known(BuiltInRegistries.ENTITY_TYPE.keySet(), demo.preset().mobGoalKind)) {
 						problems.add(id + ": hunts " + demo.preset().mobGoalKind + ", which is no mob here");
 					}
+				});
+				if (!played.contains(id)) continue;
+				server.runOnServer(s -> {
 					connection.getServerPlayer().getInventory().clearContent();
 					Demos.play(connection.getServerPlayer(), id);
 				});
@@ -81,6 +92,15 @@ public final class EveryDemoPlays implements FabricClientGameTest {
 			}
 			if (!problems.isEmpty()) throw new AssertionError(problems.size() + " demo problems:\n  " + String.join("\n  ", problems));
 		}
+	}
+
+	/** This mod's own demos, and the share of the others whose turn it is today; or every one. */
+	static java.util.Set<String> played(List<String> ids, long day, boolean every) {
+		List<String> others = ids.stream().filter(id -> !id.startsWith("pvp-dimensions")).sorted().toList();
+		java.util.Set<String> played = new java.util.LinkedHashSet<>();
+		for (String id : ids) if (every || id.startsWith("pvp-dimensions")) played.add(id);
+		for (int i = 0; i < others.size(); i++) if (Math.floorMod(i - day, ROTATION) == 0) played.add(others.get(i));
+		return played;
 	}
 
 	/** Live, with the player inside, or false if it never got there in time. */
