@@ -71,6 +71,20 @@ public final class GuideMeets implements FabricClientGameTest {
 				check(!arena.preset.entryKit.isEmpty(), "this demo has no kit to hand over");
 				press(player, "answer:0");
 			});
+			// With Player Trade the kit is shown on its trade screen first: nothing until it is accepted there.
+			if (FabricLoader.getInstance().isModLoaded("player-trade")) {
+				server.waitFor(s -> {
+					String open = PandoricalApi.screensImpl().openScreenId(connection.getServerPlayer().getUUID());
+					// Trade screens are given random ids: the dialog gone and another screen up is the trade screen.
+					return open != null && !open.startsWith("pandorical_dialog:");
+				}, 40);
+				server.runOnServer(s -> {
+					ServerPlayer player = connection.getServerPlayer();
+					check(player.getInventory().isEmpty(), "the kit came before it was accepted on the trade screen");
+					press(player, "accept_btn");
+				});
+				System.out.println("[pvp-dimensions test] the kit was shown on the trade screen and accepted there");
+			}
 			server.waitFor(s -> !connection.getServerPlayer().getInventory().isEmpty(), 40);
 
 			server.runOnServer(s -> {

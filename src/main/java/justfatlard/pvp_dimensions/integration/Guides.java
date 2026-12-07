@@ -118,6 +118,8 @@ public final class Guides {
 		Meeting meeting = MEETINGS.remove(player.getUUID());
 		if (meeting == null) return;
 		PandoricalApi.dialogs().close(player);
+		// The kit still on the trade screen is not taken out of the demo.
+		if (!meeting.handed) PandoricalApi.trades().close(player);
 		remove(meeting.npc);
 	}
 
@@ -200,14 +202,28 @@ public final class Guides {
 		PandoricalApi.dialogs().open(player, new DialogApi.Dialog(demo.guide().name(), text, null, kit, icon, ways), (who, index) -> {
 			if (MEETINGS.get(who.getUUID()) != meeting) return;
 			if (offersKit && index == 0) {
-				meeting.handed = true;
-				Travel.equip(who, meeting.arena, true);
+				handOver(who, meeting);
 			} else if (index == first + 1) {
 				run(who, "pvp demos");
 			} else if (index == first + 2) {
 				run(who, "pvp leave");
 			}
 		});
+	}
+
+	/**
+	 * The kit, put on: shown first on Player Trade's screen where it is installed, so the player sees
+	 * what they are taking, then worn and carried as arriving would have given it. Turned down there,
+	 * the guide still offers it when clicked.
+	 */
+	private static void handOver(ServerPlayer player, Meeting meeting) {
+		List<ItemStack> kit = kitOf(player, meeting.arena).stacks().stream().filter(stack -> !stack.isEmpty()).toList();
+		java.util.function.Consumer<Boolean> taken = accepted -> {
+			if (!accepted || MEETINGS.get(player.getUUID()) != meeting || meeting.handed) return;
+			meeting.handed = true;
+			Travel.equip(player, meeting.arena, true);
+		};
+		if (kit.isEmpty() || !PandoricalApi.trades().show(player, Component.literal(meeting.demo.guide().name()), kit, taken)) taken.accept(true);
 	}
 
 	/** The kit arriving would have given: the loadout picked, or the entry kit. */
