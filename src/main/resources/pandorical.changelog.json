@@ -3,6 +3,11 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.5": [
+      "A demo's guide can be drawn as a mob, and PvP Dimensions' own is an arena warden.",
+      "A guide shows its kit on Player Trade's screen to accept, where it is installed.",
+      "Needs Pandorical 15.45.1, for guide disguises and the trade hook."
+    ],
     "1.14.4": [
       "A guide meets a demo's player, where npcd is installed."
     ],
