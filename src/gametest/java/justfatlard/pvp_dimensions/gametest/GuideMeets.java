@@ -62,6 +62,10 @@ public final class GuideMeets implements FabricClientGameTest {
 				Entity guide = guide(player);
 				check(guide != null, "no guide met the player");
 				check(guide.getName().getString().equals(demo.guide().name()), "the guide is called " + guide.getName().getString());
+				check(demo.guide().disguise() != null, "this demo's guide has no disguise to test");
+				var disguise = justfatlard.pandorical.api.PandoricalApi.disguises().get((net.minecraft.world.entity.LivingEntity) guide);
+				check(disguise != null && net.minecraft.world.entity.EntityType.getKey(disguise).toString().equals(demo.guide().disguise()),
+					"the guide is disguised as " + disguise + ", not " + demo.guide().disguise());
 				check(dialogOpen(player), "the guide said nothing on the dialog screen");
 				check(player.getInventory().isEmpty(), "the kit came with the player instead of from the guide");
 				check(!arena.preset.entryKit.isEmpty(), "this demo has no kit to hand over");

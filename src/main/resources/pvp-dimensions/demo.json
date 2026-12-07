@@ -6,7 +6,8 @@
       "Arenas on demand: a fresh piece of ground for every game, floating alone with a border round it.",
       "This one is a hunt. Take down five zombies; the compass points to the nearest."
     ],
-    "finish": true
+    "finish": true,
+    "guide": { "name": "Arena Warden", "disguise": "minecraft:vindicator" }
   },
   "pvp_preset": 1,
   "needs": [],

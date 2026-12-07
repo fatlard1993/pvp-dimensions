@@ -147,7 +147,25 @@ public final class Guides {
 			npc.getMethod("setModel", Identifier.class, Identifier.class, float.class).invoke(made, Identifier.parse(guide.model()),
 				guide.texture() == null ? null : Identifier.parse(guide.texture()), guide.scale());
 		}
+		if (guide.disguise() != null) disguise(npc, made, guide.disguise());
 		return made;
+	}
+
+	/** The guide drawn as the demo's mob: one npcd will not draw that way still meets the player, in its own look. */
+	private static void disguise(Class<?> npc, Entity made, String mob) {
+		Identifier id = Identifier.tryParse(mob);
+		var type = id == null ? java.util.Optional.<net.minecraft.world.entity.EntityType<?>>empty() : BuiltInRegistries.ENTITY_TYPE.getOptional(id);
+		if (type.isEmpty()) {
+			PvpDimensions.LOGGER.warn("A demo guide's disguise {} names no mob; it is drawn in its own look", mob);
+			return;
+		}
+		try {
+			npc.getMethod("setDisguise", net.minecraft.world.entity.EntityType.class).invoke(made, type.get());
+		} catch (java.lang.reflect.InvocationTargetException e) {
+			PvpDimensions.LOGGER.warn("A demo guide cannot be drawn as {}: {}", mob, e.getCause().getMessage());
+		} catch (ReflectiveOperationException e) {
+			PvpDimensions.LOGGER.warn("This npcd cannot disguise a demo guide; it is drawn in its own look");
+		}
 	}
 
 	/** A handle no NPC has: the demo's, and a number past any left behind by a server that stopped mid-demo. */

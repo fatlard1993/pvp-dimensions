@@ -177,7 +177,8 @@ public final class DemoFiles {
 		return new Guide(string(json, "name", plain.name()), skin.isPresent() ? Files.readAllBytes(skin.get()) : null,
 			json.has("slim") && json.get("slim").getAsBoolean(),
 			json.has("model") ? json.get("model").getAsString() : null,
-			json.has("texture") ? json.get("texture").getAsString() : null, scale);
+			json.has("texture") ? json.get("texture").getAsString() : null, scale,
+			json.has("disguise") ? json.get("disguise").getAsString() : null);
 	}
 
 	private static String string(JsonObject json, String key, String fallback) {

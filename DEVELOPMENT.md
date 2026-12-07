@@ -125,8 +125,10 @@ loaded jar at startup; the mod needs no code and no dependency for one.
    preset's icon otherwise), `about`, a line or two said on arrival, and `"finish": true` if the
    demo should only count as played once its goal is won or its hook finishes it.
 5. Optionally, a `guide` block inside it, for who meets the player where npcd is installed: `name`,
-   and for the look `slim`, `model` and `texture` (a Pandorical entity model) and `scale`, with a
-   64x64 skin beside the file as `pvp-dimensions/demo-guide.png`. The guide explains the demo from
+   and for the look `disguise` (a mob it is drawn as, `minecraft:pillager`), or `slim`, `model` and
+   `texture` (a Pandorical entity model) and `scale`, with a 64x64 skin beside the file as
+   `pvp-dimensions/demo-guide.png`. The disguise wins over a model, and the skin is what players
+   without Pandorical see. The guide explains the demo from
    `about` on Pandorical's dialog and hands the kit over itself (`integration/Guides`). Without the
    block a demo still gets a guide, called after the mod, in npcd's default look.
 
