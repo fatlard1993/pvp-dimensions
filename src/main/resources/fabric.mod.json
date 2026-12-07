@@ -3,7 +3,7 @@
   "id": "pvp-dimensions-justfatlard",
   "version": "${version}",
   "name": "PvP Dimensions",
-  "description": "Arenas on demand, each on fresh ground: deathmatch, capture the flag, golf and more",
+  "description": "Arenas on demand, each on fresh ground, for games from deathmatch and capture the flag to golf and minesweeper",
   "authors": [
     "justfatlard"
   ],
