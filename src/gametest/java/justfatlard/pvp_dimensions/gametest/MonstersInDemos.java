@@ -54,9 +54,16 @@ public final class MonstersInDemos implements FabricClientGameTest {
 		}
 	}
 
+	/**
+	 * A zombie four blocks from the player, toward the middle of the ground they stand on: a player can arrive
+	 * near an edge, and one made past it is outside the arena, where sending it away is right.
+	 */
 	private static Entity zombieBeside(ServerPlayer player) {
 		Entity zombie = EntityTypes.ZOMBIE.create(player.level(), EntitySpawnReason.SPAWNER);
-		zombie.setPos(player.position().add(4, 0, 0));
+		justfatlard.pvp_dimensions.world.Footprint ground = justfatlard.pvp_dimensions.world.Footprints.atBlock(player.level().dimension(), player.getX(), player.getZ());
+		net.minecraft.world.phys.Vec3 toward = ground == null ? new net.minecraft.world.phys.Vec3(1, 0, 0)
+			: new net.minecraft.world.phys.Vec3((ground.minX() + ground.maxX()) / 2.0 - player.getX(), 0, (ground.minZ() + ground.maxZ()) / 2.0 - player.getZ());
+		zombie.setPos(player.position().add(toward.lengthSqr() < 1 ? new net.minecraft.world.phys.Vec3(4, 0, 0) : toward.normalize().scale(4)));
 		player.level().addFreshEntity(zombie);
 		return zombie;
 	}
