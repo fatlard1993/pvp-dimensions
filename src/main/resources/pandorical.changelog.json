@@ -3,6 +3,9 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.6": [
+      "The short description shows how far the games range, from deathmatch to minesweeper."
+    ],
     "1.14.5": [
       "A demo's guide can be drawn as a mob, and PvP Dimensions' own is an arena warden.",
       "A guide shows its kit on Player Trade's screen to accept, where it is installed.",
