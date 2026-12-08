@@ -253,7 +253,7 @@ public final class ConnectFour {
 	private static void settle(MinecraftServer server, ServerLevel level, Arena arena, Game game, int team, int column, int row, String by) {
 		game.slots[column][row] = team;
 		Vec3 slot = slotAt(arena.bases.get(0), column, row);
-		level.playSound(null, slot.x, slot.y, slot.z, SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+		level.playSound(null, slot.x, slot.y, slot.z, SoundEvents.STONE.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 0.8F);
 
 		List<int[]> four = four(game.slots, column, row);
 		if (four != null) {

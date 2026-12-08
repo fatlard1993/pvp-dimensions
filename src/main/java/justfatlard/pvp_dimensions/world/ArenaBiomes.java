@@ -8,7 +8,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import org.jspecify.annotations.Nullable;
@@ -59,7 +59,7 @@ public final class ArenaBiomes extends BiomeSource {
 	}
 
 	@Override
-	public BiomeResolver createResolver(Climate.Sampler sampler) {
+	public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
 		return (quartX, quartY, quartZ) -> {
 			Footprint footprint = Footprints.at(dimension, quartX >> 2, quartZ >> 2);
 			return footprint == null ? fallback : footprint.terrain().biome();

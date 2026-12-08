@@ -111,8 +111,9 @@ final class Curtain {
 		}
 		if (y >= surface - 1 && ticks % 4 == 0 && !columns.isEmpty()) {
 			Column noisy = columns.get(level.getRandom().nextInt(columns.size()));
-			var sound = noisy.wall().getSoundType();
-			level.playSound(null, noisy.x() + 0.5, Math.max(y, surface), noisy.z() + 0.5, sound.getBreakSound(), SoundSource.BLOCKS, 2F, 0.8F);
+			double soundY = Math.max(y, surface);
+			noisy.wall().getSounds(level).breakSound().ifPresent(sound ->
+				level.playSound(null, noisy.x() + 0.5, soundY, noisy.z() + 0.5, sound.value(), SoundSource.BLOCKS, 2F, 0.8F));
 		}
 		ticks++;
 		return budget;

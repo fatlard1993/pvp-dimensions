@@ -390,7 +390,7 @@ public final class Pool {
 			cube.setDeltaMovement(vx, going.y, vz);
 			cube.needsSync = true;
 			if (Math.abs(vx) + Math.abs(vz) > 0.05) {
-				level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_HIT, SoundSource.PLAYERS, 0.5F, 1.2F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD.hitSound().orElseThrow().value(), SoundSource.PLAYERS, 0.5F, 1.2F);
 			}
 		}
 	}
@@ -407,7 +407,7 @@ public final class Pool {
 			Balls.remove(arena, ball);
 			if (down && !off) {
 				play.pocketed.add(kind);
-				level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_FALL, SoundSource.PLAYERS, 1.0F, 0.8F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD.fallSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 0.8F);
 			} else {
 				play.offTable.add(kind);
 			}

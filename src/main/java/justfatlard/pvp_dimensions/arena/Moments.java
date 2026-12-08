@@ -274,7 +274,7 @@ public final class Moments {
 
 	/** A sound for the one who earned it: a chime, or a fanfare for the big ones. */
 	private static void ding(ServerPlayer player, boolean big) {
-		SoundEvent sound = big ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP;
+		SoundEvent sound = big ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value() : SoundEvents.PLAYER_LEVELUP;
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 			net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS,
 			player.getX(), player.getY(), player.getZ(), big ? 0.6F : 0.5F, big ? 1F : 1.6F, player.getRandom().nextLong()));

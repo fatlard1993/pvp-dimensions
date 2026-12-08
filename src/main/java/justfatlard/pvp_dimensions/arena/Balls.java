@@ -239,7 +239,7 @@ public final class Balls {
 					b.setDeltaMovement(vb.x + impulse * ib * nx, vb.y, vb.z + impulse * ib * nz);
 					a.needsSync = true;
 					b.needsSync = true;
-					if (closing > 0.05) a.level().playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.6F, 1.6F);
+					if (closing > 0.05) a.level().playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.STONE.hitSound().orElseThrow().value(), SoundSource.PLAYERS, 0.6F, 1.6F);
 				}
 				double push = (reach - apart) / (ia + ib);
 				a.setPos(a.getX() - nx * push * ia, a.getY(), a.getZ() - nz * push * ia);

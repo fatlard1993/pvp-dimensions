@@ -395,7 +395,7 @@ public final class Battleship {
 		}
 		for (int square : changed) paintFleet(level, arena, game, team, square);
 		BlockPos at = posOf(arena.bases.get(2 + team), cell);
-		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8F, 1.0F);
+		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOD.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 1.0F);
 		return true;
 	}
 

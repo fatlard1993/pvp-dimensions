@@ -86,8 +86,7 @@ public final class SavedGroundLays implements FabricClientGameTest {
 				for (int i = 0; i < CHUNKS; i++) {
 					for (int j = 0; j < CHUNKS; j++) {
 						BlockPos origin = new BlockPos(arena.footprint().minX() + i * 16, level.getMinY(), arena.footprint().minZ() + j * 16);
-						StructureTemplate template = new StructureTemplate();
-						template.fillFromWorld(level, origin, new Vec3i(16, level.getHeight(), 16), true,
+						StructureTemplate template = StructureTemplate.createFromWorld(level, origin, new Vec3i(16, level.getHeight(), 16), "?", true,
 							java.util.List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR, Blocks.NETHER_PORTAL));
 						CompoundTag theirs = template.save(new CompoundTag());
 						CompoundTag ours = file(i, j);
@@ -133,8 +132,7 @@ public final class SavedGroundLays implements FabricClientGameTest {
 				var blocks = level.registryAccess().lookupOrThrow(Registries.BLOCK);
 				for (int i = 0; i < CHUNKS; i++) {
 					for (int j = 0; j < CHUNKS; j++) {
-						StructureTemplate template = new StructureTemplate();
-						template.load(blocks, file(i, j));
+						StructureTemplate template = StructureTemplate.load(blocks, file(i, j));
 						BlockPos origin = new BlockPos((spots[0] + i) << 4, level.getMinY(), (spots[1] + j) << 4);
 						template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), RandomSource.create(), Block.UPDATE_CLIENTS);
 					}

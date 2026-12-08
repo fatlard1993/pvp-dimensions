@@ -43,12 +43,10 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
@@ -452,17 +450,7 @@ public final class Arenas {
 	 * each asks for the whole of it.
 	 */
 	private static int[] heights(LevelHeightAccessor level, NoiseColumn column) {
-		int top = level.getMinY();
-		boolean topFound = false;
-		for (int y = level.getMaxY(); y >= level.getMinY(); y--) {
-			BlockState state = column.getBlock(y);
-			if (!topFound && Heightmap.Types.WORLD_SURFACE_WG.isOpaque().test(state)) {
-				top = y + 1;
-				topFound = true;
-			}
-			if (Heightmap.Types.OCEAN_FLOOR_WG.isOpaque().test(state)) return new int[] {y + 1, top};
-		}
-		return new int[] {level.getMinY(), top};
+		return new int[] {column.findTopSolidBlockY() + 1, column.topBlockY() + 1};
 	}
 
 	/**

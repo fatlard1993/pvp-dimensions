@@ -214,7 +214,7 @@ public final class Mastermind {
 		BlockPos corner = arena.bases.get(team);
 		BlockPos at = corner.offset(place, -1, board.tried.size());
 		level.setBlock(at, colour(board.row[place]), Block.UPDATE_ALL);
-		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8F, 1.2F);
+		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 1.2F);
 	}
 
 	/**

@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -35,7 +36,9 @@ import justfatlard.pvp_dimensions.ui.Menus;
 import justfatlard.pvp_dimensions.world.SavedTerrains;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -56,21 +59,21 @@ public final class PvpCommands {
 		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("pvp")
 			.executes(context -> run(context, player -> Menus.open(player)));
 
-		root.then(Commands.literal("start").requires(source -> Access.of(source).atLeast(Access.Tier.USER))
-			.then(Commands.argument("preset", StringArgumentType.word()).suggests(PvpCommands::startablePresets)
-				.executes(context -> start(context, Arenas.Start.standard()))
-				.then(Commands.literal("private").executes(context -> start(context, new Arenas.Start(Arenas.Invite.NOBODY, List.of(), true, true))))
-				.then(Commands.literal("invite").then(Commands.argument("who", StringArgumentType.greedyString()).suggests(PvpCommands::playerWords)
-					.executes(context -> {
-						Invitees who = invitees(context.getSource().getServer(), StringArgumentType.getString(context, "who"));
+		root.then(Commands.literal("start")
+			.then(Commands.argument("preset", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::startablePresets))
+				.executes(user(context -> start(context, Arenas.Start.standard())))
+				.then(Commands.literal("private").executes(user(context -> start(context, new Arenas.Start(Arenas.Invite.NOBODY, List.of(), true, true)))))
+				.then(Commands.literal("invite").then(Commands.argument("who", StringArgument.greedyString()).suggests(SuggestionProviders.serverOnly(PvpCommands::playerWords))
+					.executes(user(context -> {
+						Invitees who = invitees(context.getSource().getServer(), StringArgument.getString(context, "who"));
 						for (String name : who.unknown()) context.getSource().sendFailure(Say.line("Nobody called " + name + " is online"));
 						return start(context, who.everyone() ? Arenas.Start.standard()
 							: new Arenas.Start(Arenas.Invite.CHOSEN, ids(who.players()), true, true));
-					})))));
+					}))))));
 
 		root.then(Commands.literal("join")
 			.executes(context -> run(context, player -> Menus.join(player)))
-			.then(Commands.argument("arena", StringArgumentType.word()).suggests(PvpCommands::arenas)
+			.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
 				.executes(context -> run(context, player -> {
 					Arena arena = arena(context, player);
 					if (arena != null) Travel.join(player, arena);
@@ -108,7 +111,7 @@ public final class PvpCommands {
 				if (arena == null || !arena.preset.picksLoadout()) Say.to(player, "There are no loadouts to pick from here");
 				else justfatlard.pvp_dimensions.arena.Loadouts.offer(player, arena);
 			}))
-			.then(Commands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 20))
+			.then(Commands.argument("number", net.minecraft.commands.arguments.IntegerArgument.integer(1, 20))
 				.executes(context -> run(context, player -> {
 					Arena arena = Arenas.of(player);
 					Arena.Member member = arena == null ? null : arena.member(player.getUUID());
@@ -116,25 +119,25 @@ public final class PvpCommands {
 						Say.to(player, "There are no loadouts to pick from here");
 						return;
 					}
-					int number = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "number");
+					int number = net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "number");
 					if (number > arena.preset.loadoutCount()) Say.to(player, "There are only " + arena.preset.loadoutCount() + " loadouts");
 					else justfatlard.pvp_dimensions.arena.Loadouts.pick(player, arena, member, number - 1);
 				}))));
 
 		root.then(Commands.literal("begin")
 			.executes(context -> run(context, player -> begin(player, Arenas.of(player))))
-			.then(Commands.argument("arena", StringArgumentType.word()).suggests(PvpCommands::arenas)
+			.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
 				.executes(context -> run(context, player -> begin(player, arena(context, player))))));
 
-		root.then(Commands.literal("team").then(Commands.argument("colour", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(TeamColors.ALL.stream().map(c -> c.name().toLowerCase(Locale.ROOT)), builder))
-			.executes(context -> run(context, player -> team(player, StringArgumentType.getString(context, "colour"))))));
+		root.then(Commands.literal("team").then(Commands.argument("colour", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(TeamColors.ALL.stream().map(c -> c.name().toLowerCase(Locale.ROOT)), builder)))
+			.executes(context -> run(context, player -> team(player, StringArgument.getString(context, "colour"))))));
 
 		root.then(Commands.literal("end")
 			.executes(context -> run(context, player -> end(player, Arenas.of(player))))
-			.then(Commands.argument("arena", StringArgumentType.word()).suggests(PvpCommands::arenas)
+			.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
 				.executes(context -> {
-					Arena arena = Arenas.get(context.getSource().getServer(), StringArgumentType.getString(context, "arena"));
+					Arena arena = Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena"));
 					ServerPlayer player = context.getSource().getPlayer();
 					if (player == null) {
 						if (arena == null) return fail(context, "No arena called that");
@@ -147,10 +150,10 @@ public final class PvpCommands {
 
 		// Plain words rather than a player selector: the game only lets operators use @a and the
 		// like, and inviting everyone online is no more than starting an arena already does.
-		root.then(Commands.literal("invite").then(Commands.argument("who", StringArgumentType.greedyString()).suggests(PvpCommands::inviteWords)
-			.executes(context -> run(context, player -> invite(player, invitees(player.level().getServer(), StringArgumentType.getString(context, "who")))))));
+		root.then(Commands.literal("invite").then(Commands.argument("who", StringArgument.greedyString()).suggests(SuggestionProviders.serverOnly(PvpCommands::inviteWords))
+			.executes(context -> run(context, player -> invite(player, invitees(player.level().getServer(), StringArgument.getString(context, "who")))))));
 
-		root.then(Commands.literal("light").then(Commands.argument("arena", StringArgumentType.word()).suggests(PvpCommands::arenas)
+		root.then(Commands.literal("light").then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
 			.executes(context -> run(context, player -> light(player, arena(context, player))))));
 
 		root.then(Commands.literal("list").executes(context -> {
@@ -162,11 +165,11 @@ public final class PvpCommands {
 
 		// Everyone's, whatever their tier: onboarding is for the players who know the least.
 		root.then(Commands.literal("demos").executes(context -> run(context, Menus::demos)));
-		root.then(Commands.literal("demo").then(Commands.argument("mod", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-				justfatlard.pvp_dimensions.onboarding.Demos.all().stream().map(justfatlard.pvp_dimensions.onboarding.Demo::id), builder))
+		root.then(Commands.literal("demo").then(Commands.argument("mod", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+				justfatlard.pvp_dimensions.onboarding.Demos.all().stream().map(justfatlard.pvp_dimensions.onboarding.Demo::id), builder)))
 			.executes(context -> run(context, player ->
-				justfatlard.pvp_dimensions.onboarding.Demos.play(player, StringArgumentType.getString(context, "mod"))))));
+				justfatlard.pvp_dimensions.onboarding.Demos.play(player, StringArgument.getString(context, "mod"))))));
 
 		root.then(Commands.literal("done").executes(context -> run(context, ItemSessions::done)));
 		root.then(Commands.literal("cancel").executes(context -> run(context, ItemSessions::cancel)));
@@ -174,17 +177,17 @@ public final class PvpCommands {
 		root.then(presets());
 		root.then(terrain());
 
-		root.then(Commands.literal("grant").requires(source -> Access.of(source) == Access.Tier.ADMIN)
+		root.then(Commands.literal("grant")
 			.then(Commands.argument("player", EntityArgument.player())
-				.then(Commands.literal("admin").executes(context -> grant(context, Access.Tier.ADMIN)))
-				.then(Commands.literal("user").executes(context -> grant(context, Access.Tier.USER)))));
-		root.then(Commands.literal("revoke").requires(source -> Access.of(source) == Access.Tier.ADMIN)
-			.then(Commands.argument("player", EntityArgument.player()).executes(context -> grant(context, Access.Tier.NONE))));
+				.then(Commands.literal("admin").executes(admin(context -> grant(context, Access.Tier.ADMIN))))
+				.then(Commands.literal("user").executes(admin(context -> grant(context, Access.Tier.USER))))));
+		root.then(Commands.literal("revoke")
+			.then(Commands.argument("player", EntityArgument.player()).executes(admin(context -> grant(context, Access.Tier.NONE)))));
 
 		if (DebugPictures.ON) {
-			root.then(Commands.literal("debug").requires(source -> Access.of(source) == Access.Tier.ADMIN)
-				.then(Commands.argument("arena", StringArgumentType.word()).suggests(PvpCommands::arenas).executes(context -> {
-					Arena arena = Arenas.get(context.getSource().getServer(), StringArgumentType.getString(context, "arena"));
+			root.then(Commands.literal("debug")
+				.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas)).executes(admin(context -> {
+					Arena arena = Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena"));
 					if (arena == null) return fail(context, "No arena");
 					var level = Arenas.level(context.getSource().getServer(), arena);
 					try {
@@ -197,7 +200,7 @@ public final class PvpCommands {
 						return fail(context, e.toString());
 					}
 					return 1;
-				})));
+				}))));
 		}
 
 		dispatcher.register(root);
@@ -207,7 +210,7 @@ public final class PvpCommands {
 
 	private static int start(CommandContext<CommandSourceStack> context, Arenas.Start options) {
 		CommandSourceStack source = context.getSource();
-		String id = StringArgumentType.getString(context, "preset");
+		String id = StringArgument.getString(context, "preset");
 		Preset preset = Presets.get(id);
 		if (preset == null) return fail(context, "No preset called " + id);
 		ServerPlayer player = source.getPlayer();
@@ -363,109 +366,109 @@ public final class PvpCommands {
 	// --- Presets ---
 
 	private static LiteralArgumentBuilder<CommandSourceStack> presets() {
-		return Commands.literal("preset").requires(source -> Access.of(source) == Access.Tier.ADMIN)
-			.then(Commands.literal("list").executes(context -> {
+		return Commands.literal("preset")
+			.then(Commands.literal("list").executes(admin(context -> {
 				for (var entry : Presets.all()) {
 					Preset preset = entry.getValue();
 					context.getSource().sendSuccess(() -> Component.literal(entry.getKey() + ": " + preset.name
 						+ (preset.forUsers ? "" : " (admins only)")), false);
 				}
 				return Presets.all().size();
-			}))
+			})))
 			.then(Commands.literal("show").then(presetArgument()
-				.executes(context -> run(context, player -> Menus.edit(player, presetId(context), Field.Section.GAME)))
-				.then(Commands.argument("section", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-						java.util.Arrays.stream(Field.Section.values()).map(s -> s.name().toLowerCase(Locale.ROOT)), builder))
-					.executes(context -> run(context, player -> {
+				.executes(admin(context -> run(context, player -> Menus.edit(player, presetId(context), Field.Section.GAME))))
+				.then(Commands.argument("section", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, context, builder) -> !isAdmin(context) ? builder.buildFuture() : SuggestionContext.suggest(
+						java.util.Arrays.stream(Field.Section.values()).map(s -> s.name().toLowerCase(Locale.ROOT)), builder)))
+					.executes(admin(context -> run(context, player -> {
 						Field.Section section;
 						try {
-							section = Field.Section.valueOf(StringArgumentType.getString(context, "section").toUpperCase(Locale.ROOT));
+							section = Field.Section.valueOf(StringArgument.getString(context, "section").toUpperCase(Locale.ROOT));
 						} catch (IllegalArgumentException e) {
 							section = Field.Section.GAME;
 						}
 						Menus.edit(player, presetId(context), section);
-					})))))
+					}))))))
 			.then(Commands.literal("new")
-				.executes(context -> {
+				.executes(admin(context -> {
 					ServerPlayer player = context.getSource().getPlayer();
 					if (player == null) return fail(context, "Pick a kind from a player");
 					Menus.newPreset(player);
 					return 1;
-				})
-				.then(Commands.literal("kind").then(Commands.argument("kind", StringArgumentType.word())
-					.suggests((context, builder) -> SharedSuggestionProvider.suggest(
-						java.util.Arrays.stream(Kinds.values()).filter(Kinds::here).map(Enum::name), builder))
-					.executes(context -> {
+				}))
+				.then(Commands.literal("kind").then(Commands.argument("kind", StringArgument.word())
+					.suggests(SuggestionProviders.serverOnly((server, context, builder) -> !isAdmin(context) ? builder.buildFuture() : SuggestionContext.suggest(
+						java.util.Arrays.stream(Kinds.values()).filter(Kinds::here).map(Enum::name), builder)))
+					.executes(admin(context -> {
 						Kinds kind;
 						try {
-							kind = Kinds.valueOf(StringArgumentType.getString(context, "kind").toUpperCase(Locale.ROOT));
+							kind = Kinds.valueOf(StringArgument.getString(context, "kind").toUpperCase(Locale.ROOT));
 						} catch (IllegalArgumentException e) {
-							return fail(context, "No kind called " + StringArgumentType.getString(context, "kind"));
+							return fail(context, "No kind called " + StringArgument.getString(context, "kind"));
 						}
 						String id = Presets.save(null, kind.make());
 						context.getSource().sendSuccess(() -> Say.line("Made " + kind.label + " (" + id + ")"), false);
 						ServerPlayer player = context.getSource().getPlayer();
 						if (player != null) Menus.edit(player, id, Field.Section.GAME);
 						return 1;
-					})))
-				.then(Commands.argument("name", StringArgumentType.greedyString())
-				.executes(context -> {
+					}))))
+				.then(Commands.argument("name", StringArgument.greedyString())
+				.executes(admin(context -> {
 					Preset preset = new Preset();
-					preset.name = trimName(StringArgumentType.getString(context, "name"));
+					preset.name = trimName(StringArgument.getString(context, "name"));
 					String id = Presets.save(null, preset);
 					context.getSource().sendSuccess(() -> Say.line("Made " + preset.name + " (" + id + ")"), false);
 					ServerPlayer player = context.getSource().getPlayer();
 					if (player != null) Menus.edit(player, id, Field.Section.GAME);
 					return 1;
-				})))
-			.then(Commands.literal("copy").then(presetArgument().then(Commands.argument("name", StringArgumentType.greedyString())
-				.executes(context -> {
+				}))))
+			.then(Commands.literal("copy").then(presetArgument().then(Commands.argument("name", StringArgument.greedyString())
+				.executes(admin(context -> {
 					Preset original = Presets.get(presetId(context));
 					if (original == null) return fail(context, "No preset called " + presetId(context));
 					Preset copy = Presets.copy(original);
-					copy.name = trimName(StringArgumentType.getString(context, "name"));
+					copy.name = trimName(StringArgument.getString(context, "name"));
 					String id = Presets.save(null, copy);
 					context.getSource().sendSuccess(() -> Say.line("Copied to " + copy.name + " (" + id + ")"), false);
 					ServerPlayer player = context.getSource().getPlayer();
 					if (player != null) Menus.edit(player, id, Field.Section.GAME);
 					return 1;
-				}))))
-			.then(Commands.literal("delete").then(presetArgument().executes(context -> {
+				})))))
+			.then(Commands.literal("delete").then(presetArgument().executes(admin(context -> {
 				if (!Presets.delete(presetId(context))) return fail(context, "No preset called " + presetId(context));
 				context.getSource().sendSuccess(() -> Say.line("Deleted " + presetId(context)), false);
 				return 1;
-			})))
+			}))))
 			.then(Commands.literal("set").then(presetArgument().then(fieldArgument()
-				.then(Commands.argument("value", StringArgumentType.greedyString()).suggests(PvpCommands::values)
-					.executes(context -> edit(context, (preset, field) -> field.set(preset, StringArgumentType.getString(context, "value"))))))))
+				.then(Commands.argument("value", StringArgument.greedyString()).suggests(SuggestionProviders.serverOnly(PvpCommands::values))
+					.executes(admin(context -> edit(context, (preset, field) -> field.set(preset, StringArgument.getString(context, "value")))))))))
 			.then(Commands.literal("step").then(presetArgument().then(fieldArgument()
-				.then(Commands.argument("by", IntegerArgumentType.integer(-100, 100))
-					.executes(context -> edit(context, (preset, field) -> {
-						int by = IntegerArgumentType.getInteger(context, "by");
+				.then(Commands.argument("by", IntegerArgument.integer(-100, 100))
+					.executes(admin(context -> edit(context, (preset, field) -> {
+						int by = IntegerArgument.getInteger(context, "by");
 						if (field instanceof Field.Choice choice) choice.step(preset, by);
 						else if (field instanceof Field.Number number) number.step(preset, by);
 						else if (field instanceof Field.Toggle toggle) toggle.flip(preset);
 						else return "Nothing to step";
 						return null;
-					}))))))
+					})))))))
 			.then(Commands.literal("held").then(presetArgument().then(fieldArgument()
-				.executes(context -> edit(context, (preset, field) -> held(context.getSource().getPlayer(), preset, field))))))
+				.executes(admin(context -> edit(context, (preset, field) -> held(context.getSource().getPlayer(), preset, field)))))))
 			.then(Commands.literal("do").then(presetArgument().then(fieldArgument()
-				.executes(context -> edit(context, (preset, field) -> {
+				.executes(admin(context -> edit(context, (preset, field) -> {
 					if (field.key.equals("swap.add")) return held(context.getSource().getPlayer(), preset, field);
 					if (!(field instanceof Field.Action action)) return "That isn't a button";
 					action.run(preset);
 					return null;
-				})))))
+				}))))))
 			.then(Commands.literal("shuffle").then(presetArgument().then(fieldArgument()
-				.executes(context -> edit(context, (preset, field) -> {
+				.executes(admin(context -> edit(context, (preset, field) -> {
 					if (!(field instanceof Field.Items items) || !items.canShuffle()) return "That isn't a list that can be shuffled";
 					items.shuffle(preset);
 					return null;
-				})))))
+				}))))))
 			.then(Commands.literal("items").then(presetArgument().then(fieldArgument()
-				.executes(context -> run(context, player -> ItemSessions.start(player, presetId(context), fieldKey(context)))))));
+				.executes(admin(context -> run(context, player -> ItemSessions.start(player, presetId(context), fieldKey(context))))))));
 	}
 
 	@FunctionalInterface
@@ -511,22 +514,23 @@ public final class PvpCommands {
 	// --- Saved terrain ---
 
 	private static LiteralArgumentBuilder<CommandSourceStack> terrain() {
-		return Commands.literal("terrain").requires(source -> Access.of(source) == Access.Tier.ADMIN)
-			.then(Commands.literal("list").executes(context -> {
+		return Commands.literal("terrain")
+			.then(Commands.literal("list").executes(admin(context -> {
 				List<String> names = SavedTerrains.names();
 				context.getSource().sendSuccess(() -> Say.line(names.isEmpty() ? "No saved terrains" : "Saved: " + String.join(", ", names)), false);
 				return names.size();
-			}))
-			.then(Commands.literal("save").then(Commands.argument("name", StringArgumentType.word())
-				.executes(context -> run(context, player -> saveTerrain(player, StringArgumentType.getString(context, "name"))))))
-			.then(Commands.literal("delete").then(Commands.argument("name", StringArgumentType.word())
-				.suggests((context, builder) -> SharedSuggestionProvider.suggest(SavedTerrains.names(), builder))
-				.executes(context -> {
-					String name = StringArgumentType.getString(context, "name");
+			})))
+			.then(Commands.literal("save").then(Commands.argument("name", StringArgument.word())
+				.executes(admin(context -> run(context, player -> saveTerrain(player, StringArgument.getString(context, "name")))))))
+			.then(Commands.literal("delete").then(Commands.argument("name", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> !isAdmin(context) ? builder.buildFuture()
+					: SuggestionContext.suggest(SavedTerrains.names(), builder)))
+				.executes(admin(context -> {
+					String name = StringArgument.getString(context, "name");
 					if (!SavedTerrains.delete(name)) return fail(context, "No saved terrain called " + name);
 					context.getSource().sendSuccess(() -> Say.line("Deleted " + name), false);
 					return 1;
-				})));
+				}))));
 	}
 
 	private static void saveTerrain(ServerPlayer player, String name) {
@@ -563,51 +567,53 @@ public final class PvpCommands {
 	// --- Arguments ---
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> presetArgument() {
-		return Commands.argument("preset", StringArgumentType.word())
-			.suggests((context, builder) -> SharedSuggestionProvider.suggest(Presets.ids(), builder));
+		return Commands.argument("preset", StringArgument.word())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> !isAdmin(context) ? builder.buildFuture()
+				: SuggestionContext.suggest(Presets.ids(), builder)));
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> fieldArgument() {
-		return Commands.argument("field", StringArgumentType.word()).suggests((context, builder) -> {
-			Preset preset = Presets.get(presetId(context));
+		return Commands.argument("field", StringArgument.word()).suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+			Preset preset = isAdmin(context) ? Presets.get(presetId(context)) : null;
 			if (preset == null) return builder.buildFuture();
-			return SharedSuggestionProvider.suggest(Fields.of(preset).stream().map(field -> field.key), builder);
-		});
+			return SuggestionContext.suggest(Fields.of(preset).stream().map(field -> field.key), builder);
+		}));
 	}
 
-	private static String presetId(CommandContext<CommandSourceStack> context) {
-		return StringArgumentType.getString(context, "preset");
+	private static String presetId(CommandContext<?> context) {
+		return StringArgument.getString(context, "preset");
 	}
 
-	private static String fieldKey(CommandContext<CommandSourceStack> context) {
-		return StringArgumentType.getString(context, "field");
+	private static String fieldKey(CommandContext<?> context) {
+		return StringArgument.getString(context, "field");
 	}
 
-	private static CompletableFuture<Suggestions> values(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-		Preset preset = Presets.get(presetId(context));
+	private static CompletableFuture<Suggestions> values(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		Preset preset = isAdmin(context) ? Presets.get(presetId(context)) : null;
 		if (preset == null) return builder.buildFuture();
 		Field field = Fields.find(preset, fieldKey(context));
 		if (field == null) return builder.buildFuture();
-		return SharedSuggestionProvider.suggest(field.suggestions(preset), builder);
+		return SuggestionContext.suggest(field.suggestions(preset), builder);
 	}
 
-	private static CompletableFuture<Suggestions> startablePresets(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-		boolean admin = Access.of(context.getSource()) == Access.Tier.ADMIN;
+	private static CompletableFuture<Suggestions> startablePresets(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		if (!tier(context.getSource()).atLeast(Access.Tier.USER)) return builder.buildFuture();
+		boolean admin = isAdmin(context);
 		List<String> ids = new ArrayList<>();
 		for (var entry : Presets.all()) {
 			if (admin || entry.getValue().forUsers) ids.add(entry.getKey());
 		}
-		return SharedSuggestionProvider.suggest(ids, builder);
+		return SuggestionContext.suggest(ids, builder);
 	}
 
 	/** Online names and everyone, for the word being typed. */
-	private static CompletableFuture<Suggestions> playerWords(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-		return lastWord(builder, words(context.getSource().getServer(), false));
+	private static CompletableFuture<Suggestions> playerWords(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		return lastWord(builder, words(server, false));
 	}
 
 	/** The same, and the running arenas, which an invite may name. */
-	private static CompletableFuture<Suggestions> inviteWords(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-		return lastWord(builder, words(context.getSource().getServer(), true));
+	private static CompletableFuture<Suggestions> inviteWords(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		return lastWord(builder, words(server, true));
 	}
 
 	private static List<String> words(MinecraftServer server, boolean arenas) {
@@ -620,15 +626,15 @@ public final class PvpCommands {
 	private static CompletableFuture<Suggestions> lastWord(SuggestionsBuilder builder, List<String> words) {
 		String typed = builder.getRemaining();
 		int cut = Math.max(typed.lastIndexOf(' '), typed.lastIndexOf(',')) + 1;
-		return SharedSuggestionProvider.suggest(words, builder.createOffset(builder.getStart() + cut));
+		return SuggestionContext.suggest(words, builder.createOffset(builder.getStart() + cut));
 	}
 
-	private static CompletableFuture<Suggestions> arenas(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggest(Arenas.running(context.getSource().getServer()).stream().map(arena -> arena.id), builder);
+	private static CompletableFuture<Suggestions> arenas(MinecraftServer server, CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		return SuggestionContext.suggest(Arenas.running(server).stream().map(arena -> arena.id), builder);
 	}
 
 	private static @Nullable Arena arena(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-		String id = StringArgumentType.getString(context, "arena");
+		String id = StringArgument.getString(context, "arena");
 		Arena arena = Arenas.get(player.level().getServer(), id);
 		if (arena == null || arena.phase == Arena.Phase.ENDED) {
 			Say.to(player, "No arena called " + id + " is running");
@@ -656,6 +662,39 @@ public final class PvpCommands {
 		if (player == null) return fail(context, "Only a player can do that");
 		action.accept(player);
 		return 1;
+	}
+
+	/**
+	 * A command only a tier may run. The game no longer lets a command's visibility hang on
+	 * anything but a permission level, so the tier is checked when it runs instead: the command is
+	 * listed for everyone and refuses anyone below the tier, doing nothing.
+	 */
+	private static Command<CommandSourceStack> gated(Access.Tier needed, Command<CommandSourceStack> body) {
+		return context -> {
+			if (!Access.of(context.getSource()).atLeast(needed)) {
+				return fail(context, needed == Access.Tier.ADMIN ? "Only a PvP Dimensions admin can do that"
+					: "You need an op to let you start arenas first");
+			}
+			return body.run(context);
+		};
+	}
+
+	private static Command<CommandSourceStack> admin(Command<CommandSourceStack> body) {
+		return gated(Access.Tier.ADMIN, body);
+	}
+
+	private static Command<CommandSourceStack> user(Command<CommandSourceStack> body) {
+		return gated(Access.Tier.USER, body);
+	}
+
+	/** {@link Access#of(CommandSourceStack)}, for whoever is typing a suggestion. */
+	private static Access.Tier tier(SuggestionContext source) {
+		if (source.entity() instanceof ServerPlayer player) return Access.of(player);
+		return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) ? Access.Tier.ADMIN : Access.Tier.NONE;
+	}
+
+	private static boolean isAdmin(CommandContext<? extends SuggestionContext> context) {
+		return tier(context.getSource()) == Access.Tier.ADMIN;
 	}
 
 	private static int fail(CommandContext<CommandSourceStack> context, String words) {

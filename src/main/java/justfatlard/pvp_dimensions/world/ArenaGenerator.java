@@ -1,17 +1,18 @@
 package justfatlard.pvp_dimensions.world;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pvp_dimensions.preset.Preset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -20,21 +21,23 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -96,7 +99,7 @@ public final class ArenaGenerator extends ChunkGenerator {
 
 	/** This shape, with another world's stone, fluid and way of laying a surface. */
 	private static NoiseGeneratorSettings grounded(NoiseGeneratorSettings shape, NoiseGeneratorSettings ground) {
-		return new NoiseGeneratorSettings(shape.noiseSettings(), ground.defaultBlock(), ground.defaultFluid(), shape.noiseRouter(),
+		return new NoiseGeneratorSettings(shape.noiseSettings(), ground.defaultFluid(), shape.noiseRouter(),
 			ground.materialRule(), shape.spawnTarget(), shape.seaLevel(), shape.disableMobGeneration(), shape.aquifers(),
 			shape.useLegacyRandomSource(), shape.debugFunctions());
 	}
@@ -107,7 +110,7 @@ public final class ArenaGenerator extends ChunkGenerator {
 		NoiseRouter level = new NoiseRouter(router.temperature(), router.vegetation(), router.continents(), router.erosion(),
 			router.depth(), router.ridges(), DensityFunctions.constant(FLAT_TOP),
 			DensityFunctions.yClampedGradient(FLAT_TOP, FLAT_TOP + 1, 1.0F, -1.0F));
-		return new NoiseGeneratorSettings(settings.noiseSettings(), settings.defaultBlock(), settings.defaultFluid(), level,
+		return new NoiseGeneratorSettings(settings.noiseSettings(), settings.defaultFluid(), level,
 			settings.materialRule(), settings.spawnTarget(), settings.seaLevel(), settings.disableMobGeneration(), Optional.empty(),
 			settings.useLegacyRandomSource(), settings.debugFunctions());
 	}
@@ -138,15 +141,16 @@ public final class ArenaGenerator extends ChunkGenerator {
 		if (server != null) {
 			RegistryAccess registries = server.registryAccess();
 			var noises = registries.lookupOrThrow(Registries.NOISE);
-			this.randomState = RandomState.create(noises, seed, settings.value());
+			VerticalAnchor.Context anchors = given.verticalAnchors();
+			this.randomState = stateFor(noises, seed, settings.value(), anchors);
 			Map<Preset.World, Grounded> built = new EnumMap<>(Preset.World.class);
 			for (Preset.World world : Preset.World.values()) {
 				registries.lookupOrThrow(Registries.NOISE_SETTINGS).get(settingsOf(world)).ifPresent(ground -> {
 					NoiseGeneratorSettings natural = grounded(settings.value(), ground.value());
 					NoiseGeneratorSettings level = flattened(natural);
 					built.put(world, new Grounded(
-						new NoiseBasedChunkGenerator(biomeSource, Holder.direct(natural)), RandomState.create(noises, seed, natural),
-						new NoiseBasedChunkGenerator(biomeSource, Holder.direct(level)), RandomState.create(noises, seed, level)));
+						new NoiseBasedChunkGenerator(biomeSource, Holder.direct(natural)), stateFor(noises, seed, natural, anchors),
+						new NoiseBasedChunkGenerator(biomeSource, Holder.direct(level)), stateFor(noises, seed, level, anchors)));
 				});
 			}
 			this.grounds = Map.copyOf(built);
@@ -155,6 +159,12 @@ public final class ArenaGenerator extends ChunkGenerator {
 			this.randomState = given;
 		}
 		return super.createState(structureSets, ours(given), seed);
+	}
+
+	/** A noise state for these settings, at the heights the level's own state was made for. */
+	private static RandomState stateFor(HolderGetter<NormalNoise> noises, long seed, NoiseGeneratorSettings settings,
+			VerticalAnchor.Context anchors) {
+		return new RandomState(noises, seed, settings.useLegacyRandomSource(), settings.noiseRouter(), anchors);
 	}
 
 	private RandomState ours(RandomState given) {
@@ -167,26 +177,27 @@ public final class ArenaGenerator extends ChunkGenerator {
 	}
 
 	@Override
-	public CompletableFuture<ChunkAccess> createBiomes(RandomState given, Blender blender, StructureManager structureManager, ChunkAccess chunk) {
-		return super.createBiomes(ours(given), blender, structureManager, chunk);
+	public CompletableFuture<ChunkAccess> createNoiseBiomes(RandomState given, Blender blender, ProtoChunk chunk,
+			PalettedContainerFactory containerFactory) {
+		return super.createNoiseBiomes(ours(given), blender, chunk, containerFactory);
 	}
 
 	@Override
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState given,
-			StructureManager structureManager, BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion,
+			StructureManager structureManager, @Nullable WorldGenRegion carverBiomeRegion,
 			Set<Holder<Biome>> possibleBiomes) {
 		Footprint footprint = footprint(chunk);
 		if (footprint == null) return CompletableFuture.completedFuture(chunk);
 		Grounded ground = grounds.get(footprint.terrain().ground());
 		return switch (footprint.terrain().kind()) {
 			case NOISE -> (ground != null ? ground.noise() : noise).buildTerrain(chunk, blender, ground != null ? ground.noiseState() : ours(given),
-					structureManager, biomeManager, carverBiomeRegion, possibleBiomes)
+					structureManager, carverBiomeRegion, possibleBiomes)
 				.thenApply(built -> {
 					Shaper.terrain(built, footprint);
 					return built;
 				});
 			case FLAT -> (ground != null ? ground.flat() : noise).buildTerrain(chunk, blender, ground != null ? ground.flatState() : ours(given),
-					structureManager, biomeManager, carverBiomeRegion, possibleBiomes)
+					structureManager, carverBiomeRegion, possibleBiomes)
 				.thenApply(built -> {
 					Shaper.heal(built);
 					Shaper.terrain(built, footprint);
@@ -208,11 +219,13 @@ public final class ArenaGenerator extends ChunkGenerator {
 	}
 
 	@Override
-	public void createStructures(RegistryAccess registryAccess, ChunkGeneratorStructureState state, StructureManager structureManager,
-			ChunkAccess centerChunk, StructureTemplateManager templates, ResourceKey<Level> level) {
+	public CompletableFuture<ChunkAccess> createStructures(HolderGetter.Provider registryAccess, ChunkGeneratorStructureState state,
+			StructureManager structureManager, ChunkAccess centerChunk, StructureTemplateManager templates, ResourceKey<Level> level) {
 		Footprint footprint = footprint(centerChunk);
-		if (footprint == null || !footprint.terrain().structures() || footprint.terrain().kind() != Terrain.Kind.NOISE) return;
-		super.createStructures(registryAccess, state, structureManager, centerChunk, templates, level);
+		if (footprint == null || !footprint.terrain().structures() || footprint.terrain().kind() != Terrain.Kind.NOISE) {
+			return CompletableFuture.completedFuture(centerChunk);
+		}
+		return super.createStructures(registryAccess, state, structureManager, centerChunk, templates, level);
 	}
 
 	@Override
@@ -243,19 +256,13 @@ public final class ArenaGenerator extends ChunkGenerator {
 		return noise.getMinY();
 	}
 
-	/** The noise's height, arena or not: what an arena is placed by, before any of it exists. */
-	@Override
-	public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState given) {
-		return noise.getBaseHeight(x, z, type, heightAccessor, ours(given));
-	}
-
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor heightAccessor, RandomState given) {
 		return noise.getBaseColumn(x, z, heightAccessor, ours(given));
 	}
 
 	@Override
-	public void addDebugScreenInfo(List<String> result, RandomState given, BlockPos feetPos, SamplerContext samplerContext) {
+	public void addDebugScreenInfo(BiConsumer<String, String> result, RandomState given, BlockPos feetPos, SamplerContext samplerContext) {
 		noise.addDebugScreenInfo(result, ours(given), feetPos, samplerContext);
 	}
 

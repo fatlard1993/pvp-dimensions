@@ -460,7 +460,7 @@ public final class Bowling {
 			head.cube.stopRiding();
 			head.cube.setDeltaMovement(going.x * 1.4, 0.3, going.z * 1.4);
 			head.cube.needsSync = true;
-			level.playSound(null, foot.cube.getX(), foot.cube.getY(), foot.cube.getZ(), SoundEvents.WOOD_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
+			level.playSound(null, foot.cube.getX(), foot.cube.getY(), foot.cube.getZ(), SoundEvents.WOOD.hitSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 1.4F);
 		}
 	}
 

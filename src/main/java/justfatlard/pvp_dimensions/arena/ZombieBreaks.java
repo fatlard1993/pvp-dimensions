@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -79,7 +78,7 @@ public final class ZombieBreaks extends Goal {
 	public void start() {
 		banging = zombie.level().getBlockState(block);
 		hits = 0;
-		needed = Mth.clamp(Math.round(banging.getDestroySpeed(zombie.level(), block) * TICKS_PER_HARDNESS), FASTEST, SLOWEST);
+		needed = Math.clamp(Math.round(banging.getDestroySpeed(zombie.level(), block) * TICKS_PER_HARDNESS), FASTEST, SLOWEST);
 		zombie.getNavigation().stop();
 	}
 

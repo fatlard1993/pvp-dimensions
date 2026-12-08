@@ -17,6 +17,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.util.CommonColors;
 /**
  * An arena's teams, as the game's own scoreboard teams: that is what colours a name over a head
  * and in the player list, and what keeps teammates' swords off each other, on every client.
@@ -148,7 +149,7 @@ public final class Teams {
 	 */
 	public static void dress(ServerPlayer player, Arena arena, Arena.Member member) {
 		if (!arena.preset.teamsOn() || member.team < 0 || member.zombie) return;
-		int rgb = DyeColor.byName(TeamColors.of(member.team).dye(), DyeColor.WHITE).getTextureDiffuseColor();
+		int rgb = CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.byName(TeamColors.of(member.team).dye(), DyeColor.WHITE));
 		Inventory inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack stack = inventory.getItem(slot);

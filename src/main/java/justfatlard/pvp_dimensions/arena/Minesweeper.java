@@ -219,7 +219,7 @@ public final class Minesweeper {
 		if (!field.flags.remove(square)) field.flags.add(square);
 		BlockPos at = squareAt(arena.bases.get(team), square);
 		level.setBlock(at, look(field, square, false), Block.UPDATE_ALL);
-		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8F, 1.0F);
+		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 1.0F);
 	}
 
 	/**
@@ -259,7 +259,7 @@ public final class Minesweeper {
 			if (count(field.mines, next) == 0) spreading.addAll(neighbours(next));
 		}
 		BlockPos at = squareAt(corner, square);
-		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 0.8F, 1.2F);
+		level.playSound(null, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, SoundEvents.GRAVEL.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 0.8F, 1.2F);
 		arena.scores.merge(team, field.open.size() - before, Integer::sum);
 		Arenas.vault(server).touch();
 		if (field.open.size() >= SIZE * SIZE - MINES) Goals.winTeam(server, arena, team, "cleared its field first");
