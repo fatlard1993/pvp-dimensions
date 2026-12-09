@@ -48,6 +48,7 @@ public final class MobKinds {
 		variant("baby_zombie", "Baby zombie", "minecraft:zombie", true, null, "minecraft:zombie_spawn_egg", true);
 		variant("baby_husk", "Baby husk", "minecraft:husk", true, null, "minecraft:husk_spawn_egg", true);
 		variant("baby_drowned", "Baby drowned", "minecraft:drowned", true, null, "minecraft:drowned_spawn_egg", true);
+		variant("baby_frostbite", "Baby frostbite", "minecraft:frostbite", true, null, "minecraft:frostbite_spawn_egg", true);
 		variant("baby_zombified_piglin", "Baby zombified piglin", "minecraft:zombified_piglin", true, null, "minecraft:zombified_piglin_spawn_egg", true);
 		variant("chicken_jockey", "Chicken jockey", "minecraft:zombie", true, "minecraft:chicken", "minecraft:chicken_spawn_egg", false);
 		variant("spider_jockey", "Spider jockey", "minecraft:skeleton", false, "minecraft:spider", "minecraft:spider_spawn_egg", false);
@@ -63,7 +64,7 @@ public final class MobKinds {
 	private static final List<String> OVERWORLD = List.of(
 		"minecraft:zombie", OURS + "baby_zombie", OURS + "chicken_jockey", OURS + "zombie_horseman",
 		"minecraft:husk", OURS + "baby_husk", OURS + "camel_husk_rider", "minecraft:drowned", OURS + "baby_drowned",
-		"minecraft:zombie_villager", "minecraft:giant", "minecraft:skeleton", OURS + "skeleton_horseman", "minecraft:stray",
+		"minecraft:frostbite", OURS + "baby_frostbite", "minecraft:zombie_villager", "minecraft:giant", "minecraft:skeleton", OURS + "skeleton_horseman", "minecraft:stray",
 		"minecraft:bogged", "minecraft:parched", "minecraft:creeper", "minecraft:spider", OURS + "spider_jockey",
 		"minecraft:cave_spider", "minecraft:silverfish", "minecraft:enderman", "minecraft:witch", "minecraft:slime",
 		"minecraft:sulfur_cube", "minecraft:phantom", "minecraft:breeze", "minecraft:pillager", "minecraft:vindicator",
