@@ -129,7 +129,8 @@ public class PvpDimensions implements ModInitializer {
 			else Combat.mobDied(entity);
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-			!justfatlard.pvp_dimensions.arena.Balls.sheltered(entity, source) && Combat.allowDamage(entity));
+			!justfatlard.pvp_dimensions.arena.Balls.sheltered(entity, source) && Combat.allowDamage(entity)
+				&& !(entity instanceof ServerPlayer hit && justfatlard.pvp_dimensions.arena.Hits.onlyLands(hit, source, amount)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0) justfatlard.pvp_dimensions.arena.Moments.hurt(entity, source);
 		});

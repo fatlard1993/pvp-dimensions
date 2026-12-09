@@ -43,7 +43,8 @@
 			"justfatlard.pvp_dimensions.gametest.WavesArrive",
 			"justfatlard.pvp_dimensions.gametest.SavedGroundLays",
 			"justfatlard.pvp_dimensions.gametest.HomeOnLoadedGround",
-			"justfatlard.pvp_dimensions.gametest.SideTripsWait"
+			"justfatlard.pvp_dimensions.gametest.SideTripsWait",
+			"justfatlard.pvp_dimensions.gametest.SnowballsOnlyLand"
 		],
 		"pvp-dimensions-demo": [
 			"justfatlard.pvp_dimensions.gametest.TestDemoHook"

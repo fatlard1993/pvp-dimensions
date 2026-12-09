@@ -125,6 +125,23 @@ public final class Hits {
 	 * <p>Takes the preset rather than the arena because that is all it reads, and a rule about
 	 * presets can then be asked about a preset - with no world, no arena and nobody standing in it.
 	 */
+	/**
+	 * Whether this blow is to be stopped short of the player it reached: a thrown thing that does no
+	 * harm, landing on somebody in a hits game.
+	 *
+	 * <p>26.4 lets a snowball through to a player as a real hit, harmless but with a push and a
+	 * moment of invulnerability behind it. Elsewhere that is the game's own fight and left alone; here
+	 * the whole point is that a snowball does nothing, the arena floats over the void, and a snowball
+	 * fight that throws people off the edge is a different game from the one that was set up. The
+	 * landing is still counted, by {@code ProjectileHitMixin}, before the blow arrives here.
+	 */
+	public static boolean onlyLands(ServerPlayer hit, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		if (amount > 0 || !(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)) return false;
+		if (!Places.isArena(hit.level().dimension())) return false;
+		Arena arena = Arenas.of(hit);
+		return arena != null && arena.preset.activeGoal() == Preset.Goal.HITS;
+	}
+
 	public static boolean counts(Preset preset, Preset.HitKind kind) {
 		if (preset.activeGoal() != Preset.Goal.HITS) return false;
 		if (kind == Preset.HitKind.BALL || preset.hitKind == Preset.HitKind.BALL) return preset.hitKind == kind;

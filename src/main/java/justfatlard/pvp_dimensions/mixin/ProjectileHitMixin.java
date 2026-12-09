@@ -25,8 +25,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>Only where the arena is counting thrown hits. A boxing match is played with hits too, and
  * would otherwise be won by whoever kept an egg in their pocket.
  *
- * <p>Nothing is cancelled. A snowball does no damage to a player anyway, and the ones that do are
- * still the arena's business to allow or refuse through {@code Combat} - this only watches.
+ * <p>Nothing is cancelled here - this only watches. A thrown thing that does harm is the arena's
+ * business to allow or refuse through {@code Combat}. One that does none (a snowball, which 26.4
+ * lets push a player) is stopped short in a hits game by {@code Hits.onlyLands}, after it is
+ * counted here; with the arena's fighting off the game refuses it already.
  */
 @Mixin(Projectile.class)
 public abstract class ProjectileHitMixin {
