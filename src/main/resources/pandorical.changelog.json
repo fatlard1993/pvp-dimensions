@@ -3,6 +3,9 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.7": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin; /pvp start, preset, terrain, grant and revoke now show for everyone and refuse those without the access, since 26.4 commands can only hide behind fixed permission levels."
+    ],
     "1.14.6": [
       "The short description shows how far the games range, from deathmatch to minesweeper."
     ],
