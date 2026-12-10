@@ -3,6 +3,14 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.9": [
+      "Learning time from learning blocks can take a child out of an arena, even one with no leave command, the way leaving does: their own things back, the game counting them gone, and home to where they stood before.",
+      "An arena that keeps inventories apart puts aside what is on the pointer and in the crafting grid too, with the pack and the slots other mods add, and hands it all back at the way out; visits begun before come home the same.",
+      "No teleport, command or other mod's, crosses an arena's edge: out of an arena with a way home it asks the player whether to leave and go, out of one with only the end or into one uninvited it is refused, and learning time or anything else that outranks a game takes a player out the way leaving does.",
+      "Potion effects running when a player goes into an arena that keeps inventories apart come back when they leave, rather than being lost at the door.",
+      "Needs Pandorical 15.46.0, for its map of worlds, the shared pack and the way out of any visit.",
+      "Each preset can set what its arena sounds like to players with Pandorical's richer ambience: a mood (tense, stormy, silent), how far nature hushes, and any sound kept silent or played, all heard on arrival and gone again on leaving."
+    ],
     "1.14.8": [
       "A snowball in a landing-hits game only lands, and no longer pushes players off the arena as 26.4 snowballs do.",
       "Frostbites and baby frostbites can be chosen among an arena's mobs."
