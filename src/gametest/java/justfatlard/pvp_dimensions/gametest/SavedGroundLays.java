@@ -61,6 +61,8 @@ public final class SavedGroundLays implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			TestServerConnection connection = world.getConnection();
 			connection.waitForChunksRender();
+			// Grass spreading or dying while the slices are laid would differ from either copy.
+			server.runCommand("gamerule random_tick_speed 0");
 
 			Tables.start(server, connection, Kinds.DEATHMATCH, preset -> {
 				preset.pvp = false;
