@@ -66,7 +66,7 @@ public final class MinesweeperPlays implements FabricClientGameTest {
 
 				// A crouched click flags a covered square.
 				Set<Integer> mines = Minesweeper.minesOf(arena, team[0], middle);
-				int mine = mines.iterator().next();
+				int mine = mines.stream().min(Integer::compare).orElseThrow();
 				player.setShiftKeyDown(true);
 				Tables.click(player, level, corner.offset(mine % Minesweeper.SIZE, -1, mine / Minesweeper.SIZE));
 				player.setShiftKeyDown(false);
