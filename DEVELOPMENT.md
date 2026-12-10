@@ -97,6 +97,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `onboarding/DemoFiles.java`, `onboarding/Demo.java` | Every mod's demo read out of its jar, its ground installed, its preset made safe |
 | `onboarding/Progress.java` | The player attachment: demos offered, stepped into, finished |
 | `api/DemoHook.java`, `api/DemoRun.java` | What another mod compiles against for a scripted demo |
+| `api/Leaving.java` | Another mod taking a player out of their arena the way `/pvp leave` does |
 | `ui/DemoScreen.java` | The demo list |
 | `mixin/PortalProcessorMixin.java` | Gates lead in, exits lead home, nothing else in a sealed arena leads anywhere, whichever mod answers for the portal |
 | `mixin/PortalForcerMixin.java` | Nether trips never come out in a lit gate |
@@ -149,6 +150,15 @@ For a demo that has to react, a sign that changes or a finish no goal describes,
 `compileOnly` and listing PvP Dimensions under `suggests`. It hears `arrived`, `tick` once a second
 and `left`, each with a `DemoRun`: the player, the level, `at(east, y, south)` for a spot measured
 the way the ground was built, and `finish()`.
+
+## Taking a player out from another mod
+
+A mod whose reason outranks a game (Learning Blocks' learning time) calls `api/Leaving`:
+`inArena(player)`, and `takeOut(player)`, which is the whole of `/pvp leave`, leave command or not:
+the player's own things, experience, game mode and team back, prizes and fees settled, the early exit
+counted, and the player set down where they stood before going in. It says nothing to the player.
+Compile against this jar `compileOnly`, list PvP Dimensions under `suggests`, and call it only from a
+class reached behind `FabricLoader.isModLoaded("pvp-dimensions-justfatlard")`.
 
 ## Testing
 
