@@ -36,7 +36,7 @@ public final class Travel {
 
 	/** What an arena that keeps inventories apart puts aside at its door. */
 	private static final java.util.EnumSet<Pack.Part> ISOLATED = java.util.EnumSet.of(
-		Pack.Part.INVENTORY, Pack.Part.HANDS, Pack.Part.ADDED_SLOTS, Pack.Part.XP, Pack.Part.GAME_MODE);
+		Pack.Part.INVENTORY, Pack.Part.HANDS, Pack.Part.ADDED_SLOTS, Pack.Part.XP, Pack.Part.EFFECTS, Pack.Part.GAME_MODE);
 	/** What one that lets things pass remembers: only the game mode, to give back. */
 	private static final java.util.EnumSet<Pack.Part> PASSING = java.util.EnumSet.of(Pack.Part.GAME_MODE);
 
@@ -109,16 +109,12 @@ public final class Travel {
 		ItemList paid = pays ? Fees.take(player, preset.entryFee) : null;
 
 		// Kept apart, everything they carry goes aside: the pack, what is on the pointer and in the
-		// little crafting grid, the slots other mods add, and experience. The game mode is always
-		// remembered, to hand back on the way out.
+		// little crafting grid, the slots other mods add, experience and the effects running. The
+		// game mode is always remembered, to hand back on the way out.
 		Pack pack = Pack.take(player, preset.isolated() ? ISOLATED : PASSING);
 		Visit.set(player, new Visit(arena.id, home, pack, Optional.empty()));
 		player.removeAttached(Visit.LEFT_FROM);
 		Asks.arrived(player, arena);
-		if (preset.isolated()) {
-			player.removeAllEffects();
-			player.containerMenu.broadcastChanges();
-		}
 
 		Arena.Member member = arena.join(player.getUUID(), player.getGameProfile().name());
 		member.inside = true;
@@ -323,7 +319,9 @@ public final class Travel {
 				&& (winner && preset.winnersKeepPack || preset.rewardsOut() && preset.rewards.allows(stack.getItem())));
 			if (prize != null) for (ItemStack stack : prize.stacks()) ItemList.giveStack(player, stack);
 			if (owed != null) for (ItemStack stack : owed.stacks()) ItemList.giveStack(player, stack);
-			player.removeAllEffects();
+			// The arena's effects go; those running at the door come back with the pack. A visit begun
+			// before effects were put aside has none to hand back.
+			if (!visit.pack().has(Pack.Part.EFFECTS)) player.removeAllEffects();
 		} else {
 			if (prize != null) prize.give(player);
 			if (owed != null) owed.give(player);

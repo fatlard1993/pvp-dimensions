@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -24,8 +26,8 @@ import net.minecraft.world.level.Level;
 /**
  * An arena that keeps inventories apart puts aside everything a player carries, not only the pack:
  * what is on the pointer, what is in the little crafting grid, and another mod's added slot (a stand-in
- * for Map Plus Plus's map) go aside at the door, none of it comes into the arena, and all of it comes
- * home at the way out. A {@code /tp} out of the arena offers leaving, the visit and the player staying put until they choose.
+ * for Map Plus Plus's map) go aside at the door, as do the effects running, none of it comes into the
+ * arena, and all of it comes home at the way out. A {@code /tp} out of the arena offers leaving, the visit and the player staying put until they choose.
  */
 public final class PackAside implements FabricClientGameTest {
 	private static final double HOME_X = 12.5, HOME_Z = -7.5;
@@ -49,6 +51,7 @@ public final class PackAside implements FabricClientGameTest {
 				player.inventoryMenu.setCarried(new ItemStack(Items.GOLD_INGOT, 5));
 				player.inventoryMenu.getCraftSlots().setItem(0, new ItemStack(Items.OAK_PLANKS, 3));
 				PandoricalApi.playerInventory().setSlot(player, TestRealms.POCKET, 0, new ItemStack(Items.COMPASS));
+				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 10));
 			});
 
 			Tables.start(server, connection, Kinds.DEATHMATCH, preset -> {
@@ -67,6 +70,7 @@ public final class PackAside implements FabricClientGameTest {
 				check(PandoricalApi.playerInventory().getSlot(player, TestRealms.POCKET, 0).isEmpty(), "the added slot came into the arena");
 				check(player.getInventory().countItem(Items.GOLD_INGOT) == 0 && player.getInventory().countItem(Items.OAK_PLANKS) == 0
 					&& player.getInventory().countItem(Items.DIAMOND_PICKAXE) == 0, "the player's own things came into the arena");
+				check(!player.hasEffect(MobEffects.NIGHT_VISION), "the player's night vision came into the arena");
 
 				// A teleport out is offered as leaving, this arena having a leave command: asked, not moved.
 				String name = player.getGameProfile().name();
@@ -93,6 +97,7 @@ public final class PackAside implements FabricClientGameTest {
 				check(inventory.countItem(Items.OAK_PLANKS) == 3, "what was in the crafting grid did not come home: " + inventory.countItem(Items.OAK_PLANKS));
 				ItemStack pocket = PandoricalApi.playerInventory().getSlot(player, TestRealms.POCKET, 0);
 				check(pocket.is(Items.COMPASS), "the added slot's compass is not back in its slot: " + pocket);
+				check(player.hasEffect(MobEffects.NIGHT_VISION), "the night vision running at the door did not come home");
 			});
 		}
 	}
