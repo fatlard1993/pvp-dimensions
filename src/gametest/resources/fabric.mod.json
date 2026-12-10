@@ -8,9 +8,13 @@
 	"environment": "*",
 	"provides": ["spawn-lock-justfatlard"],
 	"entrypoints": {
+		"main": [
+			"justfatlard.pvp_dimensions.gametest.TestRealms"
+		],
 		"fabric-client-gametest": [
 			"justfatlard.pvp_dimensions.gametest.SmokeTest",
 			"justfatlard.pvp_dimensions.gametest.TakenOut",
+			"justfatlard.pvp_dimensions.gametest.PackAside",
 			"justfatlard.pvp_dimensions.gametest.ExitsShowTheGate",
 			"justfatlard.pvp_dimensions.gametest.HitsSurvive",
 			"justfatlard.pvp_dimensions.gametest.SeriesCounts",

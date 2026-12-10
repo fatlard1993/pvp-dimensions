@@ -3,6 +3,7 @@ package justfatlard.pvp_dimensions.gametest;
 import static justfatlard.pvp_dimensions.gametest.Tables.check;
 
 import java.util.concurrent.atomic.AtomicReference;
+import justfatlard.pandorical.api.Home;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
 import justfatlard.pvp_dimensions.arena.Landing;
@@ -48,8 +49,8 @@ public final class HomeOnLoadedGround implements FabricClientGameTest {
 				Arena arena = Tables.arena(s);
 				Visit visit = Visit.of(player);
 				check(visit != null, "the player is not in the arena");
-				Visit.set(player, new Visit(visit.arena(), new Visit.Home(Level.OVERWORLD, FAR + 0.5, 200, FAR + 0.5, 0, 0),
-					visit.stash(), visit.experience(), visit.team(), visit.gameMode(), visit.added()));
+				Visit.set(player, new Visit(visit.arena(), new Home(Level.OVERWORLD, FAR + 0.5, 200, FAR + 0.5, 0, 0),
+					visit.pack(), visit.team()));
 				ServerLevel overworld = s.overworld();
 				check(overworld.getChunkSource().getChunkNow(chunk, chunk) == null, "the far ground was already loaded");
 

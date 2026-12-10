@@ -1,14 +1,13 @@
 package justfatlard.pvp_dimensions.arena;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import justfatlard.pandorical.api.Home;
 import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.api.Pack;
 import justfatlard.pvp_dimensions.Access;
 import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.preset.ItemList;
-import justfatlard.pvp_dimensions.preset.Kit;
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.ui.ItemSessions;
 import net.minecraft.core.BlockPos;
@@ -35,6 +34,12 @@ public final class Travel {
 
 	public enum Why { COMMAND, PORTAL, ENDED, DEATH, LOGIN, MOVED }
 
+	/** What an arena that keeps inventories apart puts aside at its door. */
+	private static final java.util.EnumSet<Pack.Part> ISOLATED = java.util.EnumSet.of(
+		Pack.Part.INVENTORY, Pack.Part.HANDS, Pack.Part.ADDED_SLOTS, Pack.Part.XP, Pack.Part.GAME_MODE);
+	/** What one that lets things pass remembers: only the game mode, to give back. */
+	private static final java.util.EnumSet<Pack.Part> PASSING = java.util.EnumSet.of(Pack.Part.GAME_MODE);
+
 	// --- In ---
 
 	/** From an invitation or a command: checked, then taken straight in. */
@@ -52,7 +57,7 @@ public final class Travel {
 			Say.to(player, arena.title() + " is still being made; you'll be taken in when it's ready");
 			return;
 		}
-		TeleportTransition trip = enter(player, arena, Visit.Home.of(player));
+		TeleportTransition trip = enter(player, arena, Home.of(player));
 		if (trip != null) player.teleport(trip);
 	}
 
@@ -61,7 +66,7 @@ public final class Travel {
 	 * arena keeps inventories apart, a team and game mode given. Null, with the reason said, when
 	 * the player may not go in.
 	 */
-	public static @Nullable TeleportTransition enter(ServerPlayer player, Arena arena, Visit.Home home) {
+	public static @Nullable TeleportTransition enter(ServerPlayer player, Arena arena, Home home) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = Arenas.level(server, arena);
 		if (level == null || !arena.open()) return null;
@@ -103,15 +108,14 @@ public final class Travel {
 		}
 		ItemList paid = pays ? Fees.take(player, preset.entryFee) : null;
 
-		Optional<Kit> stash = preset.isolated() ? Optional.of(Kit.of(player)) : Optional.empty();
-		Optional<Visit.Experience> experience = preset.isolated() ? Optional.of(Visit.Experience.of(player)) : Optional.empty();
-		Optional<List<AddedSlots.Held>> added = preset.isolated() ? Optional.of(AddedSlots.take(player)) : Optional.empty();
-		Visit.set(player, new Visit(arena.id, home, stash, experience, Optional.empty(), Optional.of(player.gameMode().getName()), added));
+		// Kept apart, everything they carry goes aside: the pack, what is on the pointer and in the
+		// little crafting grid, the slots other mods add, and experience. The game mode is always
+		// remembered, to hand back on the way out.
+		Pack pack = Pack.take(player, preset.isolated() ? ISOLATED : PASSING);
+		Visit.set(player, new Visit(arena.id, home, pack, Optional.empty()));
 		player.removeAttached(Visit.LEFT_FROM);
 		Asks.arrived(player, arena);
 		if (preset.isolated()) {
-			player.getInventory().clearContent();
-			Visit.Experience.clear(player);
 			player.removeAllEffects();
 			player.containerMenu.broadcastChanges();
 		}
@@ -312,24 +316,13 @@ public final class Travel {
 		if (leaving != null) Fees.leftEarly(arena, leaving);
 		ItemList owed = arena != null ? arena.owed.remove(player.getUUID()) : null;
 
-		if (visit.stash().isPresent()) {
-			List<ItemStack> carried = new ArrayList<>(Kit.of(player).stacks());
-			if (visit.added().isPresent()) {
-				for (AddedSlots.Held held : AddedSlots.take(player)) carried.add(held.stack());
-			}
-			List<ItemStack> keep = new ArrayList<>();
-			if (preset != null && !preset.makesItems()) {
-				for (ItemStack stack : carried) {
-					if (winner && preset.winnersKeepPack || preset.rewardsOut() && preset.rewards.allows(stack.getItem())) keep.add(stack);
-				}
-			}
-			if (prize != null) keep.addAll(prize.stacks());
-			if (owed != null) keep.addAll(owed.stacks());
-			player.getInventory().clearContent();
-			visit.stash().get().give(player);
-			visit.added().ifPresent(held -> AddedSlots.putBack(player, held));
-			for (ItemStack stack : keep) ItemList.giveStack(player, stack);
-			visit.experience().ifPresent(experience -> experience.restore(player));
+		if (visit.isolated()) {
+			// Their own things back over the arena's, which go, but what the preset lets out.
+			boolean keepsAny = preset != null && !preset.makesItems();
+			visit.pack().restore(player, true, stack -> keepsAny
+				&& (winner && preset.winnersKeepPack || preset.rewardsOut() && preset.rewards.allows(stack.getItem())));
+			if (prize != null) for (ItemStack stack : prize.stacks()) ItemList.giveStack(player, stack);
+			if (owed != null) for (ItemStack stack : owed.stacks()) ItemList.giveStack(player, stack);
 			player.removeAllEffects();
 		} else {
 			if (prize != null) prize.give(player);
@@ -341,7 +334,7 @@ public final class Travel {
 		justfatlard.pvp_dimensions.ui.GameHud.hide(player);
 		player.containerMenu.broadcastChanges();
 
-		GameType before = visit.gameMode().map(name -> GameType.byName(name, GameType.SURVIVAL)).orElse(GameType.SURVIVAL);
+		GameType before = visit.pack().has(Pack.Part.GAME_MODE) ? visit.pack().savedGameMode() : GameType.SURVIVAL;
 		if (player.gameMode() != before) player.setGameMode(before);
 		before.updatePlayerAbilities(player.getAbilities());
 		player.onUpdateAbilities();
@@ -387,7 +380,7 @@ public final class Travel {
 	}
 
 	/** The trip home, for a respawn that must come out there. */
-	public static TeleportTransition homeTrip(MinecraftServer server, Visit.Home home) {
+	public static TeleportTransition homeTrip(MinecraftServer server, Home home) {
 		return home(server, home);
 	}
 
@@ -403,7 +396,7 @@ public final class Travel {
 	}
 
 	/** Back where they came from, set down safely, or at spawn where that is gone or over the void. */
-	private static TeleportTransition home(MinecraftServer server, Visit.Home home) {
+	private static TeleportTransition home(MinecraftServer server, Home home) {
 		ServerLevel level = server.getLevel(home.dimension());
 		if (level == null || Places.isArena(home.dimension())) return spawnTrip(server);
 		TeleportTransition trip = Landing.to(level, new Vec3(home.x(), home.y(), home.z()), home.yaw(), home.pitch(), TeleportTransition.DO_NOTHING);
@@ -502,7 +495,7 @@ public final class Travel {
 		if (visit != null) {
 			Arena arena = Arenas.get(player.level().getServer(), visit.arena());
 			if (arena == null || level.dimension().equals(arena.dimension)) return null;
-			String holding = visit.stash().isPresent() ? ", which is holding what they carried in" : "";
+			String holding = visit.isolated() ? ", which is holding what they carried in" : "";
 			return who + " is in " + arena.title() + holding + ". Leaving is its own step: /pvp leave"
 				+ ", or /execute as " + who + " run pvp leave";
 		}
@@ -577,7 +570,7 @@ public final class Travel {
 
 	/** Off arena ground with no visit: to where their last visit began, if something else ended it, or to the overworld. */
 	private static TeleportTransition turnedAway(MinecraftServer server, ServerPlayer player) {
-		Visit.Home before = player.removeAttached(Visit.LEFT_FROM);
-		return home(server, before != null ? before : new Visit.Home(Places.OVERWORLD, 0, 0, 0, 0, 0));
+		Home before = player.removeAttached(Visit.LEFT_FROM);
+		return home(server, before != null ? before : new Home(Places.OVERWORLD, 0, 0, 0, 0, 0));
 	}
 }

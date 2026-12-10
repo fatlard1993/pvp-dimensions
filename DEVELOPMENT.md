@@ -51,7 +51,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Arenas.java` | Starting, generating, the waiting room, going live, the tick, ending |
 | `arena/Travel.java` | Every way in and out: stash, kit, team, game mode, home |
 | `arena/Landing.java` | Setting a player down safely at home, and catching a fall out of the world just after |
-| `arena/Visit.java` | The player attachment that holds home and the stashed pack |
+| `arena/Visit.java` | The player attachment that holds home and the stashed Pandorical `Pack` |
 | `arena/Combat.java` | PvP rules, kills and their rewards, respawning inside |
 | `arena/Portals.java`, `arena/Gateways.java` | Lit frames in the world, exit portals inside; what may cross an arena edge, and pets home when one ends |
 | `arena/PortalViews.java` | What an exit shows through immersive portals; its own class, loaded only beside Pandorical 15.24.1 or newer |
@@ -87,7 +87,6 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Waves.java` | Mobs in waves: sending each, counting what is left, what comes after the last |
 | `preset/Loot.java` | The templates behind each item list's random fill |
 | `arena/Pinatas.java`, `arena/PinataHook.java` | Pinatas, the hook loaded only when Pinata is |
-| `arena/AddedSlots.java` | Slots other mods add to the inventory, put aside with the pack |
 | `arena/DeathCompasses.java` | Dead Heads' compasses taken back where a preset turns them off |
 | `ui/MainScreen.java`, `ui/KindScreen.java`, `ui/EditorScreen.java` | The Pandorical menus: what is running and what to start, where a new preset comes from, and a preset a tab at a time |
 | `ui/ChatMenus.java` | The same, as clickable chat |

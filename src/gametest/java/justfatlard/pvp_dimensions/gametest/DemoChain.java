@@ -3,6 +3,7 @@ package justfatlard.pvp_dimensions.gametest;
 import static justfatlard.pvp_dimensions.gametest.Tables.check;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import justfatlard.pandorical.api.Home;
 import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
@@ -70,7 +71,7 @@ public final class DemoChain implements FabricClientGameTest {
 				Arena old = Arenas.get(s, first);
 				check(old == null || old.phase == Arena.Phase.ENDED, "the demo moved on from was left running");
 				check(Arenas.demos(s).size() == 1, "more than the one demo being played is running: " + Arenas.demos(s).size());
-				Visit.Home kept = Visit.of(player).home();
+				Home kept = Visit.of(player).home();
 				check(new Vec3(kept.x(), kept.y(), kept.z()).distanceTo(home) < 1, "going demo to demo lost the home first come from");
 				check(player.getInventory().countItem(Items.DIAMOND) == 0, "the player's own pack came along into the second demo");
 				check(TestDemoHook.arrived == 1, "the hook heard " + TestDemoHook.arrived + " arrivals");

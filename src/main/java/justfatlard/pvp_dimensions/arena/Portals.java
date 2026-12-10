@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import justfatlard.pandorical.api.Home;
 import justfatlard.pvp_dimensions.world.Footprint;
 import justfatlard.pvp_dimensions.world.Terrain;
 import net.minecraft.core.BlockPos;
@@ -129,7 +130,7 @@ public final class Portals {
 	 * Where a player going through a gate is put back when they leave: a step out of the frame
 	 * on the side they walked in from, so they are not stood in the portal they just came out of.
 	 */
-	public static Visit.Home homeFromGate(ServerLevel level, BlockPos portal, Vec3 at, float yaw, float pitch) {
+	public static Home homeFromGate(ServerLevel level, BlockPos portal, Vec3 at, float yaw, float pitch) {
 		BlockState state = level.getBlockState(portal);
 		Direction.Axis axis = state.hasProperty(NetherPortalBlock.AXIS) ? state.getValue(NetherPortalBlock.AXIS) : Direction.Axis.X;
 		boolean alongX = axis == Direction.Axis.X;
@@ -140,10 +141,10 @@ public final class Portals {
 			BlockPos out = alongX ? BlockPos.containing(at.x, at.y, portal.getZ() + side * 1.5) : BlockPos.containing(portal.getX() + side * 1.5, at.y, at.z);
 			if (level.getBlockState(out).isAir() && level.getBlockState(out.above()).isAir()) {
 				float facing = alongX ? (side > 0 ? 0 : 180) : (side > 0 ? 270 : 90);
-				return new Visit.Home(level.dimension(), out.getX() + 0.5, at.y, out.getZ() + 0.5, facing, pitch);
+				return new Home(level.dimension(), out.getX() + 0.5, at.y, out.getZ() + 0.5, facing, pitch);
 			}
 		}
-		return new Visit.Home(level.dimension(), at.x, at.y, at.z, yaw, pitch);
+		return new Home(level.dimension(), at.x, at.y, at.z, yaw, pitch);
 	}
 
 	// --- Exits ---

@@ -76,7 +76,7 @@ public class PvpDimensions implements ModInitializer {
 		// In an arena with a kit, the player's own things are put aside and the kit is lent to them.
 		justfatlard.pandorical.api.PandoricalApi.loans().register(player -> {
 			justfatlard.pvp_dimensions.arena.Visit visit = justfatlard.pvp_dimensions.arena.Visit.of(player);
-			return visit == null || visit.stash().isEmpty() ? null : net.minecraft.network.chat.Component.literal("in an arena");
+			return visit == null || !visit.isolated() ? null : net.minecraft.network.chat.Component.literal("in an arena");
 		});
 		justfatlard.pandorical.api.PandoricalApi.sideTrips().permit(Travel::mayStepAside);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("arena"), ArenaGenerator.CODEC);

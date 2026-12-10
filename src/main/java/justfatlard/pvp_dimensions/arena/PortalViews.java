@@ -2,6 +2,7 @@ package justfatlard.pvp_dimensions.arena;
 
 import java.util.ArrayList;
 import java.util.List;
+import justfatlard.pandorical.api.Home;
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.api.PortalApi;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ public final class PortalViews {
 		Arena arena = Arenas.of(viewer);
 		Visit visit = Visit.of(viewer);
 		if (arena == null || !arena.id.equals(exit) || visit == null) return null;
-		Visit.Home home = visit.home();
+		Home home = visit.home();
 
 		List<BlockPos> gate = new ArrayList<>();
 		for (GlobalPos block : arena.gates) {
