@@ -58,7 +58,7 @@ public final class Travel {
 			return;
 		}
 		TeleportTransition trip = enter(player, arena, Home.of(player));
-		if (trip != null) player.teleport(trip);
+		if (trip != null) door(player, trip);
 	}
 
 	/**
@@ -260,7 +260,7 @@ public final class Travel {
 	/** Out and home now: the leave command. */
 	public static void goHome(ServerPlayer player, @Nullable Arena arena, Why why) {
 		TeleportTransition trip = leave(player, arena, why);
-		if (trip != null) player.teleport(trip);
+		if (trip != null) door(player, trip);
 	}
 
 	/**
@@ -423,7 +423,7 @@ public final class Travel {
 			if (arena == null || arena.phase == Arena.Phase.ENDED || !here && !away(player)) {
 				if (!dead) {
 					TeleportTransition trip = leave(player, arena, Why.LOGIN);
-					if (trip != null) player.teleport(trip);
+					if (trip != null) door(player, trip);
 				}
 				if (arena != null) Say.to(player, arena.title() + " ended while you were away");
 			} else {
@@ -443,7 +443,7 @@ public final class Travel {
 		} else if (!dead && Places.isArena(player.level().dimension())
 				&& (!Access.admin(player) || Arenas.at(player.level(), player.getX(), player.getZ()) == null)) {
 			// Nobody is left standing where no arena is: that ground is gone, or about to be.
-			player.teleport(turnedAway(server, player));
+			door(player, turnedAway(server, player));
 		}
 	}
 
@@ -467,41 +467,28 @@ public final class Travel {
 			if (now - since < 3000) continue;
 			strayed.remove(player.getUUID());
 			TeleportTransition trip = leave(player, arena, Why.MOVED);
-			if (trip != null) player.teleport(trip);
+			if (trip != null) door(player, trip);
 		}
 		strayed.keySet().retainAll(seen);
 	}
 
 	/**
-	 * Why a teleport may not set this player down here, or null where it may.
+	 * Why no teleport may set this player down on arena ground, or null where this mod has no
+	 * rule against it: Pandorical's crossing guard asks it (see {@link ArenaKeeper}).
 	 *
-	 * <p>Both ways through the wall are refused, because both doors do work a teleport skips.
-	 * {@link #enter} is where the stash is taken, the fee paid, a team and a game mode given;
-	 * {@link #leave} is where all of that is handed back, a prize settled and an early exit
-	 * charged. Teleporting in leaves a player standing in an arena holding their own things where
-	 * nobody else has theirs, owing an entry nobody collected. Teleporting out runs the whole
-	 * leaving, silently, off the back of a command that said nothing about leaving - forfeit
-	 * included. So the command is refused and the door named, which is worth more to whoever typed
-	 * it than the quiet undoing {@link #changedLevel} would do a tick later.
+	 * <p>Coming in is refused with the door named, because the door does work a teleport skips:
+	 * {@link #enter} is where the stash is taken, the fee paid, a team and a game mode given.
+	 * Teleporting in leaves a player standing in an arena holding their own things where nobody else
+	 * has theirs, owing an entry nobody collected. An admin is not stopped: somebody has to be able to
+	 * get in and build.
 	 *
-	 * <p>Coming in, an admin is not stopped: somebody has to be able to get in and build. Going
-	 * out, nobody is exempt, because there is nothing to exempt them from - leaving is one command
-	 * and it is the same command for everyone. The exception is a visit whose arena is gone, which
-	 * is no longer anybody's rule to keep and would only strand whoever holds it.
+	 * <p>Going out is not answered here: a teleport out is offered to the player as leaving, the same
+	 * for every doors-only world, where this arena lets them go by choice ({@link #mayLeaveByChoice}),
+	 * and refused where it does not.
 	 */
-	public static @Nullable String refuse(ServerPlayer player, ServerLevel level, double x, double z) {
+	public static @Nullable String refuseEntry(ServerPlayer player, ServerLevel level, double x, double z) {
+		if (Visit.of(player) != null || !Places.isArena(level.dimension()) || Access.admin(player)) return null;
 		String who = player.getGameProfile().name();
-		Visit visit = Visit.of(player);
-		if (visit != null) {
-			Arena arena = Arenas.get(player.level().getServer(), visit.arena());
-			if (arena == null || level.dimension().equals(arena.dimension)) return null;
-			String holding = visit.isolated() ? ", which is holding what they carried in" : "";
-			return who + " is in " + arena.title() + holding + ". Leaving is its own step: /pvp leave"
-				+ ", or /execute as " + who + " run pvp leave";
-		}
-
-		if (!Places.isArena(level.dimension()) || Access.admin(player)) return null;
-
 		Arena arena = Arenas.at(level, x, z);
 		if (arena == null) {
 			return who + " has no arena to be put down in: arena ground is entered by invitation or through a lit frame";
@@ -517,55 +504,70 @@ public final class Travel {
 	}
 
 	/**
-	 * Moved between dimensions by something that is not this mod: an op's teleport, another
-	 * mod's home command. Out of an arena that way still counts as leaving it; into one with no
-	 * visit is not allowed for anyone but an admin.
+	 * Whether a teleport that is not one of this mod's doors may carry this player across arena
+	 * ground's edge to {@code to}. Into the arena their visit is for (their door already wrote it: a lit
+	 * gate's trip, a respawn's); out of ground whose arena is gone, or that they stand on with no visit,
+	 * to an ordinary world; and in, for an admin, from an ordinary world.
 	 */
-	public static void changedLevel(ServerPlayer player, ServerLevel from, ServerLevel to) {
+	public static boolean mayCross(ServerPlayer player, ServerLevel to) {
+		boolean fromArena = Places.isArena(player.level().dimension());
+		boolean toArena = Places.isArena(to.dimension());
+		if (fromArena == toArena) return false;
 		Visit visit = Visit.of(player);
 		if (visit != null) {
 			Arena arena = Arenas.get(player.level().getServer(), visit.arena());
-			if (arena == null) return;
-			if (from.dimension().equals(arena.dimension) && !to.dimension().equals(arena.dimension) && !away(player)) {
-				leave(player, arena, Why.MOVED);
-			} else if (to.dimension().equals(arena.dimension) && !from.dimension().equals(arena.dimension)) {
-				// Back from a side trip: the trip there drew that world's border and reach for them.
-				Borders.send(player, arena);
-				Fog.show(player, arena);
-			}
-			return;
+			return arena == null ? fromArena : to.dimension().equals(arena.dimension);
 		}
-		if (Places.isArena(to.dimension()) && !Access.admin(player)) {
-			Say.to(player, player.hasAttached(Visit.LEFT_FROM) ? "That arena is behind you; back to where you were before it"
-				: "Arenas are entered by invitation or through a lit frame");
-			sendHomeNextTick(player);
+		boolean elsewhereClosed = PandoricalApi.realms().has(fromArena ? to.dimension() : player.level().dimension(),
+			justfatlard.pandorical.api.RealmApi.Trait.DOORS_ONLY);
+		if (elsewhereClosed) return false;
+		return fromArena || Access.admin(player);
+	}
+
+	/**
+	 * Whether this player may leave their arena because they choose to: by its leave command or an
+	 * exit portal, where the preset has either. Pandorical's {@code Keeper.mayLeave} asks it before a
+	 * teleport out is offered to the player as leaving; where it is false, the teleport is refused.
+	 */
+	public static boolean mayLeaveByChoice(ServerPlayer player) {
+		Visit visit = Visit.of(player);
+		if (visit == null) return true;
+		Arena arena = Arenas.get(player.level().getServer(), visit.arena());
+		return arena == null || arena.preset.exitCommand || arena.preset.exitPortal || Access.admin(player);
+	}
+
+	/**
+	 * Moved between dimensions by something that is not this mod's door: one let through by
+	 * another mod's own door. Out of an arena that way still counts as leaving it.
+	 */
+	public static void changedLevel(ServerPlayer player, ServerLevel from, ServerLevel to) {
+		Visit visit = Visit.of(player);
+		if (visit == null) return;
+		Arena arena = Arenas.get(player.level().getServer(), visit.arena());
+		if (arena == null) return;
+		if (from.dimension().equals(arena.dimension) && !to.dimension().equals(arena.dimension) && !away(player)) {
+			leave(player, arena, Why.MOVED);
+		} else if (to.dimension().equals(arena.dimension) && !from.dimension().equals(arena.dimension)) {
+			// Back from a side trip: the trip there drew that world's border and reach for them.
+			Borders.send(player, arena);
+			Fog.show(player, arena);
 		}
 	}
 
 	/**
-	 * Take a player home on the tick after this one, never during the teleport that brought them.
-	 *
-	 * <p>This event fires from the middle of {@code ServerPlayer.teleport}, which finishes by
-	 * calling {@code teleportSpectators} against the level the player just left: every player still
-	 * standing there whose camera is themselves - which is every player who is not spectating
-	 * something - gets sent along the same trip. Turning a player around from in here puts them
-	 * back in that old level before that runs, so the tail of the outer teleport picks them up and
-	 * sends them into the arena again, which fires this again, with no stack ever unwinding. It
-	 * ends as a StackOverflowError in the tick loop; it took the server down on 2026-09-17.
-	 *
-	 * <p>A tick later the outer teleport is over and there is nothing left to re-enter. The player
-	 * is looked up afresh because they may have logged out or died in between. Queued with
-	 * {@code schedule}, never {@code execute}: called on the server thread, {@code execute} runs the
-	 * task on the spot, inside the very teleport it was meant to wait out.
+	 * Come onto arena ground with no visit, by whatever let them: turned round. Told by
+	 * Pandorical once the move is over, never from inside it, where turning them round recurses.
 	 */
-	private static void sendHomeNextTick(ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
-		java.util.UUID id = player.getUUID();
-		server.schedule(new net.minecraft.server.TickTask(server.getTickCount(), () -> {
-			ServerPlayer now = server.getPlayerList().getPlayer(id);
-			if (now == null || !Places.isArena(now.level().dimension()) || Visit.of(now) != null) return;
-			now.teleport(turnedAway(server, now));
-		}));
+	public static void enteredArena(ServerPlayer player) {
+		if (!Places.isArena(player.level().dimension()) || Visit.of(player) != null || Access.admin(player)) return;
+		Say.to(player, player.hasAttached(Visit.LEFT_FROM) ? "That arena is behind you; back to where you were before it"
+			: "Arenas are entered by invitation or through a lit frame");
+		door(player, turnedAway(player.level().getServer(), player));
+	}
+
+	/** One of this mod's own trips across arena ground's edge, which Pandorical's guard lets through. */
+	public static @Nullable ServerPlayer door(ServerPlayer player, TeleportTransition trip) {
+		return PandoricalApi.visits().throughDoor(() -> player.teleport(trip));
 	}
 
 	/** Off arena ground with no visit: to where their last visit began, if something else ended it, or to the overworld. */

@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
  * Another mod taking a player out of an arena ({@link Leaving#takeOut}) is the whole of
  * {@code /pvp leave}, even from an arena with no leave command: their own things back in their
  * own slots, the arena's kit gone, their game mode back, set down where they stood before they
- * went in, and the game counting them out.
+ * went in, and the game counting them out. A {@code /tp} out of such an arena is refused, not offered as leaving.
  */
 public final class TakenOut implements FabricClientGameTest {
 	private static final double HOME_X = 12.5, HOME_Z = -7.5;
@@ -67,6 +67,16 @@ public final class TakenOut implements FabricClientGameTest {
 				ServerPlayer player = connection.getServerPlayer();
 				check(Leaving.inArena(player), "the player is not in the arena");
 				check(player.getInventory().countItem(Items.DIAMOND_PICKAXE) == 0, "the player's own things came into the arena");
+				// With no way out by choice, a /tp out is refused outright: no offer to leave, nobody moved.
+				// (Not as an admin, who may always leave.)
+				s.getPlayerList().deop(new net.minecraft.server.players.NameAndId(player.getGameProfile()));
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), "execute in minecraft:overworld run tp "
+					+ player.getGameProfile().name() + " " + HOME_X + " 100 " + HOME_Z);
+				check(Leaving.inArena(player) && player.level().dimension().equals(Tables.arena(s).dimension), "/tp took the player out of the arena");
+				check(justfatlard.pandorical.realm.LeaveOffers.pending(player) == null, "/tp offered leaving an arena with no way out by choice");
+			});
+			server.runOnServer(s -> {
+				ServerPlayer player = connection.getServerPlayer();
 				player.setGameMode(GameType.ADVENTURE);
 			});
 

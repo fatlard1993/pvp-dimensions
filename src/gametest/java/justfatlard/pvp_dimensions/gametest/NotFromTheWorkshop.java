@@ -17,8 +17,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,11 +25,11 @@ import net.minecraft.world.level.Level;
 /**
  * Nobody goes into an arena or a demo from Minicraft's workshop, which holds the player's own things
  * aside as an arena does; from the ordinary world they go in. The workshop is a stand-in: a dimension
- * of Minicraft's namespace the test mod's datapack adds, since the world's namespace is all that is asked.
+ * the test mod's datapack adds, registered with Pandorical as a realm holding the player's things,
+ * since that is all that is asked.
  */
 public final class NotFromTheWorkshop implements FabricClientGameTest {
-	private static final ResourceKey<Level> WORKSHOP = ResourceKey.create(Registries.DIMENSION,
-		Identifier.fromNamespaceAndPath("minicraft-justfatlard", "workshop_standin"));
+	private static final ResourceKey<Level> WORKSHOP = TestRealms.WORKSHOP;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {

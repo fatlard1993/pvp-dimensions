@@ -87,6 +87,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Waves.java` | Mobs in waves: sending each, counting what is left, what comes after the last |
 | `preset/Loot.java` | The templates behind each item list's random fill |
 | `arena/Pinatas.java`, `arena/PinataHook.java` | Pinatas, the hook loaded only when Pinata is |
+| `arena/ArenaKeeper.java` | The arena realm and visit keeper, told to Pandorical: its guard, the way out other mods ask for |
 | `arena/DeathCompasses.java` | Dead Heads' compasses taken back where a preset turns them off |
 | `ui/MainScreen.java`, `ui/KindScreen.java`, `ui/EditorScreen.java` | The Pandorical menus: what is running and what to start, where a new preset comes from, and a preset a tab at a time |
 | `ui/ChatMenus.java` | The same, as clickable chat |
@@ -96,7 +97,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `onboarding/DemoFiles.java`, `onboarding/Demo.java` | Every mod's demo read out of its jar, its ground installed, its preset made safe |
 | `onboarding/Progress.java` | The player attachment: demos offered, stepped into, finished |
 | `api/DemoHook.java`, `api/DemoRun.java` | What another mod compiles against for a scripted demo |
-| `api/Leaving.java` | Another mod taking a player out of their arena the way `/pvp leave` does |
+| `api/Leaving.java` | Shim: another mod taking a player out of their arena the way `/pvp leave` does |
 | `ui/DemoScreen.java` | The demo list |
 | `mixin/PortalProcessorMixin.java` | Gates lead in, exits lead home, nothing else in a sealed arena leads anywhere, whichever mod answers for the portal |
 | `mixin/PortalForcerMixin.java` | Nether trips never come out in a lit gate |
@@ -152,12 +153,23 @@ the way the ground was built, and `finish()`.
 
 ## Taking a player out from another mod
 
-A mod whose reason outranks a game (Learning Blocks' learning time) calls `api/Leaving`:
-`inArena(player)`, and `takeOut(player)`, which is the whole of `/pvp leave`, leave command or not:
-the player's own things, experience, game mode and team back, prizes and fees settled, the early exit
-counted, and the player set down where they stood before going in. It says nothing to the player.
-Compile against this jar `compileOnly`, list PvP Dimensions under `suggests`, and call it only from a
-class reached behind `FabricLoader.isModLoaded("pvp-dimensions-justfatlard")`.
+The arena dimensions are one Pandorical realm (`arena/ArenaKeeper`: `HOLDS_PACK`, `DOORS_ONLY`,
+`EPHEMERAL`), and a visit is held by its keeper. A mod whose reason outranks a game (Learning Blocks'
+learning time) asks `PandoricalApi.visits().leave(player, VisitApi.Reason.OUTRANKED)`, which runs the
+keeper's `leave`: the whole of `/pvp leave`, leave command or not, the player's own things (pointer,
+crafting grid and added slots included), experience, game mode and team back, prizes and fees settled,
+the early exit counted, and the player set down where they stood before going in. It says nothing to
+the player. `api/Leaving` (`inArena`, `takeOut`) is kept as a thin shim over the same, for builds that
+reach it by reflection.
+
+Pandorical's crossing guard keeps the edge: no teleport crosses into or out of arena ground except this
+mod's own doors (`Travel.door`, inside `visits().throughDoor`). The keeper's `refuseTeleport` answers
+only for coming in uninvited (`Travel.refuseEntry`); `mayCross` lets in a player whose visit is for
+that arena (a lit gate's trip), an admin, and lets out someone on ground with no visit.
+A teleport out is offered to the player as leaving (Pandorical's leave dialog) where the keeper's
+`mayLeave(player, PLAYER)` (`Travel.mayLeaveByChoice`: the preset has a leave command or an exit
+portal) lets them go, and refused where it does not. Another mod's world that
+holds the player's things is `realms().has(level, HOLDS_PACK)`, not a list of namespaces.
 
 ## Testing
 

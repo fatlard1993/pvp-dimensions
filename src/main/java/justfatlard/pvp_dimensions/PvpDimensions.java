@@ -78,7 +78,8 @@ public class PvpDimensions implements ModInitializer {
 			justfatlard.pvp_dimensions.arena.Visit visit = justfatlard.pvp_dimensions.arena.Visit.of(player);
 			return visit == null || !visit.isolated() ? null : net.minecraft.network.chat.Component.literal("in an arena");
 		});
-		justfatlard.pandorical.api.PandoricalApi.sideTrips().permit(Travel::mayStepAside);
+		// The arena realm, its keeper (whose letting a demo player step aside is the side-trip permit), and its guard.
+		justfatlard.pvp_dimensions.arena.ArenaKeeper.register();
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("arena"), ArenaGenerator.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, id("arena"), ArenaBiomes.CODEC);
 		Access.init();

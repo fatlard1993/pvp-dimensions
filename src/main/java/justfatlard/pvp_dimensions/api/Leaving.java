@@ -1,7 +1,6 @@
 package justfatlard.pvp_dimensions.api;
 
-import justfatlard.pvp_dimensions.arena.Arenas;
-import justfatlard.pvp_dimensions.arena.Travel;
+import justfatlard.pvp_dimensions.arena.ArenaKeeper;
 import justfatlard.pvp_dimensions.arena.Visit;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -16,7 +15,9 @@ import net.minecraft.server.level.ServerPlayer;
  * if (FabricLoader.getInstance().isModLoaded("pvp-dimensions-justfatlard")) MyArenas.takeOut(player);
  * }</pre>
  *
- * <p>Both run on the server thread.
+ * <p>Both run on the server thread. Kept for Learning Blocks builds that reach it by reflection;
+ * a new caller asks {@code PandoricalApi.visits().leave(player, VisitApi.Reason.OUTRANKED)}, which
+ * takes a player out of any mod's visit, an arena's included, the same way.
  */
 public final class Leaving {
 	private Leaving() {}
@@ -37,9 +38,6 @@ public final class Leaving {
 	 * are dead: their visit ends at the respawn, as any death's does.
 	 */
 	public static boolean takeOut(ServerPlayer player) {
-		Visit visit = Visit.of(player);
-		if (visit == null || player.isDeadOrDying()) return false;
-		Travel.goHome(player, Arenas.get(player.level().getServer(), visit.arena()), Travel.Why.COMMAND);
-		return Visit.of(player) == null;
+		return ArenaKeeper.takeOut(player);
 	}
 }

@@ -284,8 +284,8 @@ public final class Demos {
 			hopping.remove(player.getUUID());
 		}
 		TeleportTransition in = Travel.enter(player, arena, visit.home());
-		if (in != null) player.teleport(in);
-		else if (home != null) player.teleport(home);
+		if (in != null) justfatlard.pvp_dimensions.arena.Travel.door(player, in);
+		else if (home != null) justfatlard.pvp_dimensions.arena.Travel.door(player, home);
 		Arenas.end(server, from, "moved on to another demo");
 	}
 

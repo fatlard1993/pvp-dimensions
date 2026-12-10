@@ -18,7 +18,6 @@
     "ServerExplosionMixin",
     "ServerLevelMixin",
     "ServerPlayerMixin",
-    "TeleportCommandMixin",
     "ProjectileHitMixin",
     "MeleeHitMixin",
     "SulfurCubeMixin"

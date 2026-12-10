@@ -68,13 +68,16 @@ public final class HeldAtSpawn implements FabricClientGameTest {
 			Vec3 spot = server.computeOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
 				Vec3 at = player.position();
-				player.teleportTo(s.overworld(), 0.5, 100, 0.5, Set.of(), 0, 0, false);
+				// Spawn Lock's jail taking them, by its own door through the arena's edge.
+				justfatlard.pandorical.api.PandoricalApi.visits().throughDoor(() -> player.teleportTo(s.overworld(), 0.5, 100, 0.5, Set.of(), 0, 0, false));
 				check(Visit.of(player) == null, "being teleported out did not end the visit");
 				return at;
 			});
 			server.runOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
-				player.teleportTo(Arenas.level(s, Tables.arena(s)), spot.x, spot.y, spot.z, Set.of(), 0, 0, false);
+				// And letting them go back to the arena spot it took them from, by its door again.
+				justfatlard.pandorical.api.PandoricalApi.visits().throughDoor(() ->
+					player.teleportTo(Arenas.level(s, Tables.arena(s)), spot.x, spot.y, spot.z, Set.of(), 0, 0, false));
 			});
 			server.waitFor(s -> !connection.getServerPlayer().level().dimension().equals(Tables.arena(s).dimension), 100);
 			server.runOnServer(s -> {

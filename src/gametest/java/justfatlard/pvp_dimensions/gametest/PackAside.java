@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * An arena that keeps inventories apart puts aside everything a player carries, not only the pack:
  * what is on the pointer, what is in the little crafting grid, and another mod's added slot (a stand-in
  * for Map Plus Plus's map) go aside at the door, none of it comes into the arena, and all of it comes
- * home at the way out.
+ * home at the way out. A {@code /tp} out of the arena offers leaving, the visit and the player staying put until they choose.
  */
 public final class PackAside implements FabricClientGameTest {
 	private static final double HOME_X = 12.5, HOME_Z = -7.5;
@@ -67,6 +67,20 @@ public final class PackAside implements FabricClientGameTest {
 				check(PandoricalApi.playerInventory().getSlot(player, TestRealms.POCKET, 0).isEmpty(), "the added slot came into the arena");
 				check(player.getInventory().countItem(Items.GOLD_INGOT) == 0 && player.getInventory().countItem(Items.OAK_PLANKS) == 0
 					&& player.getInventory().countItem(Items.DIAMOND_PICKAXE) == 0, "the player's own things came into the arena");
+
+				// A teleport out is offered as leaving, this arena having a leave command: asked, not moved.
+				String name = player.getGameProfile().name();
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(),
+					"execute in minecraft:overworld run tp " + name + " " + HOME_X + " 100 " + HOME_Z);
+				check(player.level().dimension().equals(Tables.arena(s).dimension), "/tp took the player out of the arena");
+				check(Visit.of(player) != null, "/tp ended the visit");
+				check(justfatlard.pandorical.realm.LeaveOffers.pending(player) != null, "/tp out of an arena that may be left did not offer leaving");
+			});
+			context.waitTicks(20);
+			server.runOnServer(s -> {
+				ServerPlayer player = connection.getServerPlayer();
+				check(player.level().dimension().equals(Tables.arena(s).dimension) && Visit.of(player) != null,
+					"a moment after the /tp the player is out after all");
 				s.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "pvp leave");
 			});
 			server.waitFor(s -> Visit.of(connection.getServerPlayer()) == null

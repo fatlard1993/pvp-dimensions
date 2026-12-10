@@ -56,7 +56,8 @@ public final class SideTripsWait implements FabricClientGameTest {
 				player.getInventory().clearContent();
 				for (ItemStack stack : trip.pack()) player.getInventory().add(stack.copy());
 				ServerLevel there = player.level().getServer().getLevel(trip.from());
-				player.teleportTo(there, trip.at().x, trip.at().y, trip.at().z, Set.of(), 0, 0, true);
+				// The host's own door, as a workshop's way back is.
+				PandoricalApi.visits().throughDoor(() -> player.teleportTo(there, trip.at().x, trip.at().y, trip.at().z, Set.of(), 0, 0, true));
 			}
 		});
 	}
@@ -69,7 +70,7 @@ public final class SideTripsWait implements FabricClientGameTest {
 		player.getInventory().add(new ItemStack(Items.BRICK, 2));
 		ServerLevel overworld = player.level().getServer().overworld();
 		BlockPos spawn = overworld.getRespawnData().pos();
-		player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), 0, 0, true);
+		PandoricalApi.visits().throughDoor(() -> player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), 0, 0, true));
 	}
 
 	private static int packSize(ServerPlayer player) {
