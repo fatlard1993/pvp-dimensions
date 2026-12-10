@@ -1,0 +1,19 @@
+{
+  "sound": "minecraft:block.deepslate.step",
+  "volume": 1.0,
+  "pitch": [0.4, 0.46],
+  "release": 0.2,
+  "treble": 0.3,
+  "layers": [
+    { "sound": "minecraft:block.deepslate.step" },
+    { "sound": "minecraft:block.gravel.step", "volume": 0.6, "pitch": 0.7, "delay": 1 },
+    { "sound": "minecraft:block.tuff.hit", "volume": 0.6, "pitch": 0.8, "delay": 2 }
+  ],
+  "pattern": [
+    { "delay": 0, "pitch": 1.0, "volume": 0.5 },
+    { "delay": 4, "pitch": 1.12, "volume": 0.65 },
+    { "delay": 8, "pitch": 1.25, "volume": 0.8 },
+    { "delay": 12, "pitch": 1.4, "volume": 0.95 }
+  ],
+  "subtitle": "subtitles.pvp-dimensions-justfatlard.giant_windup"
+}

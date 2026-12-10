@@ -163,7 +163,7 @@ public final class HotPotato {
 			player.connection.send(new ClientboundSetTitlesAnimationPacket(3, 25, 8));
 			player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Hit somebody to pass it on").withStyle(ChatFormatting.YELLOW)));
 			player.connection.send(new ClientboundSetTitleTextPacket(Component.literal("You've got the potato!").withStyle(ChatFormatting.RED)));
-			player.level().playSound(null, player.getX(), player.getY() + 2, player.getZ(), SoundEvents.SLIME_ATTACK, SoundSource.PLAYERS, 1.0F, 1.0F);
+			player.level().playSound(null, player.getX(), player.getY() + 2, player.getZ(), SoundEvents.SULFUR_CUBE_SQUISH, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
 		Arenas.tellInside(server, arena, from == null ? to.name + " has the potato" : from.name + " passes the potato to " + to.name);
 	}

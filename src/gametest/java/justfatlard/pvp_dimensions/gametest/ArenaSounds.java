@@ -11,6 +11,7 @@ import justfatlard.pandorical.gametest.Smoke;
 import justfatlard.pvp_dimensions.arena.Ambience;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
+import justfatlard.pvp_dimensions.arena.Voices;
 import justfatlard.pvp_dimensions.preset.Kinds;
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.preset.Presets;
@@ -20,7 +21,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * A player in an arena whose preset sounds tense hears Pandorical's tense, as it expands it, with
@@ -28,6 +31,9 @@ import net.minecraft.server.MinecraftServer;
  * played. Their client is sent each of those by pvp-dimensions' name, and once the arena ends and
  * they are home, each is sent back to nought. A preset saved when a mood was written out as its
  * strands reads back as that mood, and the editor offers Pandorical's moods by their labels.
+ *
+ * <p>The arenas' own composed sounds, the mode change's swell and the giant's wind-up and smash,
+ * each load on the client with their patterns and name only sounds the game has.
  */
 public final class ArenaSounds implements FabricClientGameTest {
 	private static final String HUSH = "pvp-dimensions|hush";
@@ -43,6 +49,7 @@ public final class ArenaSounds implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			TestServerConnection connection = world.getConnection();
 			connection.waitForChunksRender();
+			composedLoad(context);
 			check(heard(HUSH) == 0.0F && heard(BIRDS) == 0.0F, "the arena's sounds were sent before there was an arena");
 
 			server.runOnServer(s -> {
@@ -78,6 +85,42 @@ public final class ArenaSounds implements FabricClientGameTest {
 			server.waitFor(s -> !justfatlard.pvp_dimensions.arena.Places.isArena(connection.getServerPlayer().level().dimension()), 1200);
 			context.waitFor(client -> heard(HUSH) == 0.0F && heard(BIRDS_PLAYED) == 0.0F && heard(INSECTS) == 0.0F && heard(WIND) == 0.0F, 200);
 		}
+	}
+
+	private static void composedLoad(ClientGameTestContext context) {
+		Map<SoundEvent, Integer> voices = Map.of(Voices.MODE_CHANGE, 2, Voices.GIANT_WINDUP, 4, Voices.GIANT_SMASH, 2);
+		for (var voice : voices.entrySet()) {
+			Identifier id = voice.getKey().location();
+			Object composed = context.computeOnClient(client -> call(strands(), null, "composed", id));
+			check(composed != null, id + " was not loaded as a composed sound");
+			List<?> steps = (List<?>) call(composed.getClass(), composed, "pattern");
+			check(steps.size() == voice.getValue(), id + " lost its pattern: " + steps);
+			List<?> named = (List<?>) call(composed.getClass(), composed, "sounds");
+			check(!named.isEmpty(), id + " names no sounds");
+			for (Object each : named) {
+				check(context.computeOnClient(client -> client.getSoundManager().getSoundEvent((Identifier) each)) != null,
+					id + " names " + each + ", which the game has no sound for");
+			}
+		}
+	}
+
+	private static Class<?> strands() {
+		try {
+			return Class.forName("justfatlard.pandorical.client.ambience.Strands");
+		} catch (ClassNotFoundException e) {
+			throw new AssertionError("Pandorical has no Strands to ask for composed sounds", e);
+		}
+	}
+
+	private static Object call(Class<?> type, Object on, String method, Object... args) {
+		try {
+			for (var each : type.getMethods()) {
+				if (each.getName().equals(method) && each.getParameterCount() == args.length) return each.invoke(on, args);
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("could not ask Pandorical's " + type.getSimpleName() + "." + method, e);
+		}
+		throw new AssertionError("Pandorical's " + type.getSimpleName() + " has no " + method);
 	}
 
 	/** A preset's mood alone asks for exactly what Pandorical's mood of that name sends. */

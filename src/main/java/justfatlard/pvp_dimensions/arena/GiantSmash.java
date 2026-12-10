@@ -109,12 +109,12 @@ public final class GiantSmash extends Goal {
 			spot = target.position();
 			windUp = WIND_UP;
 			pickCrater(level, BlockPos.containing(spot));
-			level.playSound(null, giant.getX(), giant.getY(), giant.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2F, 0.5F);
+			level.playSound(null, giant.getX(), giant.getY(), giant.getZ(), Voices.GIANT_WINDUP, SoundSource.HOSTILE, 2F, 1F);
 		} else if (cooldown == 0 && stuck(level, target, across) && pickWay(level, target)) {
 			giant.getNavigation().stop();
 			clearing = true;
 			windUp = WIND_UP;
-			level.playSound(null, giant.getX(), giant.getY(), giant.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2F, 0.5F);
+			level.playSound(null, giant.getX(), giant.getY(), giant.getZ(), Voices.GIANT_WINDUP, SoundSource.HOSTILE, 2F, 1F);
 		} else if (giant.tickCount % 10 == 0 || giant.getNavigation().isDone()) {
 			giant.getNavigation().moveTo(target, WALK);
 		}
@@ -212,7 +212,7 @@ public final class GiantSmash extends Goal {
 		giant.swingForAttack(InteractionHand.MAIN_HAND);
 		uncrack(level);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 3F, 0.6F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1F, 0.7F);
+		level.playSound(null, at.x, at.y, at.z, Voices.GIANT_SMASH, SoundSource.HOSTILE, 2F, 1F);
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 4, 1.2, 0.3, 1.2, 0);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.3, at.z, 20, CRATER / 2, 0.2, CRATER / 2, 0.05);
 

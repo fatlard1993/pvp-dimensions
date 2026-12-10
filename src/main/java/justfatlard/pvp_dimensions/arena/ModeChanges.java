@@ -10,7 +10,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
@@ -75,7 +74,7 @@ public final class ModeChanges {
 			player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 10));
 			player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(under).withStyle(ChatFormatting.YELLOW)));
 			player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(words).withStyle(ChatFormatting.GOLD)));
-			if (loud) player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.MASTER, 0.7F, 1F);
+			if (loud) player.level().playSound(null, player.getX(), player.getY(), player.getZ(), Voices.MODE_CHANGE, SoundSource.MASTER, 0.9F, 1F);
 		}
 	}
 

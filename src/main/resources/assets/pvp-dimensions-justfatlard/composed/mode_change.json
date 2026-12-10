@@ -1,0 +1,19 @@
+{
+  "sound": "minecraft:block.note_block.didgeridoo",
+  "volume": 0.8,
+  "pitch": 0.75,
+  "attack": 0.25,
+  "release": 0.6,
+  "treble": 0.6,
+  "layers": [
+    { "sound": "minecraft:block.note_block.didgeridoo" },
+    { "sound": "minecraft:block.note_block.bass", "volume": 0.9, "pitch": 0.5 },
+    { "sound": "minecraft:block.note_block.didgeridoo", "volume": 0.5, "pitch": 1.5 },
+    { "sound": "minecraft:block.note_block.basedrum", "volume": 1.0, "pitch": 0.7, "attack": 0, "delay": 0 }
+  ],
+  "pattern": [
+    { "delay": 0, "volume": 0.7 },
+    { "delay": 6, "pitch": 1.335, "volume": 1.0 }
+  ],
+  "subtitle": "subtitles.pvp-dimensions-justfatlard.mode_change"
+}
