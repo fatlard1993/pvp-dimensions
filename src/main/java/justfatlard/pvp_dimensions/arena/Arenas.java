@@ -731,6 +731,7 @@ public final class Arenas {
 		}
 		if (ticks % 20 == 0) {
 			Travel.sweep(server);
+			Ambience.tick(server);
 			justfatlard.pvp_dimensions.onboarding.Demos.tick(server);
 		}
 		Landing.tick(server);

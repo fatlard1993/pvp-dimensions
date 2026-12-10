@@ -540,6 +540,13 @@ public final class Presets {
 		json.addProperty("team_walls", p.teamWalls);
 		json.addProperty("team_bases", name(p.teamBases));
 		json.addProperty("fog", p.fog);
+		json.addProperty("hush", p.hush);
+		JsonArray play = new JsonArray();
+		p.ambiencePlay.forEach(play::add);
+		json.add("ambience_play", play);
+		JsonArray mute = new JsonArray();
+		p.ambienceMute.forEach(mute::add);
+		json.add("ambience_mute", mute);
 		json.addProperty("chest_access", name(p.chestAccess));
 		JsonObject walls = new JsonObject();
 		p.teamWallBlocks.forEach((team, block) -> walls.addProperty(String.valueOf(team), block));
@@ -780,6 +787,10 @@ public final class Presets {
 		bool(json, "team_walls", v -> p.teamWalls = v);
 		p.teamBases = choice(json, "team_bases", Preset.BaseStyle.class, p.teamBases);
 		integer(json, "fog", v -> p.fog = Math.max(0, Math.min(32, v)));
+		integer(json, "hush", v -> p.hush = Math.max(0, Math.min(100, v)));
+		p.ambiencePlay = strands(json, "ambience_play");
+		p.ambienceMute = strands(json, "ambience_mute");
+		p.ambiencePlay.removeAll(p.ambienceMute);
 		p.chestAccess = choice(json, "chest_access", Preset.ChestAccess.class, p.chestAccess);
 		p.teamWallBlocks = new LinkedHashMap<>();
 		if (json.has("team_wall_blocks") && json.get("team_wall_blocks").isJsonObject()) {
@@ -845,6 +856,18 @@ public final class Presets {
 
 	private static void string(JsonObject json, String key, Consumer<String> put) {
 		if (json.has(key) && json.get(key).isJsonPrimitive()) put.accept(json.get(key).getAsString());
+	}
+
+	/** Ambience strand ids, each once, a bare name taken as one of Pandorical's own; anything not an id is left out. */
+	private static List<String> strands(JsonObject json, String key) {
+		List<String> strands = new ArrayList<>();
+		if (!json.has(key) || !json.get(key).isJsonArray()) return strands;
+		for (JsonElement element : json.getAsJsonArray(key)) {
+			if (!element.isJsonPrimitive()) continue;
+			String id = Sounds.id(element.getAsString());
+			if (id != null && !strands.contains(id)) strands.add(id);
+		}
+		return strands;
 	}
 
 	private static void bool(JsonObject json, String key, Consumer<Boolean> put) {

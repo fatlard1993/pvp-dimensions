@@ -50,7 +50,8 @@
 			"justfatlard.pvp_dimensions.gametest.HomeOnLoadedGround",
 			"justfatlard.pvp_dimensions.gametest.SideTripsWait",
 			"justfatlard.pvp_dimensions.gametest.SnowballsOnlyLand",
-			"justfatlard.pvp_dimensions.gametest.FrostbitesCome"
+			"justfatlard.pvp_dimensions.gametest.FrostbitesCome",
+			"justfatlard.pvp_dimensions.gametest.ArenaSounds"
 		],
 		"pvp-dimensions-demo": [
 			"justfatlard.pvp_dimensions.gametest.TestDemoHook"

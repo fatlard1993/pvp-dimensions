@@ -215,6 +215,8 @@ public final class Summary {
 			ground += p.teamsOn() ? ", each team starting in a " + style : ", with a " + style + " in the middle for everyone";
 		}
 		if (p.fog > 0) ground += ", in " + Fields.fogWords(p.fog).toLowerCase(Locale.ROOT);
+		String sounds = Sounds.words(p);
+		if (sounds != null) ground += ", " + sounds;
 		return ground;
 	}
 

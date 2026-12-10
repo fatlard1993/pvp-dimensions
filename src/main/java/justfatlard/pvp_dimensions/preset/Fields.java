@@ -361,6 +361,14 @@ public final class Fields {
 		fields.add(new Field.Note(ARENA, "team_bases.note", true, Summary::basesNeedSides));
 		fields.add(new Field.Number(ARENA, "fog", "Fog", FOG, Fields::fogWords, p -> p.fog, (p, v) -> p.fog = v)
 			.help("How far anyone inside can see; nobody sees further than their own render distance"));
+		fields.add(new Field.Heading(ARENA, "sounds_heading", "Sounds"));
+		fields.add(new Field.Choice(ARENA, "ambience", "Sounds like", Sounds::moodOptions, Sounds::moodKey, Sounds::setMood)
+			.help("For players with Pandorical's richer ambience on. Tense hushes the birds under a low wind, stormy howls, silent takes nature away"));
+		fields.add(new Field.Number(ARENA, "hush", "Nature hushed", Field.Number.range(0, 100, 10), v -> v == 0 ? "Not at all" : v + "%",
+			p -> p.hush, (p, v) -> p.hush = v)
+			.help("Birds, insects, frogs and bells go quiet, as near a sculk shrieker"));
+		fields.add(new Field.Grid(ARENA, "ambience_strands", "Each sound", Sounds::cells, Sounds::press, Sounds::summary)
+			.help("Click a sound to step it from as the place would have it, to silent, to played. One heard from something, a fox or a stream, still needs it there"));
 		fields.add(new Field.Number(ARENA, "divisions", "Divisions", DIVISIONS, v -> v <= 1 ? "None" : v + " parts",
 			p -> p.divisions, (p, v) -> p.divisions = v).help("Walls two blocks thick splitting the arena").when(Fields::generated));
 		fields.add(Field.Choice.ofEnum(ARENA, "division_shape", "Divided as", Preset.DivisionShape.class,

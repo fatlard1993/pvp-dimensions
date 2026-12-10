@@ -343,6 +343,12 @@ public final class Preset {
 	public BaseStyle teamBases = BaseStyle.NONE;
 	/** How far anyone inside can see, in chunks, before the fog; 0 for as far as their own settings let them. */
 	public int fog = 0;
+	/** How far nature's sounds are quieted inside, in percent, for players with Pandorical's richer ambience. */
+	public int hush = 0;
+	/** Ambience strands, by id, played inside whatever the place would say. */
+	public List<String> ambiencePlay = new ArrayList<>();
+	/** Ambience strands, by id, kept silent inside. */
+	public List<String> ambienceMute = new ArrayList<>();
 	public ChestAccess chestAccess = ChestAccess.OPEN;
 	public Map<Integer, String> teamWallBlocks = new LinkedHashMap<>();
 	public int wallsFall = 0;

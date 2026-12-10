@@ -105,6 +105,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> justfatlard.pvp_dimensions.integration.Guides.stopping());
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
+			justfatlard.pvp_dimensions.arena.Ambience.clear();
 			justfatlard.pvp_dimensions.world.SavedTerrains.clear();
 			try {
 				justfatlard.pvp_dimensions.preset.Presets.settle();
@@ -161,6 +162,7 @@ public class PvpDimensions implements ModInitializer {
 			Screens.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.ui.GameHud.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Weather.untold(handler.getPlayer().getUUID());
+			justfatlard.pvp_dimensions.arena.Ambience.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Loadouts.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Moments.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.onboarding.Demos.forget(handler.getPlayer().getUUID());
