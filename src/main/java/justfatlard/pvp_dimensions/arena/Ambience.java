@@ -10,7 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Each arena's sounds, as its preset sets them. Pandorical's richer ambience takes server rules:
+ * Each arena's sounds, as its preset sets them: one of Pandorical's shared moods, with the preset's
+ * own say layered over it. Pandorical's richer ambience takes server rules:
  * {@code pvp-dimensions|play:<strand>}, {@code pvp-dimensions|mute:<strand>} and
  * {@code pvp-dimensions|hush}. Each player in an arena is told its preset's, once and again only
  * when they change; a player who leaves is told noughts, which take them all back.
@@ -18,7 +19,8 @@ import org.jspecify.annotations.Nullable;
 public final class Ambience {
 	private Ambience() {}
 
-	private static final String SOURCE = "pvp-dimensions|";
+	private static final String NAME = "pvp-dimensions";
+	private static final String SOURCE = NAME + "|";
 	/** What each player was last told, by name; nothing for one told nothing. */
 	private static final Map<UUID, Map<String, Float>> told = new HashMap<>();
 
@@ -32,12 +34,23 @@ public final class Ambience {
 		return arena != null && player.level().dimension().equals(arena.dimension) ? arena : null;
 	}
 
-	/** What a preset asks players inside to hear, by name. */
+	/**
+	 * What a preset asks players inside to hear, by name: its mood's values as Pandorical expands
+	 * them, and the preset's own hush and strands over them, a strand it plays no longer muted by
+	 * the mood and one it silences no longer played.
+	 */
 	public static Map<String, Float> wanted(Preset preset) {
 		Map<String, Float> now = new HashMap<>();
+		if (!preset.mood.isEmpty()) now.putAll(PandoricalApi.moodValues(NAME, preset.mood));
 		if (preset.hush > 0) now.put(SOURCE + "hush", Math.min(100, preset.hush) / 100.0F);
-		for (String strand : preset.ambiencePlay) now.put(SOURCE + "play:" + strand, 1.0F);
-		for (String strand : preset.ambienceMute) now.put(SOURCE + "mute:" + strand, 1.0F);
+		for (String strand : preset.ambiencePlay) {
+			now.remove(SOURCE + "mute:" + strand);
+			now.put(SOURCE + "play:" + strand, 1.0F);
+		}
+		for (String strand : preset.ambienceMute) {
+			now.remove(SOURCE + "play:" + strand);
+			now.put(SOURCE + "mute:" + strand, 1.0F);
+		}
 		return now;
 	}
 

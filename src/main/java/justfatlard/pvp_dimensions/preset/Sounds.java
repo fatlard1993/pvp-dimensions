@@ -1,46 +1,57 @@
 package justfatlard.pvp_dimensions.preset;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import justfatlard.pandorical.api.AmbienceMood;
+import justfatlard.pandorical.api.PandoricalApi;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What an arena sounds like to players with Pandorical's richer ambience: how far nature hushes,
- * and which of its strands play or stay silent inside. A few moods set all three at once; past
- * those, each strand is clicked on its own, and the preset's file may name any mod's strand.
+ * What an arena sounds like to players with Pandorical's richer ambience: one of Pandorical's
+ * shared moods ({@link PandoricalApi#moods()}: calm, tense, stormy, silent and any a datapack adds),
+ * and on top of it the preset's own say, which wins: how far nature hushes, and each strand played
+ * or kept silent. The preset's file may name any mod's mood and any mod's strand.
  */
 public final class Sounds {
 	private Sounds() {}
 
-	/** A mood: a name, how much hush, and the strands it plays and mutes, Pandorical's by bare name. */
-	public record Mood(String key, String label, int hush, List<String> play, List<String> mute) {
-		boolean matches(Preset preset) {
-			return preset.hush == hush && same(preset.ambiencePlay, play) && same(preset.ambienceMute, mute);
-		}
+	/**
+	 * Moods as pvp-dimensions wrote them out in full before Pandorical shared them, hush and strands
+	 * by bare name: a preset saved then, with no mood, whose sounds are exactly one of these, is
+	 * read back as that mood. Stormy's thunder goes with it, as Pandorical's stormy plays none.
+	 */
+	private record Legacy(String mood, int hush, List<String> play, List<String> mute) {}
 
-		void apply(Preset preset) {
-			preset.hush = hush;
-			preset.ambiencePlay = new ArrayList<>(play.stream().map(Sounds::id).toList());
-			preset.ambienceMute = new ArrayList<>(mute.stream().map(Sounds::id).toList());
+	private static final List<String> OLD_BIRDS = List.of("birds", "songbird_trill", "songbird_rising", "songbird_tsee", "owl");
+	private static final List<Legacy> LEGACY = List.of(
+		new Legacy("tense", 70, List.of("wind_howl_low"),
+			List.of("birds", "insects", "songbird_trill", "songbird_rising", "songbird_tsee", "crickets", "owl")),
+		new Legacy("stormy", 40, List.of("wind_howl_high", "gust_sweeping", "distant_rumble"), OLD_BIRDS),
+		new Legacy("silent", 100, List.of(), List.of(
+			"birds", "songbird_trill", "songbird_rising", "songbird_tsee", "owl", "crickets", "insects", "frogs", "fox", "wolves", "bats",
+			"leaves", "grass", "brush", "sand", "eyeblossoms", "moss",
+			"wind", "wind_howl_low", "wind_howl_high", "gust_passing", "gust_sweeping", "distant_rumble")));
+
+	/** A preset saved before it had a mood: if its sounds are one of the old moods spelled out, it takes that mood instead. */
+	public static void readLegacy(Preset preset) {
+		for (Legacy old : LEGACY) {
+			if (preset.hush == old.hush() && same(preset.ambiencePlay, old.play()) && same(preset.ambienceMute, old.mute())) {
+				preset.mood = "pandorical:" + old.mood();
+				preset.hush = 0;
+				preset.ambiencePlay = new ArrayList<>();
+				preset.ambienceMute = new ArrayList<>();
+				return;
+			}
 		}
 	}
 
-	private static final List<String> BIRDS = List.of("birds", "songbird_trill", "songbird_rising", "songbird_tsee", "owl");
-
-	/** The living, growing and blowing world: what the silent mood takes away. */
-	public static final List<String> NATURE = List.of(
-		"birds", "songbird_trill", "songbird_rising", "songbird_tsee", "owl", "crickets", "insects", "frogs", "fox", "wolves", "bats",
-		"leaves", "grass", "brush", "sand", "eyeblossoms", "moss",
-		"wind", "wind_howl_low", "wind_howl_high", "gust_passing", "gust_sweeping", "distant_rumble");
-
-	public static final List<Mood> MOODS = List.of(
-		new Mood("calm", "As the world sounds", 0, List.of(), List.of()),
-		new Mood("tense", "Tense", 70, List.of("wind_howl_low"),
-			List.of("birds", "insects", "songbird_trill", "songbird_rising", "songbird_tsee", "crickets", "owl")),
-		new Mood("stormy", "Stormy", 40, List.of("wind_howl_high", "gust_sweeping", "distant_rumble"), BIRDS),
-		new Mood("silent", "Silent", 100, List.of(), NATURE));
+	private static final String CALM = "pandorical:calm";
+	/** Pandorical's own first, in the order they grow quieter, then any others by id. */
+	private static final List<String> ORDER = List.of(CALM, "pandorical:tense", "pandorical:stormy", "pandorical:silent");
 
 	/** The strands offered one by one: the bare name, the picture on its cell, and what it is. */
 	private static final String[][] STRANDS = {
@@ -95,33 +106,65 @@ public final class Sounds {
 		return id.startsWith("pandorical:") ? id.substring("pandorical:".length()) : id;
 	}
 
-	public static @Nullable Mood mood(Preset preset) {
-		for (Mood mood : MOODS) if (mood.matches(preset)) return mood;
-		return null;
+	/** A mood id from what was written, as {@link #id} reads a strand: a bare name is Pandorical's. Null for what can't be one. */
+	public static @Nullable String moodId(String written) {
+		return id(written);
 	}
 
-	/** The moods, and "your own" while the preset is none of them, so stepping never sticks on it. */
+	/** The preset's mood, if it has one Pandorical knows: the empty mood is calm. */
+	public static @Nullable AmbienceMood mood(Preset preset) {
+		String id = preset.mood.isEmpty() ? CALM : preset.mood;
+		Identifier parsed = Identifier.tryParse(id);
+		return parsed == null ? null : PandoricalApi.moods().get(parsed);
+	}
+
+	/** Every mood Pandorical knows, labelled as it labels them, and the preset's own if it names one that isn't there. */
 	public static List<Field.Choice.Option> moodOptions(Preset preset) {
+		Map<Identifier, AmbienceMood> moods = PandoricalApi.moods();
+		List<Identifier> ids = new ArrayList<>(moods.keySet());
+		ids.sort(Comparator.comparingInt((Identifier id) -> {
+			int at = ORDER.indexOf(id.toString());
+			return at < 0 ? ORDER.size() : at;
+		}).thenComparing(Identifier::toString));
 		List<Field.Choice.Option> options = new ArrayList<>();
-		for (Mood mood : MOODS) options.add(new Field.Choice.Option(mood.key(), mood.label()));
-		if (mood(preset) == null) options.add(new Field.Choice.Option("custom", "Your own"));
+		for (Identifier id : ids) options.add(new Field.Choice.Option(key(id.toString()), moods.get(id).label()));
+		String mine = moodKey(preset);
+		if (options.stream().noneMatch(option -> option.value().equals(mine))) options.add(new Field.Choice.Option(mine, mine + " (no such mood here)"));
 		return options;
 	}
 
 	public static String moodKey(Preset preset) {
-		Mood mood = mood(preset);
-		return mood == null ? "custom" : mood.key();
+		return key(preset.mood.isEmpty() ? CALM : preset.mood);
 	}
 
+	/** Picks a mood; the preset's own hush and strands stay on top of it. Calm is kept as no mood at all. */
 	public static void setMood(Preset preset, String key) {
-		for (Mood mood : MOODS) if (mood.key().equals(key)) mood.apply(preset);
+		String id = moodId(key);
+		if (id == null) return;
+		preset.mood = id.equals(CALM) ? "" : id;
 	}
 
-	/** "Sounding tense", "with sounds of its own", or null for an arena that sounds as the world does. */
+	/** Whether the preset says anything of its own past its mood. */
+	private static boolean ownSay(Preset preset) {
+		return preset.hush > 0 || !preset.ambiencePlay.isEmpty() || !preset.ambienceMute.isEmpty();
+	}
+
+	/** "Sounding tense", "sounding tense, with sounds of its own", or null for an arena that sounds as the world does. */
 	public static @Nullable String words(Preset preset) {
-		Mood mood = mood(preset);
-		if (mood == null) return "with sounds of its own";
-		return mood.key().equals("calm") ? null : "sounding " + mood.label().toLowerCase(Locale.ROOT);
+		String mood = null;
+		if (!preset.mood.isEmpty() && !preset.mood.equals(CALM)) {
+			AmbienceMood found = mood(preset);
+			mood = "sounding " + (found == null ? preset.mood : found.label().toLowerCase(Locale.ROOT));
+		}
+		if (!ownSay(preset)) return mood;
+		return mood == null ? "with sounds of its own" : mood + ", with sounds of its own";
+	}
+
+	/** What the mood alone does with a strand: 1 played, -1 kept silent, 0 nothing. */
+	private static int moodSays(Preset preset, String id) {
+		AmbienceMood mood = mood(preset);
+		if (mood == null) return 0;
+		return mood.play().contains(id) ? 1 : mood.mute().contains(id) ? -1 : 0;
 	}
 
 	public static List<Field.Grid.Cell> cells(Preset preset) {
@@ -139,17 +182,30 @@ public final class Sounds {
 	}
 
 	private static Field.Grid.Cell cell(Preset preset, String id, String item, String words) {
-		boolean played = preset.ambiencePlay.contains(id), muted = preset.ambienceMute.contains(id);
+		boolean ownPlay = preset.ambiencePlay.contains(id), ownMute = preset.ambienceMute.contains(id);
+		int mood = moodSays(preset, id);
+		boolean played = ownPlay || (!ownMute && mood > 0), muted = ownMute || (!ownPlay && mood < 0);
+		String by = ownPlay || ownMute ? "" : " by the mood";
 		return new Field.Grid.Cell(key(id), item, played ? "♪" : muted ? "✖" : "", !played && !muted,
 			played ? ACCENT_PLAY : muted ? ACCENT_MUTE : 0,
-			words + (played ? ": played" : muted ? ": kept silent" : ": as the place would have it"));
+			words + (played ? ": played" + by : muted ? ": kept silent" + by : ": as the place would have it"));
 	}
 
-	/** A click steps a strand from as it would be, to silent, to played, and back. */
+	/**
+	 * A click steps a strand from as it would be, to silent, to played, and back. One the mood plays
+	 * or silences steps between the mood's way and the other, the preset's say winning over it.
+	 */
 	public static void press(Preset preset, String key) {
 		String id = id(key);
 		if (id == null) return;
-		if (preset.ambienceMute.remove(id)) {
+		int mood = moodSays(preset, id);
+		if (mood > 0) {
+			if (!preset.ambienceMute.remove(id)) preset.ambienceMute.add(id);
+			preset.ambiencePlay.remove(id);
+		} else if (mood < 0) {
+			if (!preset.ambiencePlay.remove(id)) preset.ambiencePlay.add(id);
+			preset.ambienceMute.remove(id);
+		} else if (preset.ambienceMute.remove(id)) {
 			preset.ambiencePlay.add(id);
 		} else if (!preset.ambiencePlay.remove(id)) {
 			preset.ambienceMute.add(id);
@@ -158,7 +214,7 @@ public final class Sounds {
 
 	public static String summary(Preset preset) {
 		int played = preset.ambiencePlay.size(), muted = preset.ambienceMute.size();
-		if (played == 0 && muted == 0) return "As the place would have them";
+		if (played == 0 && muted == 0) return preset.mood.isEmpty() ? "As the place would have them" : "As the mood has them";
 		List<String> parts = new ArrayList<>();
 		if (played > 0) parts.add(played + " played");
 		if (muted > 0) parts.add(muted + " silent");

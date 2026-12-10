@@ -363,8 +363,8 @@ public final class Fields {
 			.help("How far anyone inside can see; nobody sees further than their own render distance"));
 		fields.add(new Field.Heading(ARENA, "sounds_heading", "Sounds"));
 		fields.add(new Field.Choice(ARENA, "ambience", "Sounds like", Sounds::moodOptions, Sounds::moodKey, Sounds::setMood)
-			.help("For players with Pandorical's richer ambience on. Tense hushes the birds under a low wind, stormy howls, silent takes nature away"));
-		fields.add(new Field.Number(ARENA, "hush", "Nature hushed", Field.Number.range(0, 100, 10), v -> v == 0 ? "Not at all" : v + "%",
+			.help("For players with Pandorical's richer ambience on, one of the moods its server shares. Tense hushes the birds under a low wind, stormy howls, silent takes nature away; what is set below wins over the mood"));
+		fields.add(new Field.Number(ARENA, "hush", "Nature hushed", Field.Number.range(0, 100, 10), v -> v == 0 ? "As the mood has it" : v + "%",
 			p -> p.hush, (p, v) -> p.hush = v)
 			.help("Birds, insects, frogs and bells go quiet, as near a sculk shrieker"));
 		fields.add(new Field.Grid(ARENA, "ambience_strands", "Each sound", Sounds::cells, Sounds::press, Sounds::summary)

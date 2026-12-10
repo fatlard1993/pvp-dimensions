@@ -540,6 +540,7 @@ public final class Presets {
 		json.addProperty("team_walls", p.teamWalls);
 		json.addProperty("team_bases", name(p.teamBases));
 		json.addProperty("fog", p.fog);
+		json.addProperty("mood", p.mood);
 		json.addProperty("hush", p.hush);
 		JsonArray play = new JsonArray();
 		p.ambiencePlay.forEach(play::add);
@@ -791,6 +792,13 @@ public final class Presets {
 		p.ambiencePlay = strands(json, "ambience_play");
 		p.ambienceMute = strands(json, "ambience_mute");
 		p.ambiencePlay.removeAll(p.ambienceMute);
+		if (json.has("mood") && json.get("mood").isJsonPrimitive()) {
+			String mood = json.get("mood").getAsString().isBlank() ? "" : Sounds.moodId(json.get("mood").getAsString());
+			p.mood = mood == null || mood.equals("pandorical:calm") ? "" : mood;
+		} else {
+			// Saved before Pandorical shared its moods, when a mood was written out as its hush and strands.
+			Sounds.readLegacy(p);
+		}
 		p.chestAccess = choice(json, "chest_access", Preset.ChestAccess.class, p.chestAccess);
 		p.teamWallBlocks = new LinkedHashMap<>();
 		if (json.has("team_wall_blocks") && json.get("team_wall_blocks").isJsonObject()) {
