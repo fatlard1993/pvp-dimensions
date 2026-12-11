@@ -71,12 +71,11 @@ public final class EveryDemoPlays implements FabricClientGameTest {
 					if (!in) {
 						problems.add(id + ": never went live with the player in it");
 					} else if (justfatlard.pvp_dimensions.integration.Guides.meets(player, Demos.get(id))) {
-						// With npcd the kit is the guide's to hand over when asked (GuideMeets takes it): here, only that a guide came.
+						// Met by a guide, the kit is the guide's to hand over when asked (GuideMeets takes it): here, only that a guide came.
 						String name = Demos.get(id).guide().name();
 						boolean met = player.level().getEntities((net.minecraft.world.entity.Entity) null, player.getBoundingBox().inflate(6),
 								net.minecraft.world.entity.Entity::isAlive).stream()
-							.anyMatch(entity -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("npcd-justfatlard")
-								&& entity.getName().getString().equals(name));
+							.anyMatch(entity -> entity instanceof justfatlard.pandorical.npc.Npc && entity.getName().getString().equals(name));
 						if (!met) problems.add(id + ": no guide called " + name + " met the player");
 						System.out.println("DEMO " + id + ": in, met by " + (met ? name : "no guide") + ", at " + player.blockPosition());
 					} else {

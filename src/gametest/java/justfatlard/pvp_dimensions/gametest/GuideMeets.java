@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,19 +27,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * With npcd installed, a demo's player is met by its guide: an NPC a few steps ahead, named for the demo,
+ * A demo's player is met by its guide: one of Pandorical's NPCs a few steps ahead, named for the demo,
  * the explanation on the dialog screen, and the kit not in their pockets until they take it there. Clicked
- * again, the guide speaks again; leaving, it goes. Skipped where npcd is not installed, as it is not in
- * this mod's own test runs.
+ * again, the guide speaks again; leaving, it goes.
  */
 public final class GuideMeets implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (!FabricLoader.getInstance().isModLoaded("npcd-justfatlard")) {
-			System.out.println("[pvp-dimensions test] GuideMeets skipped: npcd is not installed");
-			return;
-		}
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			TestServerConnection connection = world.getConnection();
@@ -94,7 +88,8 @@ public final class GuideMeets implements FabricClientGameTest {
 				check(player.getInventory().countItem(first.getItem()) > 0, "taking the kit did not give "
 					+ BuiltInRegistries.ITEM.getKey(first.getItem()));
 				check(!dialogOpen(player), "the dialog stayed open after the kit was taken");
-				UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, guide(player), null);
+				Entity guide = guide(player);
+				guide.interact(player, InteractionHand.MAIN_HAND, guide.position());
 				check(dialogOpen(player), "clicking the guide again opened no dialog");
 				System.out.println("[pvp-dimensions test] the guide met the player, handed the kit over on the dialog, and spoke again when clicked");
 				Travel.goHome(player, arena, Travel.Why.COMMAND);
@@ -107,17 +102,12 @@ public final class GuideMeets implements FabricClientGameTest {
 
 	private static Entity guide(ServerPlayer player) {
 		return player.level().getEntities((Entity) null, player.getBoundingBox().inflate(6), Entity::isAlive).stream()
-			.filter(entity -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("npcd-justfatlard"))
+			.filter(entity -> entity instanceof justfatlard.pandorical.npc.Npc)
 			.findFirst().orElse(null);
 	}
 
 	private static List<String> npcs(net.minecraft.server.MinecraftServer server) {
-		try {
-			Object loaded = Class.forName("justfatlard.npcd.Npcd").getMethod("loaded").invoke(null);
-			return ((java.util.Collection<?>) loaded).stream().map(Object::toString).toList();
-		} catch (ReflectiveOperationException e) {
-			throw new IllegalStateException(e);
-		}
+		return PandoricalApi.npcs().loaded().stream().map(Object::toString).toList();
 	}
 
 	private static boolean dialogOpen(ServerPlayer player) {

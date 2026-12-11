@@ -8,14 +8,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import justfatlard.pandorical.api.DialogApi;
 import justfatlard.pandorical.api.PandoricalApi;
+import justfatlard.pandorical.npc.Npc;
+import justfatlard.pandorical.npc.NpcSkins;
 import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Travel;
 import justfatlard.pvp_dimensions.onboarding.Demo;
 import justfatlard.pvp_dimensions.onboarding.Guide;
 import justfatlard.pvp_dimensions.preset.Kit;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,36 +30,29 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * npcd, where it is installed: a demo's player is met by its guide, an NPC in the mod's own look standing
+ * A demo's player is met by its guide, one of Pandorical's NPCs in the mod's own look standing
  * a few steps ahead, who explains the demo on Pandorical's dialog and hands over the kit when asked, in
  * place of the kit arriving in their pockets and the explanation in chat. Clicked again, the guide says it
  * again. Gone when the player leaves.
  *
  * <p>Only for a player whose client shows Pandorical's screens: one without them could not read the
- * guide, so gets the kit and the chat as ever. By name and reflection, so neither mod needs the other; an
- * npcd too old for any of it leaves every demo as it was.
+ * guide, so gets the kit and the chat as ever.
  */
 public final class Guides {
 	private Guides() {}
 
-	public static final boolean INSTALLED = FabricLoader.getInstance().isModLoaded("npcd-justfatlard");
-
-	private static final String NPCD = "justfatlard.npcd.Npcd";
-	private static final String NPC = "justfatlard.npcd.Npc";
-	private static final String SKIN = "justfatlard.npcd.Skin";
-	private static final String SKINS = "justfatlard.npcd.Skins";
 	/** How far ahead of the player the guide stands. */
 	private static final double AHEAD = 2.5;
 	private static final String ACCENT_KIT = "#5CC85C";
 
 	/** A player's guide, its demo, and whether the kit has been handed over yet. */
 	private static final class Meeting {
-		final Entity npc;
+		final Npc npc;
 		final Demo demo;
 		final Arena arena;
 		boolean handed;
 
-		Meeting(Entity npc, Demo demo, Arena arena) {
+		Meeting(Npc npc, Demo demo, Arena arena) {
 			this.npc = npc;
 			this.demo = demo;
 			this.arena = arena;
@@ -69,24 +62,22 @@ public final class Guides {
 	private static final Map<UUID, Meeting> MEETINGS = new ConcurrentHashMap<>();
 
 	public static void register() {
-		if (!INSTALLED) return;
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer server)) return InteractionResult.PASS;
-			Meeting meeting = MEETINGS.get(server.getUUID());
-			if (meeting == null || meeting.npc != entity) return InteractionResult.PASS;
-			talk(server, meeting);
+		PandoricalApi.npcs().interact().register((npc, player) -> {
+			Meeting meeting = MEETINGS.get(player.getUUID());
+			if (meeting == null || meeting.npc != npc) return InteractionResult.PASS;
+			talk(player, meeting);
 			return InteractionResult.SUCCESS_SERVER;
 		});
 	}
 
 	/** Whether a guide will meet this player in this demo, and so hand the kit over rather than it arriving with them. */
 	public static boolean meets(ServerPlayer player, @Nullable Demo demo) {
-		return INSTALLED && demo != null && PandoricalApi.isAvailable(player);
+		return demo != null && PandoricalApi.isAvailable(player);
 	}
 
 	/**
 	 * Puts the demo's guide in front of the player and starts the conversation. False, with nothing left
-	 * behind, where npcd would not make one: then the player is given the kit and the chat as ever.
+	 * behind, where no guide could be made: then the player is given the kit and the chat as ever.
 	 */
 	public static boolean meet(ServerPlayer player, Arena arena, Demo demo) {
 		if (!meets(player, demo)) return false;
@@ -94,11 +85,11 @@ public final class Guides {
 		ServerLevel level = player.level();
 		Vec3 look = Vec3.directionFromRotation(0F, player.getYRot());
 		Vec3 at = player.position().add(look.scale(AHEAD));
-		Entity npc;
+		Npc npc;
 		try {
 			npc = spawn(level, at, player.getYRot() + 180F, demo);
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			PvpDimensions.LOGGER.warn("npcd could not make the {} guide; the demo goes on without one", demo.id(), e);
+		} catch (RuntimeException e) {
+			PvpDimensions.LOGGER.warn("Could not make the {} guide; the demo goes on without one", demo.id(), e);
 			return false;
 		}
 		Meeting meeting = new Meeting(npc, demo, arena);
@@ -123,38 +114,25 @@ public final class Guides {
 		remove(meeting.npc);
 	}
 
-	private static void remove(Entity npc) {
-		try {
-			Class.forName(NPCD).getMethod("remove", Class.forName(NPC)).invoke(null, npc);
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			npc.discard();
-		}
+	private static void remove(Npc npc) {
+		PandoricalApi.npcs().remove(npc);
 	}
 
-	private static Entity spawn(ServerLevel level, Vec3 at, float yaw, Demo demo) throws ReflectiveOperationException {
-		Class<?> npcd = Class.forName(NPCD);
-		Class<?> npc = Class.forName(NPC);
+	private static Npc spawn(ServerLevel level, Vec3 at, float yaw, Demo demo) {
 		Guide guide = demo.guide();
-		String handle = handle(level.getServer(), npcd, demo.id());
-		Entity made = (Entity) npcd.getMethod("create", ServerLevel.class, Vec3.class, float.class, String.class, UUID.class)
-			.invoke(null, level, at, yaw, handle, null);
-		npc.getMethod("setShownName", Component.class).invoke(made, Component.literal(guide.name()));
-		npc.getMethod("setLookAtPlayers", boolean.class).invoke(made, true);
-		if (guide.skin() != null) {
-			Object skin = Class.forName(SKINS).getMethod("fromBytes", MinecraftServer.class, byte[].class, boolean.class)
-				.invoke(null, level.getServer(), guide.skin(), guide.slim());
-			npc.getMethod("setSkin", Class.forName(SKIN)).invoke(made, skin);
-		}
+		Npc made = PandoricalApi.npcs().create(level, at, yaw, handle(level.getServer(), demo.id()), null);
+		made.setShownName(Component.literal(guide.name()));
+		made.setLookAtPlayers(true);
+		if (guide.skin() != null) made.setSkin(NpcSkins.fromBytes(level.getServer(), guide.skin(), guide.slim()));
 		if (guide.model() != null) {
-			npc.getMethod("setModel", Identifier.class, Identifier.class, float.class).invoke(made, Identifier.parse(guide.model()),
-				guide.texture() == null ? null : Identifier.parse(guide.texture()), guide.scale());
+			made.setModel(Identifier.parse(guide.model()), guide.texture() == null ? null : Identifier.parse(guide.texture()), guide.scale());
 		}
-		if (guide.disguise() != null) disguise(npc, made, guide.disguise());
+		if (guide.disguise() != null) disguise(made, guide.disguise());
 		return made;
 	}
 
-	/** The guide drawn as the demo's mob: one npcd will not draw that way still meets the player, in its own look. */
-	private static void disguise(Class<?> npc, Entity made, String mob) {
+	/** The guide drawn as the demo's mob: one that cannot be drawn that way still meets the player, in its own look. */
+	private static void disguise(Npc made, String mob) {
 		Identifier id = Identifier.tryParse(mob);
 		var type = id == null ? java.util.Optional.<net.minecraft.world.entity.EntityType<?>>empty() : BuiltInRegistries.ENTITY_TYPE.getOptional(id);
 		if (type.isEmpty()) {
@@ -162,21 +140,19 @@ public final class Guides {
 			return;
 		}
 		try {
-			npc.getMethod("setDisguise", net.minecraft.world.entity.EntityType.class).invoke(made, type.get());
-		} catch (java.lang.reflect.InvocationTargetException e) {
-			PvpDimensions.LOGGER.warn("A demo guide cannot be drawn as {}: {}", mob, e.getCause().getMessage());
-		} catch (ReflectiveOperationException e) {
-			PvpDimensions.LOGGER.warn("This npcd cannot disguise a demo guide; it is drawn in its own look");
+			made.setDisguise(type.get());
+		} catch (IllegalArgumentException e) {
+			PvpDimensions.LOGGER.warn("A demo guide cannot be drawn as {}: {}", mob, e.getMessage());
 		}
 	}
 
 	/** A handle no NPC has: the demo's, and a number past any left behind by a server that stopped mid-demo. */
-	private static String handle(MinecraftServer server, Class<?> npcd, String demo) throws ReflectiveOperationException {
-		// npcd's handles are at most 32 long: room left for a number on the end.
+	private static String handle(MinecraftServer server, String demo) {
+		// Handles are at most 32 long: room left for a number on the end.
 		String base = ("guide-" + demo.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_-]", "-")).substring(0, Math.min(28, 6 + demo.length()));
 		for (int n = 1; ; n++) {
 			String handle = n == 1 ? base : base + "-" + n;
-			if (((java.util.Optional<?>) npcd.getMethod("where", MinecraftServer.class, String.class).invoke(null, server, handle)).isEmpty()) return handle;
+			if (PandoricalApi.npcs().where(server, handle).isEmpty()) return handle;
 		}
 	}
 
