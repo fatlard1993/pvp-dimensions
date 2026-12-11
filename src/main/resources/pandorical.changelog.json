@@ -3,6 +3,10 @@
     "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
   ],
   "versions": {
+    "1.14.10": [
+      "An arena's mood is now one of Pandorical's shared moods, so tense sounds the same here as anywhere on the server, any mood a datapack adds can be picked, and stormy no longer rolls thunder that isn't there; the preset's own hush and each sound it plays or silences stay on top of the mood, and presets saved with a mood keep it.",
+      "The game mode changing sounds a low swell and a drum rather than a raid horn, a giant winds up with a grinding of stone rather than a ravager's roar and smashes the ground with a stone thud rather than an explosion, and the hot potato landing on a player squishes like the sulfur cube it is rather than a slime."
+    ],
     "1.14.9": [
       "Learning time from learning blocks can take a child out of an arena, even one with no leave command, the way leaving does: their own things back, the game counting them gone, and home to where they stood before.",
       "An arena that keeps inventories apart puts aside what is on the pointer and in the crafting grid too, with the pack and the slots other mods add, and hands it all back at the way out; visits begun before come home the same.",
