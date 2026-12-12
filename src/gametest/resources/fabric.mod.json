@@ -59,6 +59,7 @@
 	},
 	"depends": {
 		"pvp-dimensions-justfatlard": "*",
-		"fabric-client-gametest-api-v1": "*"
+		"fabric-client-gametest-api-v1": "*",
+		"spawn-lock-justfatlard": "*"
 	}
 }
