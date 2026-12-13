@@ -38,8 +38,12 @@ public final class HotPotatoPlays implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
 				check(player.getUUID().equals(HotPotato.holder(arena(s))), "the only player was not given the potato");
-				// Walked somewhere else, the potato goes with them.
-				player.teleportTo(player.getX() + 5, player.getY(), player.getZ() + 3);
+				// Walked somewhere else, the potato goes with them; toward the middle, since a spawn can
+				// stand a step from the edge, and the potato is looked for inside the arena.
+				var footprint = arena(s).footprint();
+				double stepX = player.getX() < footprint.centerX() ? 5 : -5;
+				double stepZ = player.getZ() < footprint.centerZ() ? 3 : -3;
+				player.teleportTo(player.getX() + stepX, player.getY(), player.getZ() + stepZ);
 			});
 			context.waitTicks(12);
 			server.runOnServer(s -> {
