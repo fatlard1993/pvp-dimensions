@@ -39,7 +39,6 @@
       "A guide meets a demo's player, where npcd is installed."
     ],
     "1.14.3": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "Saving a terrain over an old one keeps the old copy whole until the new one is written, so a crash or a stop partway through no longer loses it.",
       "A player whose trip home fails as the server stops no longer keeps everyone after them from being sent home, nor the arenas' state from being cleared.",
       "Saving or deleting a preset writes its file off the server thread and whole, so a big preset's ground being copied no longer stalls the server and a crash mid-save no longer leaves a torn file.",
@@ -61,9 +60,6 @@
     ],
     "1.12.4": [
       "Lithium's faster portal search, which replaces the search this mod hooks and stopped the server at startup beside it, is switched off from this mod's own manifest."
-    ],
-    "1.12.3": [
-      "Describes itself in one short line of what it adds."
     ],
     "1.12.2": [
       "A player in an arena with a kit can't trade it away, or be handed things that would be lost when they leave."
