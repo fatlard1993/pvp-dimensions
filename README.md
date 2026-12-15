@@ -2,6 +2,17 @@
 
 Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension made for arenas, with a border round it. Everyone is invited with a button in chat, the empty obsidian frame beside you lights up as a way in, and when the time runs out everybody is sent back to where they came from.
 
+## The games
+
+Every preset is one of these, in families, and no two are the same game with a setting flipped:
+
+- *Everyone for themselves*: **Deathmatch** (first to ten kills), **Last stand** (one life each, a closing border, the last one standing), **King of the hill**, **Race**, **Keep-away**, **Hot potato**, **Golf** (five holes over natural ground).
+- *Side against side*: **Team battle** (a kit each to pick from, a wall that falls), **Capture the flag**, **Base raid**, **Colour war**, **Banking**, **Soccer** (adventure, no fighting, first to five goals), **Push the ball** (an iron ball over a line), **Pool** (a table, a rack, and the 8-ball), **Battleship** (two hidden fleets, a square at a time), **Guess who** (sixteen suspects, one question at a time), **Cops and robbers** (a cop to every two robbers: jail them all, or pull the heist), **Bowling** (a lane a team, ten frames), **Connect four** (first to three games), **Code breaking** (four colours in ten tries), **Memory** (eighteen pairs), **Minesweeper** (a field each, first to clear it), **Dodgeball** (three hay balls), **Fortify then fight** (five creative minutes to dig in, then survival and the walls come down).
+- *Together against the mobs*: **Hunt** (thirty of them), **Big game** (three giants), **Hold the line** (waves), **Infection** (waves, and the fallen rise as zombies).
+- *The rest*: **Pinata party** (with Pinata installed), **Build** (a creative sandbox), **Blank**.
+
+Each starts with the settings that make that game work together, and several come with a moment or two already paying: a double kill, a capture, a flawless wave. All of it stays editable.
+
 ## Starting one
 
 `/pvp` opens the menu. It shows the arena you are in, the arenas running (with **Join** and, for their host, **End**), and a tile for every preset you may start. Pick a tile and choose:
@@ -20,22 +31,11 @@ With Pandorical, the **Arena** action menu has the everyday ones as buttons: **A
 - **Users** start arenas from the presets admins have marked for them, one at a time by default, and end their own.
 - **Everyone else** plays: an invitation or a lit frame is the way in, and the way out is open to whoever is inside.
 
-`/pvp grant <player> admin|user` and `/pvp revoke <player>` set the tiers (admins). A permissions mod can grant the nodes `pvp-dimensions-justfatlard:admin` and `:user` instead.
+`/pvp grant <player> admin|user` and `/pvp revoke <player>` set the tiers (admins).
 
 ## Presets
 
-A preset is everything an arena is made from. The menu lists them a row each, with what each is played for, how many sides and how long it lasts; admins get an Edit button on every row, and every change is saved as it is made. Each arena keeps its own copy from the moment it starts, so editing a preset never changes a game already running. Presets live in `config/pvp-dimensions/presets/`, one file each.
-
-**New** asks what kind of match it's to be, in families, and no two are the same game with a setting flipped:
-
-- *Everyone for themselves*: **Deathmatch** (first to ten kills), **Last stand** (one life each, a closing border, the last one standing), **King of the hill**, **Race**, **Keep-away**, **Hot potato**, **Golf** (five holes over natural ground).
-- *Side against side*: **Team battle** (a kit each to pick from, a wall that falls), **Capture the flag**, **Base raid**, **Colour war**, **Banking**, **Soccer** (adventure, no fighting, first to five goals), **Push the ball** (an iron ball over a line), **Pool** (a table, a rack, and the 8-ball), **Battleship** (two hidden fleets, a square at a time), **Guess who** (sixteen suspects, one question at a time), **Cops and robbers** (a cop to every two robbers: jail them all, or pull the heist), **Bowling** (a lane a team, ten frames), **Connect four** (first to three games), **Code breaking** (four colours in ten tries), **Memory** (eighteen pairs), **Minesweeper** (a field each, first to clear it), **Dodgeball** (three hay balls), **Fortify then fight** (five creative minutes to dig in, then survival and the walls come down).
-- *Together against the mobs*: **Hunt** (thirty of them), **Big game** (three giants), **Hold the line** (waves), **Infection** (waves, and the fallen rise as zombies).
-- *The rest*: **Pinata party** (with Pinata installed), **Build** (a creative sandbox), **Blank**.
-
-Each starts with the settings that make that game work together, and several come with a moment or two already paying: a double kill, a capture, a flawless wave. All of it stays editable.
-
-**Sharing a game with another server**: copy the file. Every preset is one file in `config/pvp-dimensions/presets/`, and that file is already the shareable one - it carries the mods its game needs on the front: every item, block, mob, biome and enchantment it names that isn't the game's own, and Pinata if it has pinatas. A preset on saved ground keeps the ground in a folder beside it, and copying the pair brings the map too. Drop a file into the other server's presets folder and it is in the list from that server's next start, with nothing to import and no command to run; take one out and it is gone from it. The folder is read at startup and not watched after: a running arena holds its own copy of the preset it was started from, so re-reading mid-game would only make the menu disagree with the games already going. A preset naming a mod the server hasn't got is listed in red saying which, and won't start: a kit or a prize missing its modded half would be a different game.
+A preset is everything an arena is made from. The menu lists them a row each, with what each is played for, how many sides and how long it lasts; admins get an Edit button on every row, and every change is saved as it is made. Each arena keeps its own copy from the moment it starts, so editing a preset never changes a game already running. **New** asks what kind of match it's to be, from the families above.
 
 The editor asks five questions, a tab each, in the order a host thinks them: **Game** (what it is called and how it is won), **Players**, **Arena**, **Timeline**, **Gear**. A new preset opens on Game, which holds everything that makes the match: its goal and what wins it, lives, how long it lasts and the prizes, and at the bottom the whole match written out in sentences. Where the game plays a setting differently from how it reads, an amber note says so right under it, and the bottom of Game lists every such note.
 
@@ -120,12 +120,11 @@ The arena from above heads the tab: its walls, flag chests or bases, spawns and 
 - **Villages and ruins**, off by default.
 - **Team bases**: a building for each team at the middle of its ground, built when the fight starts and sized for the team that will hold it: a **camp**, fenced and open round a campfire; a **fort**, walled round a yard, with a walkway behind its battlements, arrow slits and a tower at each corner; a **tower**, climbed by the ladder inside to a lookout on the roof; or a **bunker**, dug in under a flat roof, with a ladder down at each end. Each is the world's own stone and wood with the team's colour worked in, and has the team's chest, a crafting table and a furnace, with room at its middle for a flag chest, a bank or a base cube. Players spawning in team corners spawn at their base. Against the mobs with no teams, there is one, in the middle, for everybody. All of it can be broken but the team's chest.
 - **Fog**: from none through haze to pea soup, thirty-two blocks. The game draws fog where a client stops drawing the world, and a client draws no further than the server tells it to, so this works on every client, with no mod; nobody sees further than their own settings let them anyway.
-- **Sounds like**: for players with Pandorical's richer ambience on, what the arena sounds like: one of the moods Pandorical shares with every mod on the server, and any a datapack adds. **As the world sounds** leaves it alone; **tense** hushes nature most of the way, silences the birds, the insects and the owl, and lets a low wind howl; **stormy** howls high and sweeps gusts past, and the birds stop; **silent** takes the living, growing and blowing world away altogether. On top of the mood, and winning over it, **nature hushed** (as the mood has it, or a share of it) and **each sound**, a picture per sound, clicked to step it from as the place or the mood would have it, to silent, to played: tense with the birds still singing is a click away. A sound heard from something, a fox or a stream, still needs the something there to be heard from. Each player inside is told the arena's sounds as they arrive and hears the world as it was again the moment they leave. A preset's file names its mood in `mood` (`tense`, or another mod's `mymod:eerie`), and can name any mod's sounds in `ambience_play` and `ambience_mute`; they show among the pictures to be clicked away. Players without the ambience on hear the arena as they always would.
+- **Sounds like**: for players with Pandorical's richer ambience on, what the arena sounds like: one of the moods Pandorical shares with every mod on the server, and any a datapack adds. **As the world sounds** leaves it alone; **tense** hushes nature most of the way, silences the birds, the insects and the owl, and lets a low wind howl; **stormy** howls high and sweeps gusts past, and the birds stop; **silent** takes the living, growing and blowing world away altogether. On top of the mood, and winning over it, **nature hushed** (as the mood has it, or a share of it) and **each sound**, a picture per sound, clicked to step it from as the place or the mood would have it, to silent, to played: tense with the birds still singing is a click away. A sound heard from something, a fox or a stream, still needs the something there to be heard from. Each player inside is told the arena's sounds as they arrive and hears the world as it was again the moment they leave. Players without the ambience on hear the arena as they always would.
 - **Divisions**: walls two blocks thick splitting the arena into two to nine parts, **divided as** pie slices that all meet in the middle, each with the same share of ground and two neighbours, or as a grid, where the middle cells are boxed in. With teams, each side of a wall wears the stained glass of the team it faces, or any block chosen per team; team corners then spawn each team in its own parts.
 
 **Saving terrain**: generate an arena, build on it, then stand in it and `/pvp terrain save
 <name>`. A preset whose ground is **Saved** lays it down again block for block, chests and all.
-Saved terrain is kept with the world, in `pvp-dimensions/terrain/`.
 
 ### Timeline
 
@@ -170,7 +169,7 @@ A demo counts as played as soon as you step into it, unless it has a finish (a g
 
 From inside a demo you can step into another mod's world and come back to it, as a [Minicraft](https://github.com/fatlard1993/minicraft) bench takes you into its workshop. The demo waits for you while you are gone, and if it ends first you are brought back to it before going home, so only your own things come home.
 
-A guide meets you a few steps ahead as you arrive: it tells you what the demo is on a dialog and hands over the demo's kit when you take it, rather than the kit turning up in your pockets and the explanation in chat. Click it to hear it again. A mod dresses its guide in the `"guide"` block of its demo file, every part optional: `{"name": "Captain Rook", "disguise": "minecraft:pillager"}` draws the guide as that mob, or `{"name": "Tinker Tess", "slim": true, "model": "<a Pandorical entity model>", "texture": "<its texture>", "scale": 0.9}` reshapes it, with a skin, if it has one, beside the file as `pvp-dimensions/demo-guide.png`. With [Player Trade](https://github.com/fatlard1993/player-trade) installed too, the kit is shown on its trade screen to accept before it is put on. A player whose client lacks Pandorical's screens gets the kit and the chat as before.
+A guide meets you a few steps ahead as you arrive: it tells you what the demo is on a dialog and hands over the demo's kit when you take it, rather than the kit turning up in your pockets and the explanation in chat. Click it to hear it again. With [Player Trade](https://github.com/fatlard1993/player-trade) installed too, the kit is shown on its trade screen to accept before it is put on. A player whose client lacks Pandorical's screens gets the kit and the chat as before.
 
 Demos never use up the arenas the server allows at once; they have their own limit.
 
@@ -195,10 +194,6 @@ Demos never use up the arenas the server allows at once; they have their own lim
 | `/pvp terrain save \| list \| delete` | admins | Saved terrain |
 | `/pvp grant <player> admin\|user`, `/pvp revoke <player>` | admins | Tiers |
 
-## Server settings
-
-In `config/pvp-dimensions/server.properties`, and on the mod's page of the Pandorical mod menu for ops: **arenas at once** (`max_arenas`, 4), **arenas each user may run** (`user_arenas`, 1), how many minutes a **waiting room** waits (`lobby_minutes`, 15), whether to **offer mod demos** to players (`onboarding`, 1 for on), and how many **demos at once** (`demo_arenas`, 8). Admins are not counted against the per-user limit.
-
 ## On screen
 
 Players with Pandorical see the fight in the top-left corner of their screen: each team's colour or each player's face, the score, and a bar filling toward the win that eases as it moves. Holding the hill or carrying a flag lights your line; underneath it says who is on the hill, who has whose flag, how far the finish is, how many mobs are left, how many lives you have. It is there for every goal, from kills and mob hunts to banks, races and takeovers. Players without Pandorical have the same in words above the hotbar.
@@ -209,11 +204,13 @@ Players with Pandorical see the fight in the top-left corner of their screen: ea
 
 ## How it works
 
-Every arena is a plot in one of three dimensions made for them, an overworld, a nether and an end, a couple of thousand blocks from the next. Outside every arena those dimensions generate nothing at all. A finished arena's plot is deleted the next time the server starts. Arenas survive a restart, and anyone who logs in to an arena that ended while they were away is put back where they came from, with their own things.
+Arenas survive a restart, and anyone who logs in to an arena that ended while they were away is put back where they came from, with their own things.
 
 Going home, you are set down where you came from, standing on something: the ground there is loaded before you arrive, a spot in a wall moves up to the first room above it, one in mid-air drops to the ground or the water below, and one over the void sends you to spawn instead. For a few seconds after, anyone who falls out of the world anyway is put back where they landed.
 
-## Requirements
+## For server owners
+
+### Requirements
 
 Fabric, Fabric API and [Pandorical](https://github.com/fatlard1993/pandorical) on the server, at the versions in this mod's `gradle.properties`. No client needs a PvP Dimensions jar.
 
@@ -221,16 +218,34 @@ With Lithium installed, it turns off Lithium's faster portal search (`mixin.ai.p
 
 Where these are installed too, it uses them: [Pinata](https://github.com/fatlard1993/pinata) for pinatas, [Dead Heads](https://github.com/fatlard1993/dead-heads) for its death compasses and each arena's own head lock time, [Chest Utils](https://github.com/fatlard1993/chest-utils) to paint team chests in their colours and keep every chest in an arena unlocked, [Loot Ender](https://github.com/fatlard1993/loot-ender) for lockpicks on another team's chest, [Map++](https://github.com/fatlard1993/map-plus-plus) to draw the goal compass's radar in its compass slot, and [Spawn Lock](https://github.com/fatlard1993/spawn-lock) to keep anyone it holds at the spawn, at its password door or jailed, out of arenas and demos: an invitation or a demo answers "Not while you're held at the spawn", and the offer of demos waits until they're let go. Jailed from inside an arena, a player leaves it with their own things; when the jail lets them go, they're put back where they were before the arena, not on its ground. With [Learning Blocks](https://github.com/fatlard1993/learning-blocks), a child's daily learning time takes them out of an arena the way leaving does, even one with no leave command: their own things back, their game counting them as gone, and home afterwards to where they stood before the arena.
 
-## Pandorical
+### Settings
+
+In `config/pvp-dimensions/server.properties`, and on the mod's page of the Pandorical mod menu for ops: **arenas at once** (`max_arenas`, 4), **arenas each user may run** (`user_arenas`, 1), how many minutes a **waiting room** waits (`lobby_minutes`, 15), whether to **offer mod demos** to players (`onboarding`, 1 for on), and how many **demos at once** (`demo_arenas`, 8). Admins are not counted against the per-user limit.
+
+### Where arenas are made
+
+Every arena is a plot in one of three dimensions made for them, an overworld, a nether and an end, a couple of thousand blocks from the next. Outside every arena those dimensions generate nothing at all. A finished arena's plot is deleted the next time the server starts. Saved terrain is kept with the world, in `pvp-dimensions/terrain/`.
+
+### Preset files
+
+Presets live in `config/pvp-dimensions/presets/`, one file each. A preset's file names its mood in `mood` (`tense`, or another mod's `mymod:eerie`), and can name any mod's sounds in `ambience_play` and `ambience_mute`; they show among the pictures to be clicked away.
+
+**Sharing a game with another server**: copy the file. Every preset is one file in `config/pvp-dimensions/presets/`, and that file is already the shareable one - it carries the mods its game needs on the front: every item, block, mob, biome and enchantment it names that isn't the game's own, and Pinata if it has pinatas. A preset on saved ground keeps the ground in a folder beside it, and copying the pair brings the map too. Drop a file into the other server's presets folder and it is in the list from that server's next start, with nothing to import and no command to run; take one out and it is gone from it. The folder is read at startup and not watched after: a running arena holds its own copy of the preset it was started from, so re-reading mid-game would only make the menu disagree with the games already going. A preset naming a mod the server hasn't got is listed in red saying which, and won't start: a kit or a prize missing its modded half would be a different game.
+
+### Permissions
+
+`/pvp grant` and `/pvp revoke` set the tiers in game. A permissions mod can grant the nodes `pvp-dimensions-justfatlard:admin` and `:user` instead.
+
+### Pandorical
 
 Everything this mod draws is drawn by Pandorical: the menu of games and arenas, the preset editor with its tabs and its map and clock, the pick-a-team-and-loadout screen, and the scoreboard in the corner of the screen while a fight is on. Pandorical is required on the server for those to exist at all.
 
 A player without Pandorical on their client plays the same game, told rather than drawn: the menu arrives as clickable chat, a preset is edited a section at a time the same way, teams and loadouts are picked from chat buttons or `/pvp team` and `/pvp loadout`, and the scoreboard's lines come as words above the hotbar. Nothing about the arena itself, the walls, the mobs, the flags or the prizes, needs anything on the client.
 
-## Development
+### Development
 
 Installing, the map of the source and how to test it are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).

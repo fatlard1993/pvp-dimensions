@@ -1,7 +1,9 @@
 {
   "overview": [
-    "Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension of its own, gone when the clock runs out."
+    "Arenas on demand: deathmatch, capture the flag, golf, pool, battleship, minesweeper and more, each on fresh ground of its own, gone when the clock runs out.",
+    "Type /pvp to see what is running and join, or step through an obsidian frame a host has lit."
   ],
+  "group": "Together",
   "versions": {
     "1.14.11": [
       "A demo's guide meets every player whose client shows Pandorical's screens, without npcd installed."
