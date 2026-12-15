@@ -275,7 +275,7 @@ public final class Spies {
 		hunts.put(arena.id, new Hunt(call.accused(), now + WINDOW_MILLIS, now));
 		standAll(server, arena);
 		Arenas.tellInside(server, arena, "The room has named " + call.accusedName()
-			+ ". Blades are out - on anybody.");
+			+ ". Blades are out, on anybody.");
 		ServerPlayer accused = server.getPlayerList().getPlayer(call.accused());
 		if (accused != null) Say.to(accused, ChatFormatting.RED + "They have named you. Stay alive.");
 	}
