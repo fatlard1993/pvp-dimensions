@@ -135,7 +135,7 @@ public final class Spies {
 		Round round = rounds.get(arena.id);
 		if (round == null) return null;
 		if (id.equals(round.spy())) return ChatFormatting.RED + "You do not know where you are";
-		return round.place().name() + " - " + round.roles().get(id);
+		return round.place().name() + ": " + round.roles().get(id);
 	}
 
 	/** Whether this player is the one who was not told, for the scramble to settle on. */
