@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/pvp-dimensions"
+    "sources": "https://github.com/fatlard1993/pvp-dimensions",
+    "issues": "https://github.com/fatlard1993/pvp-dimensions/issues"
   },
   "license": "MIT",
   "icon": "assets/pvp-dimensions-justfatlard/icon.png",
