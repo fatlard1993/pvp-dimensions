@@ -17,7 +17,6 @@
       "An arena that keeps inventories apart puts aside what is on the pointer and in the crafting grid too, with the pack and the slots other mods add, and hands it all back at the way out; visits begun before come home the same.",
       "No teleport, command or other mod's, crosses an arena's edge: out of an arena with a way home it asks the player whether to leave and go, out of one with only the end or into one uninvited it is refused, and learning time or anything else that outranks a game takes a player out the way leaving does.",
       "Potion effects running when a player goes into an arena that keeps inventories apart come back when they leave, rather than being lost at the door.",
-      "Needs Pandorical 15.46.0, for its map of worlds, the shared pack and the way out of any visit.",
       "Each preset can set what its arena sounds like to players with Pandorical's richer ambience: a mood (tense, stormy, silent), how far nature hushes, and any sound kept silent or played, all heard on arrival and gone again on leaving."
     ],
     "1.14.8": [
@@ -29,8 +28,7 @@
     ],
     "1.14.5": [
       "A demo's guide can be drawn as a mob, and PvP Dimensions' own is an arena warden.",
-      "A guide shows its kit on Player Trade's screen to accept, where it is installed.",
-      "Needs Pandorical 15.45.1, for guide disguises and the trade hook."
+      "A guide shows its kit on Player Trade's screen to accept, where it is installed."
     ],
     "1.14.4": [
       "A guide meets a demo's player, where npcd is installed."
