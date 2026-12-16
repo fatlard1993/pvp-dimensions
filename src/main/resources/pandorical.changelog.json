@@ -24,7 +24,7 @@
       "Frostbites and baby frostbites can be chosen among an arena's mobs."
     ],
     "1.14.7": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin; /pvp start, preset, terrain, grant and revoke now show for everyone and refuse those without the access, since 26.4 commands can only hide behind fixed permission levels."
+      "/pvp start, preset, terrain, grant and revoke now show for everyone and refuse those without the access."
     ],
     "1.14.5": [
       "A demo's guide can be drawn as a mob, and PvP Dimensions' own is an arena warden.",
