@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.14.13": [
+      "Names its worlds and biomes, so another mod says the world you are in by name."
+    ],
     "1.14.11": [
       "A demo's guide meets every player whose client shows Pandorical's screens, without npcd installed."
     ],
