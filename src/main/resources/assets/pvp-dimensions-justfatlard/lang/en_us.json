@@ -1,5 +1,8 @@
 {
   "subtitles.pvp-dimensions-justfatlard.mode_change": "Game mode changes",
   "subtitles.pvp-dimensions-justfatlard.giant_windup": "Giant winds up",
-  "subtitles.pvp-dimensions-justfatlard.giant_smash": "Giant smashes the ground"
+  "subtitles.pvp-dimensions-justfatlard.giant_smash": "Giant smashes the ground",
+  "dimension.pvp-dimensions-justfatlard.overworld": "the arena",
+  "dimension.pvp-dimensions-justfatlard.nether": "the Nether arena",
+  "dimension.pvp-dimensions-justfatlard.end": "the End arena"
 }
