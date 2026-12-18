@@ -1,6 +1,6 @@
 # PvP Dimensions
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pvp-dimensions"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pvp-dimensions"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension made for arenas, with a border round it. Everyone is invited with a button in chat, the empty obsidian frame beside you lights up as a way in, and when the time runs out everybody is sent back to where they came from.
 
