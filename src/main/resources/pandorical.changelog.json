@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.14.14": [
+      "A creative arena keeps the monsters a builder hatches from an egg or a spawner."
+    ],
     "1.14.13": [
       "Names its worlds and biomes, so another mod says the world you are in by name."
     ],
