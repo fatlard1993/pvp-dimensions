@@ -1,0 +1,20 @@
+# Commands
+
+| Command | Who | What |
+|---|---|---|
+| `/pvp` | anyone | The menu, or the same choices as clickable chat on a client without Pandorical |
+| `/pvp start <preset> [private \| invite <names \| everyone>]` | users | Start an arena |
+| `/pvp join [arena]`, `/pvp leave` | anyone | In and out |
+| `/pvp begin`, `/pvp team <colour>` | host, players | Start the fight; pick a team in the waiting room, or just after arriving late |
+| `/pvp loadout [number]` | players | The loadout screen, or pick one |
+| `/pvp invite <names \| everyone> [arena]` | host, players | Invite more, to the arena you're in or host unless named |
+| `/pvp light <arena>` | host | Light another frame |
+| `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |
+| `/pvp end [arena]`, `/pvp list` | host, anyone | End one; list them |
+| `/pvp demos`, `/pvp demo <mod>` | anyone | Every mod's demo, played or not; play one, from home or from inside another |
+| `/pvp preset list \| show \| new \| copy \| delete` | admins | Presets; `new` on its own asks what kind of match, `new kind <KIND>` makes one straight off |
+| `/pvp preset set <preset> <setting> <value>` | admins | Change one setting (for a grid of pictures, the mob or sound to click: `ambience_strands owl`; `ambience tense` for a mood) |
+| `/pvp preset items <preset> <list>`, `/pvp done`, `/pvp cancel` | admins | Edit an item list by holding it |
+| `/pvp preset shuffle <preset> <list>` | admins | Fill an item list at random |
+| `/pvp terrain save \| list \| delete` | admins | Saved terrain |
+| `/pvp grant <player> admin\|user`, `/pvp revoke <player>` | admins | Tiers |
