@@ -4,6 +4,8 @@
 
 Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made for the fight, floating alone in a dimension made for arenas, with a border round it. Everyone is invited with a button in chat, the empty obsidian frame beside you lights up as a way in, and when the time runs out everybody is sent back to where they came from.
 
+![A square piece of grassy hillside floating alone in an empty sky, cut off clean below the stone, with a lit obsidian portal standing on top](screenshots/arena.jpg)
+
 ## The games
 
 Every preset is one of these, in families, and no two are the same game with a setting flipped:
