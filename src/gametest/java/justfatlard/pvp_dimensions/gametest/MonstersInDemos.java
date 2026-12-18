@@ -19,7 +19,8 @@ import net.minecraft.world.entity.EntityTypes;
 
 /**
  * A monster the arena did not spawn itself, as a spawner or an egg makes one: kept in a demo, where it
- * is what the mod being shown does, and still sent away from an arena's fight.
+ * is what the mod being shown does, and in a creative arena, where a builder hatched it; and still
+ * sent away from an arena's fight.
  */
 public final class MonstersInDemos implements FabricClientGameTest {
 
@@ -50,7 +51,18 @@ public final class MonstersInDemos implements FabricClientGameTest {
 			Tables.start(server, connection, Kinds.DEATHMATCH, preset -> preset.pvp = false);
 			Entity inFight = server.computeOnServer(s -> zombieBeside(connection.getServerPlayer()));
 			context.waitTicks(20);
-			server.runOnServer(s -> check(inFight.isRemoved(), "a monster the arena did not spawn stayed in its fight"));
+			server.runOnServer(s -> {
+				check(inFight.isRemoved(), "a monster the arena did not spawn stayed in its fight");
+				Arenas.end(s, Tables.arena(s), "the test is over");
+			});
+			server.waitFor(s -> Arenas.running(s).isEmpty(), 400);
+
+			// A creative arena keeps what a builder hatches: nobody there can be hurt.
+			Tables.start(server, connection, Kinds.BUILD, preset -> {});
+			Entity inBuild = server.computeOnServer(s -> zombieBeside(connection.getServerPlayer()));
+			context.waitTicks(20);
+			server.runOnServer(s -> check(!inBuild.isRemoved(),
+				"a monster made in a creative arena was sent away: " + inBuild.getRemovalReason() + " at " + inBuild.position()));
 		}
 	}
 
