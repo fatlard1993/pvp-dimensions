@@ -36,7 +36,9 @@
     "loot-ender": "*",
     "spawn-lock-justfatlard": "*",
     "baby-skeletons-justfatlard": "*",
-    "beets-bears-justfatlard": "*"
+    "beets-bears-justfatlard": "*",
+    "map-plus-plus": "*",
+    "learning-blocks-justfatlard": "*"
   },
   "custom": {
     "modmenu": {
