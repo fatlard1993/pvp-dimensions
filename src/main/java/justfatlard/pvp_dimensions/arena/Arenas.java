@@ -803,19 +803,27 @@ public final class Arenas {
 			// game that ended level, or with nobody having scored at all, said only "time is up"
 			// and left everyone to guess.
 			boolean crowned = Goals.timeUp(server, arena);
-			// Time running out is the other way a round finishes, and it never went through
-			// closesAt: it crowned and ended in the same breath. A series has to fork here too,
-			// or every round after the first would be played only if somebody won it outright.
+			// Time running out is the other way a round finishes. Mid-series it takes the same
+			// break a won round does: a crown has set closesAt already, and a level round sets
+			// it here, and Goals.tick starts the next round when the break is over.
 			if (!Rounds.over(arena)) {
-				Arenas.tellInside(server, arena, crowned ? "Time is up." : "Time is up with no clear winner.");
-				Rounds.next(server, arena);
+				if (crowned) Arenas.tellInside(server, arena, "Time is up.");
+				else Rounds.drawn(server, arena);
 				return;
 			}
 			String why = crowned ? "time is up" : "time is up with no clear winner";
 			end(server, arena, Rounds.playing(arena) ? why + ". " + Rounds.result(arena) : why);
 			return;
 		}
-		if (ticks % 40 == 0) {
+		if (Rounds.between(arena)) {
+			// Every second, so the count to the next round reads as a count.
+			if (ticks % 20 == 0) {
+				for (Arena.Member member : arena.inside()) {
+					ServerPlayer player = server.getPlayerList().getPlayer(member.id);
+					if (player != null && !justfatlard.pvp_dimensions.ui.GameHud.showing(player)) Say.bar(player, Rounds.breakLine(arena, now));
+				}
+			}
+		} else if (ticks % 40 == 0) {
 			for (Arena.Member member : arena.inside()) {
 				String status = Goals.status(arena, member.id);
 				ServerPlayer player = server.getPlayerList().getPlayer(member.id);
@@ -890,7 +898,10 @@ public final class Arenas {
 				// The round is part of what this game is, so it rides with the title rather than
 				// waiting for somebody to open the board.
 				String head = Rounds.playing(arena) ? arena.title() + " · " + Rounds.standing(arena) : arena.title();
-				if (arena.endsAt > 0) {
+				if (Rounds.between(arena)) {
+					words = arena.title() + ": round " + (arena.round + 1) + " in " + Rounds.secondsToNext(arena, now) + "s";
+					progress = (float) Math.max(0, arena.closesAt - now) / Rounds.BREAK_MILLIS;
+				} else if (arena.endsAt > 0) {
 					long left = Math.max(0, arena.endsAt - now);
 					words = head + ": " + clock(left) + " left";
 					progress = (float) left / Math.max(1, arena.endsAt - arena.liveAt);

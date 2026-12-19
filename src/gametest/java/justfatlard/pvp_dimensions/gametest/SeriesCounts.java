@@ -3,6 +3,7 @@ package justfatlard.pvp_dimensions.gametest;
 import com.google.gson.JsonObject;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Rounds;
+import justfatlard.pvp_dimensions.arena.Scoreboard;
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.preset.Presets;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -30,6 +31,9 @@ public final class SeriesCounts implements FabricClientGameTest {
 			bestOfThreePlaysOnAtOneNil();
 			aLeadEqualToWhatIsLeftIsNotDecided();
 			levelSeriesHasNoWinner();
+			aWonRoundBreaksBeforeTheNext();
+			theLastRoundTakesNoBreak();
+			theBreakShowsTheSeries();
 		});
 	}
 
@@ -94,6 +98,50 @@ public final class SeriesCounts implements FabricClientGameTest {
 		if (!Rounds.result(arena).startsWith("The series ends level")) {
 			throw new AssertionError("a level series read as: " + Rounds.result(arena));
 		}
+	}
+
+	/**
+	 * A decided round mid-series is a break: nobody can be hurt and the scores are up. Before the
+	 * break, a round that ran out of time went straight into the next one with no pause at all.
+	 */
+	private static void aWonRoundBreaksBeforeTheNext() {
+		Arena arena = arena(3, 2);
+		arena.phase = Arena.Phase.LIVE;
+		if (Rounds.between(arena)) throw new AssertionError("a round still being played called itself a break");
+		Rounds.teamWon(arena, 0);
+		long now = System.currentTimeMillis();
+		arena.closesAt = now + Rounds.BREAK_MILLIS;
+		if (!Rounds.between(arena)) throw new AssertionError("a won round mid-series was not a break");
+		if (Rounds.secondsToNext(arena, now) != Rounds.BREAK_MILLIS / 1000) {
+			throw new AssertionError("the break counted " + Rounds.secondsToNext(arena, now) + "s");
+		}
+	}
+
+	/** The round that decides the series closes the arena; there is no next round to wait for. */
+	private static void theLastRoundTakesNoBreak() {
+		Arena arena = arena(3, 2);
+		arena.phase = Arena.Phase.LIVE;
+		Rounds.teamWon(arena, 0);
+		arena.round = 2;
+		Rounds.teamWon(arena, 0);
+		arena.closesAt = System.currentTimeMillis() + 10_000L;
+		if (Rounds.between(arena)) throw new AssertionError("a decided series waited for a round it will never play");
+	}
+
+	private static void theBreakShowsTheSeries() {
+		Arena arena = arena(3, 2);
+		arena.phase = Arena.Phase.LIVE;
+		Arena.Member viewer = arena.join(java.util.UUID.randomUUID(), "viewer");
+		Rounds.teamWon(arena, 1);
+		long now = System.currentTimeMillis();
+		arena.closesAt = now + Rounds.BREAK_MILLIS;
+		Scoreboard.Board card = Scoreboard.series(arena, viewer, now);
+		if (!card.title().equals("Blue took round 1")) throw new AssertionError("the break was titled " + card.title());
+		if (card.lines().size() != 2) throw new AssertionError("the break showed " + card.lines().size() + " sides");
+		Scoreboard.Line blue = card.lines().get(1);
+		if (!blue.lit() || card.lines().get(0).lit()) throw new AssertionError("the break lit the wrong side");
+		if (!blue.value().equals("1 round")) throw new AssertionError("Blue's rounds read " + blue.value());
+		if (card.footer() == null || !card.footer().contains("round 2 in 15s")) throw new AssertionError("the break's footer read " + card.footer());
 	}
 
 	/** An arena with nothing in it but the preset the counting reads. */

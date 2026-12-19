@@ -337,6 +337,34 @@ public final class Scoreboard {
 		return new Board(title, goal, lines, footer);
 	}
 
+	/**
+	 * The series, for the break between rounds: who took the round just played, each side with the
+	 * rounds it has won and a bar toward the whole series, and how long until the next. Drawn apart
+	 * from the corner board, which keeps the round's last scores up beside it.
+	 */
+	public static Board series(Arena arena, Arena.Member viewer, long now) {
+		Preset preset = arena.preset;
+		List<Line> lines = new ArrayList<>();
+		String taken = arena.roundTakenBy;
+		if (preset.teamsOn()) {
+			for (int team = 0; team < preset.teams; team++) {
+				int won = arena.teamRounds.getOrDefault(team, 0);
+				lines.add(side(arena, team, rounds(won), fraction(won, preset.rounds), ("team" + team).equals(taken) || "everyone".equals(taken)));
+			}
+		} else {
+			players(arena, viewer, member -> member.roundsWon, member -> rounds(member.roundsWon), member -> fraction(member.roundsWon, preset.rounds),
+				member -> member.id.toString().equals(taken) || "everyone".equals(taken), lines);
+		}
+		String title = arena.roundTakenName == null ? "Round " + arena.round + " is level" : arena.roundTakenName + " took round " + arena.round;
+		// "Best of" rides in the footer, not beside the title, where a long name would run into it.
+		String footer = "Best of " + preset.rounds + " · round " + (arena.round + 1) + " in " + Rounds.secondsToNext(arena, now) + "s";
+		return new Board(title, "", lines, footer);
+	}
+
+	private static String rounds(int won) {
+		return won + (won == 1 ? " round" : " rounds");
+	}
+
 	/** Lives left, the viewer's or their team's, and how the horde stands, where either counts. */
 	private static @Nullable String lives(Arena arena, Arena.Member viewer) {
 		Preset preset = arena.preset;

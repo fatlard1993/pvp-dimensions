@@ -163,6 +163,13 @@ public final class Arena {
 	public int round = 1;
 	/** Each team's rounds won across the series, beside {@link Member#roundsWon} for the players. */
 	public final Map<Integer, Integer> teamRounds = new java.util.HashMap<>();
+	/**
+	 * Who took the round just played, for the break before the next to light: "team0", a player's
+	 * id, or "everyone"; null for a round nobody won. Not saved: after a restart the break still
+	 * shows the tally, only without the highlight.
+	 */
+	public @Nullable String roundTakenBy;
+	public @Nullable String roundTakenName;
 
 	/** Each team's score toward the goal: flags captured. */
 	public final Map<Integer, Integer> scores = new java.util.HashMap<>();
@@ -187,7 +194,10 @@ public final class Arena {
 	public final Map<UUID, ItemList> owed = new java.util.HashMap<>();
 	/** Teams whose base has fallen. */
 	public final Set<Integer> fallen = new HashSet<>();
-	/** Somebody has won; the arena closes at this time, after a moment to take it in. */
+	/**
+	 * The round is decided; at this time the arena closes or, in a series, the next round starts,
+	 * after a moment to take it in.
+	 */
 	public long closesAt;
 
 	public int pinataIndex;

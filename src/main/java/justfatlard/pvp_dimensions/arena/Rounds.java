@@ -5,6 +5,11 @@ import java.util.List;
 import java.util.Map;
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.preset.TeamColors;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +49,13 @@ public final class Rounds {
 	/** How deep to chase a column of stacked terracotta before leaving it alone. */
 	private static final int PAINT_DEPTH = 8;
 
+	/**
+	 * The break between two rounds: long enough to read the round's last scores and where the
+	 * series stands, longer than the celebration that closes an arena, which is followed by the
+	 * scores in chat on the way home.
+	 */
+	public static final long BREAK_MILLIS = 15_000L;
+
 	/** Whether this arena is playing a series at all. */
 	public static boolean playing(Arena arena) {
 		return arena.preset.rounds > 1;
@@ -59,10 +71,50 @@ public final class Rounds {
 		return playing(arena) ? "Round " + arena.round + " of " + arena.preset.rounds : "";
 	}
 
+	/**
+	 * Whether the arena is in the break between two rounds: the last one decided, the next not
+	 * yet begun. Nobody is hurt in it, so the scores are read standing up rather than from the
+	 * respawn screen.
+	 */
+	public static boolean between(Arena arena) {
+		return arena.phase == Arena.Phase.LIVE && arena.closesAt > 0 && playing(arena) && !over(arena);
+	}
+
+	/** Whole seconds until the next round, rounded up so the count never shows 0 while waiting. */
+	public static int secondsToNext(Arena arena, long now) {
+		return (int) Math.max(0, (arena.closesAt - now + 999) / 1000);
+	}
+
+	/** The break in one line, for the action bar of a player with no drawn board: "Round 2 in 12s · Red 1 · Blue 0". */
+	public static String breakLine(Arena arena, long now) {
+		return "Round " + (arena.round + 1) + " in " + secondsToNext(arena, now) + "s · " + tally(arena);
+	}
+
+	/**
+	 * Time ran out with nobody ahead: nobody's round, but it still ends in a break, so the series
+	 * pauses the same way however a round finished.
+	 */
+	public static void drawn(MinecraftServer server, Arena arena) {
+		arena.closesAt = System.currentTimeMillis() + BREAK_MILLIS;
+		Component title = Component.literal("No winner").withStyle(ChatFormatting.GOLD);
+		Component subtitle = Component.literal("Round " + arena.round + " is level · " + tally(arena)).withStyle(ChatFormatting.YELLOW);
+		for (Arena.Member member : arena.inside()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(member.id);
+			if (player == null) continue;
+			player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+			player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+			player.connection.send(new ClientboundSetTitleTextPacket(title));
+		}
+		Arenas.tellInside(server, arena, "Time is up with no clear winner. " + tally(arena));
+		Arenas.vault(server).touch();
+	}
+
 	// --- Scoring a round ---
 
 	public static void teamWon(Arena arena, int team) {
 		if (!playing(arena)) return;
+		arena.roundTakenBy = "team" + team;
+		arena.roundTakenName = CopsRobbers.side(arena, team);
 		arena.teamRounds.merge(team, 1, Integer::sum);
 		for (Arena.Member member : arena.members.values()) {
 			if (member.team == team) member.roundsWon++;
@@ -71,12 +123,16 @@ public final class Rounds {
 
 	public static void playerWon(Arena arena, Arena.Member winner) {
 		if (!playing(arena)) return;
+		arena.roundTakenBy = winner.id.toString();
+		arena.roundTakenName = winner.name;
 		winner.roundsWon++;
 	}
 
 	/** A round won by everyone together, the way a co-op hunt is won. */
 	public static void everyoneWon(Arena arena) {
 		if (!playing(arena)) return;
+		arena.roundTakenBy = "everyone";
+		arena.roundTakenName = "Everyone";
 		for (Arena.Member member : arena.members.values()) {
 			if (!member.zombie) member.roundsWon++;
 		}
@@ -217,6 +273,8 @@ public final class Rounds {
 		arena.fallen.clear();
 		arena.winners.clear();
 		arena.prize = -1;
+		arena.roundTakenBy = null;
+		arena.roundTakenName = null;
 		arena.firstBlood = false;
 		arena.closesAt = 0;
 		arena.modesChanged = 0;

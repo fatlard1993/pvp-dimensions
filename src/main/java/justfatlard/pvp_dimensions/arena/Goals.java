@@ -867,7 +867,6 @@ public final class Goals {
 		Rounds.everyoneWon(arena);
 		crown(server, arena, arena.members.values().stream().filter(member -> !member.zombie).map(member -> member.id).toList(), "You win!", how,
 			Rounds.over(arena));
-		arena.closesAt = System.currentTimeMillis() + CELEBRATION_MILLIS;
 		Arenas.vault(server).touch();
 	}
 
@@ -1011,7 +1010,6 @@ public final class Goals {
 		if (arena.closesAt > 0) return;
 		Rounds.teamWon(arena, team);
 		crown(server, arena, teamMembers(arena, team), words, how, Rounds.over(arena));
-		arena.closesAt = System.currentTimeMillis() + CELEBRATION_MILLIS;
 		Arenas.vault(server).touch();
 	}
 
@@ -1019,7 +1017,6 @@ public final class Goals {
 		if (arena.closesAt > 0) return;
 		Rounds.playerWon(arena, winner);
 		crown(server, arena, List.of(winner.id), winner.name + " wins!", how, Rounds.over(arena));
-		arena.closesAt = System.currentTimeMillis() + CELEBRATION_MILLIS;
 		Arenas.vault(server).touch();
 	}
 
@@ -1041,6 +1038,10 @@ public final class Goals {
 	 *     that list is what the trip home pays out against.
 	 */
 	private static void crown(MinecraftServer server, Arena arena, List<UUID> winners, String words, String how, boolean spoils) {
+		// Set here rather than by each way of winning, because time running out crowns too, and
+		// it used to start the next round in the same breath: the title, the round's last scores
+		// and the tally were all gone under a teleport before anybody could read them.
+		arena.closesAt = System.currentTimeMillis() + (spoils ? CELEBRATION_MILLIS : Rounds.BREAK_MILLIS);
 		Component title = Component.literal(words).withStyle(ChatFormatting.GOLD);
 		String beneath = Rounds.playing(arena) ? how + " · " + Rounds.standing(arena) + ": " + Rounds.tally(arena) : how;
 		Component subtitle = Component.literal(beneath).withStyle(ChatFormatting.YELLOW);

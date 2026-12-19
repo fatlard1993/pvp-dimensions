@@ -52,11 +52,14 @@ public final class Combat {
 		return Horde.mayHarm(player, other);
 	}
 
-	/** Nothing hurts anyone in the waiting room: it has glass walls and a long way down. */
+	/**
+	 * Nothing hurts anyone in the waiting room, which has glass walls and a long way down, or in
+	 * the break between rounds, which is for reading the scores.
+	 */
 	public static boolean allowDamage(LivingEntity entity) {
 		if (!(entity instanceof ServerPlayer player) || !Places.isArena(player.level().dimension())) return true;
 		Arena arena = Arenas.of(player);
-		return arena == null || arena.phase != Arena.Phase.LOBBY;
+		return arena == null || arena.phase != Arena.Phase.LOBBY && !Rounds.between(arena);
 	}
 
 	/** Where a death in an arena that keeps its dead comes back; null to let the game decide. */
