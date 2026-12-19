@@ -5,6 +5,11 @@
   ],
   "group": "Together",
   "versions": {
+    "1.16.0": [
+      "Villages and ruins: choose which ones, other mods' included, and have each one placed on the ground for certain rather than left to chance.",
+      "Bases, boards and every other piece of a game find room of their own and never stand one through another, and the ground under them comes back between rounds.",
+      "Other mods can ship ground to play on, shape the ground themselves, and give their games settings of their own in the editor."
+    ],
     "1.15.0": [
       "Other mods can bring games and rules of their own: a game is played for like capture the flag, a rule switched on for any arena.",
       "A game with levels is played alone, a level at a time, with /pvp play or the Play button on its mod's page."
