@@ -171,6 +171,22 @@ public final class PvpCommands {
 			.executes(context -> run(context, player ->
 				justfatlard.pvp_dimensions.onboarding.Demos.play(player, StringArgument.getString(context, "mod"))))));
 
+		// Everyone's too: a game played alone is the player's own, on the demos' spaces.
+		root.then(Commands.literal("play").then(Commands.argument("game", net.minecraft.commands.arguments.IdentifierArgument.id())
+			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+				justfatlard.pvp_dimensions.arena.Games.games().stream().filter(game -> game.levels() > 0).map(justfatlard.pvp_dimensions.api.ArenaGame::id), builder)))
+			.executes(context -> run(context, player -> justfatlard.pvp_dimensions.arena.Games.play(player,
+				net.minecraft.commands.arguments.IdentifierArgument.getId(context, "game").toString(), 0)))
+			.then(Commands.literal("levels").executes(context -> run(context, player -> justfatlard.pvp_dimensions.arena.Games.list(player,
+				net.minecraft.commands.arguments.IdentifierArgument.getId(context, "game").toString()))))
+			.then(Commands.argument("level", IntegerArgument.integer(1, 999)).executes(context -> run(context, player ->
+				justfatlard.pvp_dimensions.arena.Games.play(player, net.minecraft.commands.arguments.IdentifierArgument.getId(context, "game").toString(),
+					IntegerArgument.getInteger(context, "level")))))));
+		root.then(Commands.literal("answer").then(Commands.argument("question", IntegerArgument.integer(0))
+			.then(Commands.argument("choice", IntegerArgument.integer(0)).executes(context -> run(context, player ->
+				justfatlard.pvp_dimensions.arena.Games.answer(player, IntegerArgument.getInteger(context, "question"),
+					IntegerArgument.getInteger(context, "choice")))))));
+
 		root.then(Commands.literal("done").executes(context -> run(context, ItemSessions::done)));
 		root.then(Commands.literal("cancel").executes(context -> run(context, ItemSessions::cancel)));
 
@@ -408,6 +424,18 @@ public final class PvpCommands {
 						}
 						String id = Presets.save(null, kind.make());
 						context.getSource().sendSuccess(() -> Say.line("Made " + kind.label + " (" + id + ")"), false);
+						ServerPlayer player = context.getSource().getPlayer();
+						if (player != null) Menus.edit(player, id, Field.Section.GAME);
+						return 1;
+					}))))
+				.then(Commands.literal("game").then(Commands.argument("game", StringArgument.greedyString())
+					.suggests(SuggestionProviders.serverOnly((server, context, builder) -> !isAdmin(context) ? builder.buildFuture() : SuggestionContext.suggest(
+						justfatlard.pvp_dimensions.arena.Games.games().stream().map(justfatlard.pvp_dimensions.api.ArenaGame::id), builder)))
+					.executes(admin(context -> {
+						justfatlard.pvp_dimensions.api.ArenaGame game = justfatlard.pvp_dimensions.arena.Games.game(StringArgument.getString(context, "game"));
+						if (game == null) return fail(context, "No game called " + StringArgument.getString(context, "game"));
+						String id = Presets.save(null, justfatlard.pvp_dimensions.arena.Games.kind(game));
+						context.getSource().sendSuccess(() -> Say.line("Made " + game.name() + " (" + id + ")"), false);
 						ServerPlayer player = context.getSource().getPlayer();
 						if (player != null) Menus.edit(player, id, Field.Section.GAME);
 						return 1;

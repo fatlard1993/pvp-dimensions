@@ -5,6 +5,10 @@
   ],
   "group": "Together",
   "versions": {
+    "1.15.0": [
+      "Other mods can bring games and rules of their own: a game is played for like capture the flag, a rule switched on for any arena.",
+      "A game with levels is played alone, a level at a time, with /pvp play or the Play button on its mod's page."
+    ],
     "1.14.14": [
       "A creative arena keeps the monsters a builder hatches from an egg or a spawner."
     ],

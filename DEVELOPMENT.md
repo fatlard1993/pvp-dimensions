@@ -97,6 +97,9 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `onboarding/DemoFiles.java`, `onboarding/Demo.java` | Every mod's demo read out of its jar, its ground installed, its preset made safe |
 | `onboarding/Progress.java` | The player attachment: demos offered, stepped into, finished |
 | `api/DemoHook.java`, `api/DemoRun.java` | What another mod compiles against for a scripted demo |
+| `api/ArenaRule.java`, `api/ArenaGame.java`, `api/GameRun.java` | What another mod compiles against for a rule, a whole game, and the arena each is handed |
+| `arena/Games.java` | Other mods' games and rules: found, offered, called at the arena's moments beside the built-in goals, played alone a level at a time; each running one's `GameRun` and its guides |
+| `arena/Levels.java` | The player attachment: levels solved of each game |
 | `api/Leaving.java` | Shim: another mod taking a player out of their arena the way `/pvp leave` does |
 | `ui/DemoScreen.java` | The demo list |
 | `mixin/PortalProcessorMixin.java` | Gates lead in, exits lead home, nothing else in a sealed arena leads anywhere, whichever mod answers for the portal |
@@ -150,6 +153,13 @@ For a demo that has to react, a sign that changes or a finish no goal describes,
 `compileOnly` and listing PvP Dimensions under `suggests`. It hears `arrived`, `tick` once a second
 and `left`, each with a `DemoRun`: the player, the level, `at(east, y, south)` for a spot measured
 the way the ground was built, and `finish()`.
+
+## Games and rules from another mod
+
+`docs/extending.md` is the reference. Built-in goals are dispatched by `Preset.Goal` in `Goals`, and
+`Goal.GAME` hands each of those moments to `Games`, which calls the game the preset names and every rule
+it turns on. A game played alone rides the demos' path (`Demos.playAlone`): `Arena.solo` is the game's id
+where for a demo it is the mod's, which is what keeps it off the arena list and in the demo spaces.
 
 ## Taking a player out from another mod
 

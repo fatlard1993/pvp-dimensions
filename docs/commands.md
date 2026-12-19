@@ -12,7 +12,8 @@
 | `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |
 | `/pvp end [arena]`, `/pvp list` | host, anyone | End one; list them |
 | `/pvp demos`, `/pvp demo <mod>` | anyone | Every mod's demo, played or not; play one, from home or from inside another |
-| `/pvp preset list \| show \| new \| copy \| delete` | admins | Presets; `new` on its own asks what kind of match, `new kind <KIND>` makes one straight off |
+| `/pvp play <game> [level \| levels]` | anyone | Another mod's game, alone, at the next level you haven't solved or one you pick; `levels` lists the ones open to you |
+| `/pvp preset list \| show \| new \| copy \| delete` | admins | Presets; `new` on its own asks what kind of match, `new kind <KIND>` makes one straight off, `new game <id>` one of another mod's games |
 | `/pvp preset set <preset> <setting> <value>` | admins | Change one setting (for a grid of pictures, the mob or sound to click: `ambience_strands owl`; `ambience tense` for a mood) |
 | `/pvp preset items <preset> <list>`, `/pvp done`, `/pvp cancel` | admins | Edit an item list by holding it |
 | `/pvp preset shuffle <preset> <list>` | admins | Fill an item list at random |

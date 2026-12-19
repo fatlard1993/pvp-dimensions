@@ -431,6 +431,12 @@ public final class Presets {
 		json.addProperty("last_side", p.endWhenOneSideLeft);
 
 		json.addProperty("goal", name(p.goal));
+		if (!p.game.isEmpty()) json.addProperty("game", p.game);
+		if (!p.rules.isEmpty()) {
+			JsonArray rules = new JsonArray();
+			for (String rule : p.rules) rules.add(rule);
+			json.add("rules", rules);
+		}
 		json.addProperty("kill_target", p.killTarget);
 		json.addProperty("rounds", p.rounds);
 		json.addProperty("hit_target", p.hitTarget);
@@ -654,6 +660,11 @@ public final class Presets {
 		bool(json, "last_side", v -> p.endWhenOneSideLeft = v);
 
 		p.goal = choice(json, "goal", Preset.Goal.class, p.goal);
+		if (json.has("game") && json.get("game").isJsonPrimitive()) p.game = json.get("game").getAsString();
+		if (json.has("rules") && json.get("rules").isJsonArray()) {
+			p.rules = new ArrayList<>();
+			for (JsonElement element : json.getAsJsonArray("rules")) if (!p.rules.contains(element.getAsString())) p.rules.add(element.getAsString());
+		}
 		integer(json, "kill_target", v -> p.killTarget = Math.max(0, v));
 		integer(json, "rounds", v -> p.rounds = Math.max(1, v));
 		integer(json, "hit_target", v -> p.hitTarget = Math.max(0, v));

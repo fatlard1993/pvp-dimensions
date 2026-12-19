@@ -67,8 +67,15 @@ public final class Fields {
 			.help("The item shown for this preset; the menu sets it from what you hold"));
 		fields.add(new Field.Heading(GAME, "won_heading", "How it is won"));
 		fields.add(new Field.Choice(GAME, "goal", "Played for", Fields::goalOptions,
-			p -> p.goal.name().toLowerCase(Locale.ROOT), (p, v) -> p.goal = Preset.Goal.valueOf(v.toUpperCase(Locale.ROOT)))
+			p -> p.goal == Preset.Goal.GAME ? p.game : p.goal.name().toLowerCase(Locale.ROOT), Fields::setGoal)
 			.help("How the arena is won before its time runs out; capture the flag and the rest need teams"));
+		for (justfatlard.pvp_dimensions.api.ArenaRule rule : justfatlard.pvp_dimensions.arena.Games.rules()) {
+			String id = rule.id();
+			fields.add(new Field.Toggle(GAME, "rule_" + id.replace(':', '_'), rule.name(), p -> p.rules.contains(id), (p, v) -> {
+				p.rules.remove(id);
+				if (v) p.rules.add(id);
+			}).help(rule.about()));
+		}
 		fields.add(new Field.Number(GAME, "rounds", "Rounds", ROUNDS,
 			v -> v == 1 ? "One game" : "Best of " + v,
 			p -> p.rounds, (p, v) -> p.rounds = Math.max(1, v)).help(
@@ -973,6 +980,7 @@ public final class Fields {
 			case MEMORY -> "Memory";
 			case MINESWEEPER -> "Minesweeper";
 			case COPS_AND_ROBBERS -> "Cops and robbers";
+			case GAME -> java.util.Objects.requireNonNull(justfatlard.pvp_dimensions.arena.Games.game(preset.game)).name();
 		};
 	}
 
@@ -982,6 +990,16 @@ public final class Fields {
 		if (minutes % 60 == 0) return minutes / 60 + "h";
 		if (minutes > 60) return minutes / 60 + "h" + minutes % 60;
 		return minutes + "m";
+	}
+
+	/** A built-in goal by its name, or another mod's game by its id, which always has a colon in it. */
+	private static void setGoal(Preset preset, String value) {
+		if (value.contains(":")) {
+			preset.goal = Preset.Goal.GAME;
+			preset.game = value;
+		} else {
+			preset.goal = Preset.Goal.valueOf(value.toUpperCase(Locale.ROOT));
+		}
 	}
 
 	private static List<Field.Choice.Option> goalOptions(Preset preset) {
@@ -1018,6 +1036,9 @@ public final class Fields {
 				options.add(new Field.Choice.Option("connect_four", "Connect four"));
 				options.add(new Field.Choice.Option("cops_and_robbers", "Cops and robbers"));
 			}
+		}
+		for (justfatlard.pvp_dimensions.api.ArenaGame game : justfatlard.pvp_dimensions.arena.Games.games()) {
+			options.add(new Field.Choice.Option(game.id(), game.name()));
 		}
 		return options;
 	}

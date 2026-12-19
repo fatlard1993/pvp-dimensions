@@ -72,14 +72,14 @@ public final class DemosPlay implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
 				Arena arena = Arenas.of(player);
-				check(arena != null && arena.demo.equals(PvpDimensions.MOD_ID), "the player is not in the demo");
+				check(arena != null && arena.solo.equals(PvpDimensions.MOD_ID), "the player is not in the demo");
 				check(arena.title().equals("PvP Dimensions demo"), "the demo is titled like an arena: " + arena.title());
 				check(Arenas.running(s).isEmpty(), "the demo is listed among the arenas anyone can join");
 				check(Arenas.demos(s).size() == 1, "the demo is not counted as one");
 				check(player.getInventory().countItem(Items.DIAMOND) == 0, "the player's own pack came into the demo");
 				Progress progress = Progress.of(player);
-				check(progress.entered().contains(arena.demo), "stepping into the demo was not counted");
-				check(!progress.played(Demos.get(arena.demo)), "a demo with a finish counted as played on the way in");
+				check(progress.entered().contains(arena.solo), "stepping into the demo was not counted");
+				check(!progress.played(Demos.get(arena.solo)), "a demo with a finish counted as played on the way in");
 
 				Travel.goHome(player, arena, Travel.Why.COMMAND);
 				check(player.getInventory().countItem(Items.DIAMOND) == 3, "the player's own pack did not come back");

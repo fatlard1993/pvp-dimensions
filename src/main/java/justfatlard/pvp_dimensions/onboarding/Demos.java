@@ -22,6 +22,7 @@ import justfatlard.pvp_dimensions.arena.Arenas;
 import justfatlard.pvp_dimensions.arena.Places;
 import justfatlard.pvp_dimensions.arena.Travel;
 import justfatlard.pvp_dimensions.arena.Visit;
+import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.ui.ItemSessions;
 import justfatlard.pvp_dimensions.ui.Menus;
 import net.minecraft.core.BlockPos;
@@ -99,7 +100,7 @@ public final class Demos {
 	}
 
 	public static @Nullable Demo of(Arena arena) {
-		return arena.demo.isEmpty() ? null : get(arena.demo);
+		return arena.solo.isEmpty() ? null : get(arena.solo);
 	}
 
 	/** The first demo not yet played after this one, in list order, coming round to the start; null when all are played. */
@@ -118,32 +119,42 @@ public final class Demos {
 
 	/** A fresh copy of this demo for this player, taken in the moment it is ready: from home, or straight from the demo they are in. */
 	public static void play(ServerPlayer player, String id) {
-		MinecraftServer server = player.level().getServer();
 		Demo demo = get(id);
 		if (demo == null) {
 			Say.to(player, "There is no demo called " + id);
 			return;
 		}
-		Arena current = Arenas.of(player);
-		if (current != null && current.demo.isEmpty()) {
+		playAlone(player, demo.id(), demo.presetId(), demo.preset(), "the " + demo.title());
+	}
+
+	/**
+	 * A fresh arena for this player alone, for a demo or a game played a level at a time, taken in
+	 * the moment it is ready: from home, or straight from the one they are playing alone already.
+	 *
+	 * @return the arena on its way, or null with the reason said to the player
+	 */
+	public static Arenas.@Nullable Pending playAlone(ServerPlayer player, String solo, String presetId, Preset preset, String title) {
+		MinecraftServer server = player.level().getServer();
+				Arena current = Arenas.of(player);
+		if (current != null && current.solo.isEmpty()) {
 			Say.to(player, "Leave " + current.title() + " first: /pvp leave");
-			return;
+			return null;
 		}
-		if (current != null && current.demo.equals(id)) {
-			Say.to(player, "You're in the " + demo.title() + " already");
-			return;
+		if (current != null && current.solo.equals(solo)) {
+			Say.to(player, "You're in " + title + " already");
+			return null;
 		}
 		if (ItemSessions.editing(player)) {
 			Say.to(player, "Finish editing items first: /pvp done");
-			return;
+			return null;
 		}
 		if (justfatlard.pvp_dimensions.integration.SpawnLock.held(player)) {
 			Say.to(player, "Not while you're held at the spawn");
-			return;
+			return null;
 		}
 		if (current == null && Places.heldElsewhere(player.level())) {
 			Say.to(player, "Not from here: leave this world first");
-			return;
+			return null;
 		}
 		String already = making.remove(player.getUUID());
 		Arena stale = already == null ? null : Arenas.get(server, already);
@@ -151,14 +162,15 @@ public final class Demos {
 		Arenas.Pending stillComing = already == null ? null : Arenas.preparing(already);
 		if (stillComing != null) stillComing.cancel();
 		if (Arenas.demos(server).size() + Arenas.preparingDemos() >= ServerConfig.demoArenas()) {
-			Say.to(player, "Every demo space is in use; try again in a minute");
-			return;
+			Say.to(player, "Every space for playing alone is in use; try again in a minute");
+			return null;
 		}
-		Arenas.Pending pending = Arenas.start(server, player, demo.presetId(), demo.preset(),
-			new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, false), message -> Say.to(player, message), demo.id());
-		if (pending == null) return;
+		Arenas.Pending pending = Arenas.start(server, player, presetId, preset,
+			new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, false), message -> Say.to(player, message), solo);
+		if (pending == null) return null;
 		making.put(player.getUUID(), pending.id);
-		Say.bar(player, "Making the " + demo.title());
+		Say.bar(player, "Making " + title);
+		return pending;
 	}
 
 	/** Set down in a demo: counted as stepped into, told what it is, and its hook told. */
@@ -271,7 +283,7 @@ public final class Demos {
 			return;
 		}
 		Arena from = Arenas.get(server, visit.arena());
-		if (from == null || from.demo.isEmpty()) {
+		if (from == null || from.solo.isEmpty()) {
 			Say.to(player, "You're in an arena now; the demo is closed");
 			Arenas.end(server, arena, "its player is in an arena");
 			return;

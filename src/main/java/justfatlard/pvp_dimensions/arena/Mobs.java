@@ -96,7 +96,7 @@ public final class Mobs {
 		if (entity.entityTags().contains(Balls.TAG)) return Balls.keeps(entity, level);
 		if (entity.entityTags().contains(OURS) || entity.entityTags().contains(MOUNT)) return true;
 		Arena here = Arenas.at(level, entity.getX(), entity.getZ());
-		if (here != null && (!here.demo.isEmpty() || ModeChanges.current(here) == Preset.GameRule.CREATIVE)) return true;
+		if (here != null && (!here.solo.isEmpty() || ModeChanges.current(here) == Preset.GameRule.CREATIVE)) return true;
 		AABB beside = entity.getBoundingBox().inflate(OFFSPRING_REACH);
 		if (level.getEntitiesOfClass(Mob.class, beside, mob -> mob != entity && mob.entityTags().contains(OURS)).isEmpty()) return false;
 		entity.addTag(OURS);

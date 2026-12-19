@@ -116,6 +116,13 @@ public final class ChatMenus {
 			}
 			if (any) Say.to(player, line);
 		}
+		if (!justfatlard.pvp_dimensions.arena.Games.games().isEmpty()) {
+			MutableComponent line = Say.line("  From other mods: ");
+			for (justfatlard.pvp_dimensions.api.ArenaGame game : justfatlard.pvp_dimensions.arena.Games.games()) {
+				line.append(Say.button(game.name(), "/pvp preset new game " + game.id())).append(Component.literal(" "));
+			}
+			Say.to(player, line);
+		}
 		Say.to(player, Say.line("Or copy a preset file into config/pvp-dimensions/presets; it joins this list when the server next starts"));
 	}
 

@@ -73,6 +73,17 @@ public final class KindScreen {
 					count++;
 				}
 			}
+			java.util.Collection<justfatlard.pvp_dimensions.api.ArenaGame> games = justfatlard.pvp_dimensions.arena.Games.games();
+			if (!games.isEmpty()) {
+				rows.add(faint("f:games", 2, rowY + 12, "From other mods"));
+				rowY += ROW;
+				count++;
+				for (justfatlard.pvp_dimensions.api.ArenaGame game : games) {
+					row(rows, "game:" + game.id(), rowY, width, game.icon(), game.name(), game.about(), game.name() + ": " + game.about());
+					rowY += ROW;
+					count++;
+				}
+			}
 		}
 
 		int y = 20;
@@ -127,7 +138,12 @@ public final class KindScreen {
 				MainScreen.show(player);
 			}
 			default -> {
-				if (id.startsWith("kind:")) {
+				if (id.startsWith("game:")) {
+					justfatlard.pvp_dimensions.api.ArenaGame game = justfatlard.pvp_dimensions.arena.Games.game(id.substring(5));
+					if (game == null) return;
+					forget(player.getUUID());
+					EditorScreen.show(player, Presets.save(null, justfatlard.pvp_dimensions.arena.Games.kind(game)), Field.Section.GAME);
+				} else if (id.startsWith("kind:")) {
 					Kinds made;
 					try {
 						made = Kinds.valueOf(id.substring(5));

@@ -107,7 +107,7 @@ public final class EveryDemoPlays implements FabricClientGameTest {
 		try {
 			server.waitFor(s -> {
 				Arena arena = Arenas.of(connection.getServerPlayer());
-				return arena != null && arena.demo.equals(id) && arena.phase == Arena.Phase.LIVE
+				return arena != null && arena.solo.equals(id) && arena.phase == Arena.Phase.LIVE
 					&& arena.member(connection.getServerPlayer().getUUID()) != null && arena.member(connection.getServerPlayer().getUUID()).inside;
 			}, TO_GO_LIVE);
 			return true;

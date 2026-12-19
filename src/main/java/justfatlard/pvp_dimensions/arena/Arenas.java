@@ -102,12 +102,12 @@ public final class Arenas {
 
 	/** Every arena that has not ended, oldest first, demos left out: they are their players' own, and counted apart. */
 	public static List<Arena> running(MinecraftServer server) {
-		return unended(server).filter(arena -> arena.demo.isEmpty()).toList();
+		return unended(server).filter(arena -> arena.solo.isEmpty()).toList();
 	}
 
 	/** Every demo being played, or being made to be. */
 	public static List<Arena> demos(MinecraftServer server) {
-		return unended(server).filter(arena -> !arena.demo.isEmpty()).toList();
+		return unended(server).filter(arena -> !arena.solo.isEmpty()).toList();
 	}
 
 	private static java.util.stream.Stream<Arena> unended(MinecraftServer server) {
@@ -144,6 +144,7 @@ public final class Arenas {
 		SavedTerrains.load(server);
 		Presets.load(server);
 		justfatlard.pvp_dimensions.onboarding.Demos.load(server);
+		Games.load(server);
 		Path root = server.getWorldPath(LevelResource.ROOT);
 		for (ArenaVault.DeadPlot dead : vault(server).takeDead()) {
 			Path dimension = DimensionType.getStorageFolder(dead.dimension(), root);
@@ -239,7 +240,7 @@ public final class Arenas {
 		private final String hostName;
 		private final Start options;
 		private final java.util.function.Consumer<String> complain;
-		private final String demo;
+		private final String solo;
 		private final ResourceKey<Level> dimension;
 		private final @Nullable Ground ground;
 		private final SavedTerrains.@Nullable Meta meta;
@@ -251,7 +252,7 @@ public final class Arenas {
 		private @Nullable Arena arena;
 
 		private Pending(int number, String presetId, Preset preset, @Nullable ServerPlayer starter, Start options,
-				java.util.function.Consumer<String> complain, String demo, ResourceKey<Level> dimension,
+				java.util.function.Consumer<String> complain, String solo, ResourceKey<Level> dimension,
 				@Nullable Ground ground, SavedTerrains.@Nullable Meta meta) {
 			this.id = "a" + number;
 			this.number = number;
@@ -262,7 +263,7 @@ public final class Arenas {
 			this.hostName = starter != null ? starter.getGameProfile().name() : "Server";
 			this.options = options;
 			this.complain = complain;
-			this.demo = demo;
+			this.solo = solo;
 			this.dimension = dimension;
 			this.ground = ground;
 			this.meta = meta;
@@ -270,7 +271,7 @@ public final class Arenas {
 
 		/** The name the arena will go by, the same as {@link Arena#title()}. */
 		public String title() {
-			return demo.isEmpty() ? preset.name + " #" + number : justfatlard.pvp_dimensions.onboarding.Demo.title(preset.name);
+			return Arena.title(solo, preset, number);
 		}
 
 		/** The arena, once its ground is surveyed and it is made; null before. */
@@ -301,7 +302,7 @@ public final class Arenas {
 
 	/** How many demos are still being surveyed, which count among the demos as much as those made. */
 	public static int preparingDemos() {
-		return (int) preparing.values().stream().filter(pending -> !pending.demo.isEmpty()).count();
+		return (int) preparing.values().stream().filter(pending -> !pending.solo.isEmpty()).count();
 	}
 
 	/**
@@ -319,9 +320,9 @@ public final class Arenas {
 		return start(server, starter, presetId, source, options, complain, "");
 	}
 
-	/** @param demo the mod whose demo this is, or empty; a demo is marked before anybody's menu can list it */
+	/** @param solo what it is played alone for, as {@link Arena#solo}, or empty; marked before anybody's menu can list it */
 	public static @Nullable Pending start(MinecraftServer server, @Nullable ServerPlayer starter, String presetId, Preset source,
-			Start options, java.util.function.Consumer<String> complain, String demo) {
+			Start options, java.util.function.Consumer<String> complain, String solo) {
 		// Refused here rather than in a menu, so a command and a button get the same answer: a
 		// preset naming mods this server hasn't got would run with its kits and prizes quietly
 		// missing their modded halves, which is a different game wearing the same name.
@@ -331,7 +332,7 @@ public final class Arenas {
 			return null;
 		}
 		List<Arena> open = running(server);
-		List<Pending> coming = preparing.values().stream().filter(pending -> pending.demo.isEmpty()).toList();
+		List<Pending> coming = preparing.values().stream().filter(pending -> pending.solo.isEmpty()).toList();
 		int counted = open.size() + coming.size();
 		if (counted >= ServerConfig.maxArenas()) {
 			complain.accept("There are already " + counted + " arenas running, the most this server allows");
@@ -367,7 +368,7 @@ public final class Arenas {
 		ArenaVault vault = vault(server);
 		Ground ground = Ground.of(level, generator);
 		boolean noise = meta == null && !preset.levelGround() && !preset.roofed();
-		Pending pending = new Pending(vault.takeNumber(), presetId, preset, starter, options, complain, demo, level.dimension(),
+		Pending pending = new Pending(vault.takeNumber(), presetId, preset, starter, options, complain, solo, level.dimension(),
 			noise ? ground : null, meta);
 		int plot = vault.takePlot(level.dimension());
 		if (!noise) {
@@ -421,7 +422,7 @@ public final class Arenas {
 		Arena arena = new Arena(pending.id, pending.number, pending.presetId, pending.preset, pending.host, pending.hostName,
 			pending.dimension, plot, survey.minChunkX, survey.minChunkZ, survey.chunks, survey.surfaceY, survey.highestY,
 			survey.wallTop, survey.lobbyY, System.currentTimeMillis());
-		arena.demo = pending.demo;
+		arena.solo = pending.solo;
 		arena.openToAll = options.invite() == Invite.EVERYONE;
 		arena.invited.addAll(options.chosen());
 		vault(server).add(arena);

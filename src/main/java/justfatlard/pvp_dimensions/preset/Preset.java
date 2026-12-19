@@ -40,7 +40,9 @@ public final class Preset {
 	/** How often one kind of mob turns up among the rest; any kind not given one is normal. */
 	public enum MobLevel { OFF, RARE, NORMAL, COMMON }
 	public enum Goal { TIME, KILLS, MOBS, CTF, TAKEOVER, DESTRUCTION, WAVES, HILL, BANK, RACE, SPY, HITS, SOCCER, KEEPAWAY, POTATO, GOLF, POOL, BATTLESHIP, GUESS_WHO,
-		BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER, COPS_AND_ROBBERS }
+		BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER, COPS_AND_ROBBERS,
+		/** Another mod's game, the one {@link #game} names. */
+		GAME }
 	/**
 	 * What lands a hit, where hits are what the arena is played for.
 	 *
@@ -206,6 +208,10 @@ public final class Preset {
 
 	// --- Goal ---
 	public Goal goal = Goal.TIME;
+	/** The id of another mod's game, played where the goal is {@link Goal#GAME}. */
+	public String game = "";
+	/** Other mods' rules turned on, by id, whatever the goal. */
+	public List<String> rules = new ArrayList<>();
 	public int killTarget = 0;
 	public Lives lives = Lives.OFF;
 	public int livesCount = 3;
@@ -456,6 +462,7 @@ public final class Preset {
 		if ((goal == Goal.BATTLESHIP || goal == Goal.GUESS_WHO || goal == Goal.CONNECT_FOUR || goal == Goal.COPS_AND_ROBBERS) && teams != 2) return Goal.TIME;
 		if (goal == Goal.KILLS && !pvp) return Goal.TIME;
 		if (goal == Goal.WAVES && mobStyle != MobStyle.WAVES) return Goal.TIME;
+		if (goal == Goal.GAME && justfatlard.pvp_dimensions.arena.Games.game(game) == null) return Goal.TIME;
 		return goal;
 	}
 

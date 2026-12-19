@@ -86,6 +86,8 @@ public class PvpDimensions implements ModInitializer {
 		Visit.init();
 		justfatlard.pvp_dimensions.onboarding.Demos.register();
 		justfatlard.pvp_dimensions.integration.Guides.register();
+		justfatlard.pvp_dimensions.arena.Levels.init();
+		justfatlard.pvp_dimensions.arena.Games.register();
 		ItemSessions.init();
 		Arenas.init();
 		ServerConfig.load();
@@ -103,6 +105,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(STRAY_HEADS, Arenas::forgetStrayHeads);
 		ServerLifecycleEvents.SERVER_STOPPING.register(Arenas::stopping);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> justfatlard.pvp_dimensions.integration.Guides.stopping());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> justfatlard.pvp_dimensions.arena.Games.stopping());
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
 			justfatlard.pvp_dimensions.arena.Ambience.clear();
@@ -182,6 +185,8 @@ public class PvpDimensions implements ModInitializer {
 				Say.bar(serverPlayer, "Sealed: the only ways out are the arena's own");
 				return InteractionResult.FAIL;
 			}
+			InteractionResult played = justfatlard.pvp_dimensions.arena.Games.useBlock(serverPlayer, (ServerLevel) level, hit.getBlockPos(), hand);
+			if (played != InteractionResult.PASS) return played;
 			InteractionResult shot = justfatlard.pvp_dimensions.arena.Battleship.use(serverPlayer, (ServerLevel) level, hit.getBlockPos(), hand);
 			if (shot != InteractionResult.PASS) return shot;
 			InteractionResult gallery = justfatlard.pvp_dimensions.arena.GuessWho.useBlock(serverPlayer, (ServerLevel) level, hit.getBlockPos(), hand);

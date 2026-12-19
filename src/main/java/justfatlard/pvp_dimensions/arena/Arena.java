@@ -135,8 +135,13 @@ public final class Arena {
 	public final int lobbyY;
 
 	public Phase phase = Phase.GENERATING;
-	/** The mod whose onboarding demo this is, played by its host alone; empty for every other arena. */
-	public String demo = "";
+	/**
+	 * What this arena is for when its host plays it alone: a mod's onboarding demo, by the mod's id,
+	 * or another mod's game a level at a time, by the game's id. Empty for every other arena.
+	 */
+	public String solo = "";
+	/** What another mod's game or rules keep with the arena: see {@link justfatlard.pvp_dimensions.api.GameRun#data()}. */
+	public CompoundTag gameData = new CompoundTag();
 	public final long createdAt;
 	public long liveAt;
 	public long endsAt;
@@ -224,7 +229,13 @@ public final class Arena {
 
 	/** "Skirmish #3", the name players see; "Amethyst Door demo" for a demo, of which nobody sees another's. */
 	public String title() {
-		return demo.isEmpty() ? preset.name + " #" + number : justfatlard.pvp_dimensions.onboarding.Demo.title(preset.name);
+		return title(solo, preset, number);
+	}
+
+	static String title(String solo, Preset preset, int number) {
+		if (solo.isEmpty()) return preset.name + " #" + number;
+		if (Games.game(solo) != null) return preset.name;
+		return justfatlard.pvp_dimensions.onboarding.Demo.title(preset.name);
 	}
 
 	/** What the win drew, or null before a win or where there was nothing to draw. */
@@ -309,7 +320,9 @@ public final class Arena {
 		tag.putInt("wall_top", wallTop);
 		tag.putInt("lobby_y", lobbyY);
 		tag.putString("phase", phase.name());
-		if (!demo.isEmpty()) tag.putString("demo", demo);
+		// Saved under its name from when only demos were played alone.
+		if (!solo.isEmpty()) tag.putString("demo", solo);
+		if (!gameData.isEmpty()) tag.put("game_data", gameData.copy());
 		tag.putLong("created_at", createdAt);
 		tag.putLong("live_at", liveAt);
 		tag.putLong("ends_at", endsAt);
@@ -390,7 +403,8 @@ public final class Arena {
 		} catch (IllegalArgumentException e) {
 			arena.phase = Phase.ENDED;
 		}
-		arena.demo = tag.getStringOr("demo", "");
+		arena.solo = tag.getStringOr("demo", "");
+		arena.gameData = tag.getCompoundOrEmpty("game_data").copy();
 		arena.liveAt = tag.getLongOr("live_at", 0);
 		arena.endsAt = tag.getLongOr("ends_at", 0);
 		arena.lobbyEndsAt = tag.getLongOr("lobby_ends_at", 0);

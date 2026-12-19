@@ -123,6 +123,7 @@ public final class Summary {
 	private static String who(Preset p) {
 		if (p.activeGoal() == Preset.Goal.COPS_AND_ROBBERS) return "Robbers in red and cops in blue, a cop to every two robbers and nobody hurt, play";
 		String sides = p.teamsOn() ? teamNames(p) : "Everyone for themselves";
+		if (!p.pvp && p.activeGoal() == Preset.Goal.GAME) return p.teamsOn() ? sides + ", side by side," : "Everyone, side by side,";
 		if (!p.pvp) return (p.teamsOn() ? sides + ", side by side," : "Everyone, side by side,") + " against the mobs,";
 		return sides + (p.teamsOn() ? " fight" : ", fighting,");
 	}
@@ -173,6 +174,7 @@ public final class Summary {
 				+ " from the cops' vault, and the cops to have every robber in jail at once";
 			case POOL -> "to clear their colour off the pool table, then sink the 8-ball";
 			case GOLF -> "to sink the ball in " + p.golfHoles + (p.golfHoles == 1 ? " hole" : " holes") + " in the fewest kicks";
+			case GAME -> "playing " + java.util.Objects.requireNonNull(justfatlard.pvp_dimensions.arena.Games.game(p.game)).name();
 		};
 	}
 

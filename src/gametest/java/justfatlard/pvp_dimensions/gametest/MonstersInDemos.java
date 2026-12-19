@@ -36,7 +36,7 @@ public final class MonstersInDemos implements FabricClientGameTest {
 				server.runOnServer(s -> Demos.play(connection.getServerPlayer(), demo));
 				server.waitFor(s -> {
 					Arena arena = Arenas.of(connection.getServerPlayer());
-					return arena != null && arena.demo.equals(demo) && arena.member(connection.getServerPlayer().getUUID()) != null
+					return arena != null && arena.solo.equals(demo) && arena.member(connection.getServerPlayer().getUUID()) != null
 						&& arena.member(connection.getServerPlayer().getUUID()).inside;
 				}, 2400);
 				Entity inDemo = server.computeOnServer(s -> zombieBeside(connection.getServerPlayer()));

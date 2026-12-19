@@ -1,0 +1,64 @@
+package justfatlard.pvp_dimensions.api;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Something another mod layers onto an arena, whatever game it plays: a preset turns it on by id
+ * in its {@code rules} list, and the editor offers it as a setting on the Game tab.
+ *
+ * <p>Declared as a Fabric entrypoint, so the class loads only where PvP Dimensions is, and the mod
+ * compiles against this jar without depending on it at runtime:
+ *
+ * <pre>{@code
+ * "entrypoints": { "pvp-dimensions-rule": ["com.example.mymod.LowGravity"] },
+ * "suggests": { "pvp-dimensions-justfatlard": "*" }
+ * }</pre>
+ *
+ * <p>Every method runs on the server thread, with the {@link GameRun} of the one arena it is
+ * called for. A rule keeps any state of its own by {@link GameRun#id()}, or in {@link GameRun#data()}
+ * where it has to outlast a restart.
+ */
+public interface ArenaRule {
+	String ENTRYPOINT = "pvp-dimensions-rule";
+
+	/** Namespaced by the mod that declares it, {@code mymod:low_gravity}; what presets name it by. */
+	String id();
+
+	/** What the editor and the menus call it. */
+	String name();
+
+	/** One line: what it changes, as the editor's help says it. */
+	String about();
+
+	/** The fight begins: the ground is made and nobody has been set down on it yet. */
+	default void begin(GameRun run) {}
+
+	/** Once a second while it is on. */
+	default void tick(GameRun run) {}
+
+	/** A player is set down on the ground: as it begins, or arriving once it has. */
+	default void joined(GameRun run, ServerPlayer player) {}
+
+	/** A player is out, their own things already back. */
+	default void left(GameRun run, ServerPlayer player) {}
+
+	/**
+	 * A player right-clicks a block in the arena, before the game's own handling. Anything but PASS
+	 * answers the click and stops it there.
+	 */
+	default InteractionResult useBlock(GameRun run, ServerPlayer player, BlockPos pos, InteractionHand hand) {
+		return InteractionResult.PASS;
+	}
+
+	/** Whether this block is kept from breaking: by {@code breaker}, or by a blast or a mob when null. */
+	default boolean protects(GameRun run, BlockPos pos, @Nullable ServerPlayer breaker) {
+		return false;
+	}
+
+	/** The arena is ending, by a win, by time, or by its host. Its players may still be inside. */
+	default void end(GameRun run) {}
+}

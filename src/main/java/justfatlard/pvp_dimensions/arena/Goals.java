@@ -121,11 +121,13 @@ public final class Goals {
 		if (goal == Preset.Goal.MEMORY) Memory.begin(server, level, arena);
 		if (goal == Preset.Goal.MINESWEEPER) Minesweeper.begin(server, level, arena);
 		if (goal == Preset.Goal.COPS_AND_ROBBERS) CopsRobbers.begin(server, level, arena);
+		Games.begin(server, level, arena);
 		if (preset.livesOn() && preset.pooledLives()) {
 			for (int team = 0; team < preset.teams; team++) arena.pools.put(team, preset.livesCount);
 		}
 		String how = switch (goal) {
 			case TIME -> null;
+			case GAME -> java.util.Objects.requireNonNull(Games.gameOf(arena)).about();
 			case KILLS -> preset.killTarget > 0 ? "First to " + preset.killTarget + " kills wins" : "Last one standing wins";
 			case MOBS -> switch (preset.mobScope()) {
 				case EVERYONE -> "Together, take down " + preset.mobGoalCount + " " + mobWords(preset);
@@ -313,7 +315,8 @@ public final class Goals {
 		if (Markers.part(arena, pos) || TeamChests.kept(arena, pos) || wallHolds(arena, pos) || mazeHolds(arena, pos) || Soccer.part(arena, pos)
 			|| Golf.part(arena, pos) || Pool.part(arena, pos)
 			|| Battleship.part(arena, pos) || GuessWho.part(arena, pos) || Bowling.part(arena, pos) || ConnectFour.part(arena, pos)
-			|| Mastermind.part(arena, pos) || Memory.part(arena, pos) || Minesweeper.part(arena, pos) || CopsRobbers.part(arena, pos)) return !admin;
+			|| Mastermind.part(arena, pos) || Memory.part(arena, pos) || Minesweeper.part(arena, pos) || CopsRobbers.part(arena, pos)
+			|| Games.protects(arena, pos, breaker)) return !admin;
 		if (goal == Preset.Goal.CTF || goal == Preset.Goal.BANK) {
 			for (BlockPos base : arena.bases) {
 				if (pos.equals(base) || pos.equals(base.east())) return breaker == null || !breaker.isCreative();
@@ -688,6 +691,7 @@ public final class Goals {
 			case MEMORY -> Memory.status(arena);
 			case MINESWEEPER -> Minesweeper.status(arena, member);
 			case COPS_AND_ROBBERS -> CopsRobbers.status(arena, member);
+			case GAME -> Games.status(arena, viewer);
 			case POOL -> justfatlard.pvp_dimensions.PvpDimensions.server() == null ? null
 				: Pool.status(justfatlard.pvp_dimensions.PvpDimensions.server(), arena);
 			case RACE -> {
@@ -722,6 +726,7 @@ public final class Goals {
 			return;
 		}
 		if (arena.preset.activeGoal() == Preset.Goal.SPY) Spies.tick(server, arena, now);
+		Games.tick(server, arena, now);
 		switch (arena.preset.activeGoal()) {
 			case CTF -> flags(server, level, arena);
 			case DESTRUCTION -> bases(server, level, arena);
@@ -771,6 +776,7 @@ public final class Goals {
 			case MEMORY -> Memory.tick(server, level, arena, now);
 			case MINESWEEPER -> Minesweeper.tick(server, level, arena, now);
 			case COPS_AND_ROBBERS -> CopsRobbers.tick(server, level, arena, now);
+			case GAME -> outOfLives(server, arena, now);
 			case HITS -> {
 				Dodgeball.tick(server, level, arena, now);
 				outOfLives(server, arena, now);
@@ -885,6 +891,7 @@ public final class Goals {
 		if (preset.activeGoal() == Preset.Goal.HITS) return Hits.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.GOLF) return Golf.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.COPS_AND_ROBBERS) return CopsRobbers.timeUp(server, arena);
+		if (preset.activeGoal() == Preset.Goal.GAME) return Games.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.KEEPAWAY && !preset.teamsOn()) return KeepAway.timeUp(server, arena);
 		switch (preset.activeGoal()) {
 			case CTF, BANK, SOCCER, KEEPAWAY, POOL, BATTLESHIP, BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER -> byTeam.putAll(arena.scores);
@@ -1080,6 +1087,7 @@ public final class Goals {
 		Minesweeper.forget(arena);
 		GuessWho.forget(arena);
 		CopsRobbers.forget(arena);
+		Games.end(arena);
 	}
 
 	static void clear() {

@@ -149,17 +149,18 @@ public final class Travel {
 		return new TeleportTransition(level, destination, Vec3.ZERO, player.getYRot(), 0, Set.of(), entity -> {
 			if (!(entity instanceof ServerPlayer arrived)) return;
 			// A demo's guide hands the kit over itself, where one will meet them.
-			boolean guided = !arena.demo.isEmpty()
+			boolean guided = !arena.solo.isEmpty()
 				&& justfatlard.pvp_dimensions.integration.Guides.meets(arrived, justfatlard.pvp_dimensions.onboarding.Demos.of(arena));
 			if (equip && !guided) equip(arrived, arena, true);
 			if (zombie) Horde.rise(arrived, arena, member);
 			Borders.send(arrived, arena);
 			Fog.show(arrived, arena);
-			if (arena.demo.isEmpty()) Say.to(arrived, welcome(arena, watching));
+			if (arena.solo.isEmpty()) Say.to(arrived, welcome(arena, watching));
 			else justfatlard.pvp_dimensions.onboarding.Demos.arrived(arrived, arena);
 			if (paid != null) Say.to(arrived, "You paid " + paid.describe(6) + " to come in"
 				+ (preset.feesToWinners ? "; the winners share everyone's" : ""));
 			if (!watching && !zombie) Loadouts.offer(arrived, arena);
+			if (!watching && arena.phase == Arena.Phase.LIVE) Games.joined(arrived, arena);
 		});
 	}
 
@@ -194,6 +195,7 @@ public final class Travel {
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
+		Games.joined(player, arena);
 	}
 
 	/**
@@ -352,6 +354,7 @@ public final class Travel {
 			Arenas.vault(server).touch();
 			Arenas.forgetIfSettled(server, arena);
 			justfatlard.pvp_dimensions.onboarding.Demos.left(player, arena, winner);
+			Games.left(player, arena);
 		}
 
 		// Only someone still standing in an arena dimension needs taking home; a respawn or
@@ -373,7 +376,7 @@ public final class Travel {
 		Visit visit = Visit.of(player);
 		if (visit == null) return false;
 		Arena arena = Arenas.get(player.level().getServer(), visit.arena());
-		return arena != null && !arena.demo.isEmpty() && arena.phase == Arena.Phase.LIVE
+		return arena != null && !arena.solo.isEmpty() && arena.phase == Arena.Phase.LIVE
 			&& player.level().dimension().equals(arena.dimension);
 	}
 

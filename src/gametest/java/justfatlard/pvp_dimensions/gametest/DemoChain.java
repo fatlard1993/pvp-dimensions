@@ -119,7 +119,7 @@ public final class DemoChain implements FabricClientGameTest {
 
 	private static boolean inDemo(TestServerConnection connection, String demo) {
 		Arena arena = Arenas.of(connection.getServerPlayer());
-		return arena != null && arena.demo.equals(demo) && arena.phase == Arena.Phase.LIVE
+		return arena != null && arena.solo.equals(demo) && arena.phase == Arena.Phase.LIVE
 			&& arena.member(connection.getServerPlayer().getUUID()) != null;
 	}
 }

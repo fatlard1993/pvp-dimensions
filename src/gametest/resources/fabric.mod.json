@@ -52,10 +52,17 @@
 			"justfatlard.pvp_dimensions.gametest.SideTripsWait",
 			"justfatlard.pvp_dimensions.gametest.SnowballsOnlyLand",
 			"justfatlard.pvp_dimensions.gametest.FrostbitesCome",
-			"justfatlard.pvp_dimensions.gametest.ArenaSounds"
+			"justfatlard.pvp_dimensions.gametest.ArenaSounds",
+			"justfatlard.pvp_dimensions.gametest.GamesPlay"
 		],
 		"pvp-dimensions-demo": [
 			"justfatlard.pvp_dimensions.gametest.TestDemoHook"
+		],
+		"pvp-dimensions-game": [
+			"justfatlard.pvp_dimensions.gametest.TestGame"
+		],
+		"pvp-dimensions-rule": [
+			"justfatlard.pvp_dimensions.gametest.TestRule"
 		]
 	},
 	"depends": {
