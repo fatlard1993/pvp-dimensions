@@ -437,6 +437,11 @@ public final class Presets {
 			for (String rule : p.rules) rules.add(rule);
 			json.add("rules", rules);
 		}
+		if (!p.settings.isEmpty()) {
+			JsonObject settings = new JsonObject();
+			p.settings.forEach(settings::addProperty);
+			json.add("settings", settings);
+		}
 		json.addProperty("kill_target", p.killTarget);
 		json.addProperty("rounds", p.rounds);
 		json.addProperty("hit_target", p.hitTarget);
@@ -664,6 +669,12 @@ public final class Presets {
 		if (json.has("rules") && json.get("rules").isJsonArray()) {
 			p.rules = new ArrayList<>();
 			for (JsonElement element : json.getAsJsonArray("rules")) if (!p.rules.contains(element.getAsString())) p.rules.add(element.getAsString());
+		}
+		if (json.has("settings") && json.get("settings").isJsonObject()) {
+			p.settings = new java.util.TreeMap<>();
+			for (var entry : json.getAsJsonObject("settings").entrySet()) {
+				if (entry.getValue().isJsonPrimitive()) p.settings.put(entry.getKey(), entry.getValue().getAsString());
+			}
 		}
 		integer(json, "kill_target", v -> p.killTarget = Math.max(0, v));
 		integer(json, "rounds", v -> p.rounds = Math.max(1, v));

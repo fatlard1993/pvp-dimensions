@@ -144,6 +144,8 @@ public class PvpDimensions implements ModInitializer {
 			return true;
 		});
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(Travel::changedLevel);
+		net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
+			!justfatlard.pvp_dimensions.arena.Games.chat(sender, message.signedContent()));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!Places.isArena(level.dimension())) return;
 			if (entity instanceof net.minecraft.world.entity.item.PrimedTnt tnt) justfatlard.pvp_dimensions.arena.Traps.primed(tnt, level);

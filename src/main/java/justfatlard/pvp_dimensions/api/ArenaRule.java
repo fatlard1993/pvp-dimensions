@@ -4,7 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Something another mod layers onto an arena, whatever game it plays: a preset turns it on by id
@@ -34,6 +37,11 @@ public interface ArenaRule {
 	/** One line: what it changes, as the editor's help says it. */
 	String about();
 
+	/** Settings of its own, for the editor to offer while it is on: see {@link Setting}. */
+	default List<Setting> settings() {
+		return List.of();
+	}
+
 	/** The fight begins: the ground is made and nobody has been set down on it yet. */
 	default void begin(GameRun run) {}
 
@@ -56,6 +64,23 @@ public interface ArenaRule {
 
 	/** Whether this block is kept from breaking: by {@code breaker}, or by a blast or a mob when null. */
 	default boolean protects(GameRun run, BlockPos pos, @Nullable ServerPlayer breaker) {
+		return false;
+	}
+
+	/**
+	 * A player inside died, already counted. {@code killer} is whoever gets the credit, a trap's
+	 * owner included, or null for a fall, a mob or their own hand.
+	 */
+	default void died(GameRun run, ServerPlayer victim, @Nullable ServerPlayer killer) {}
+
+	/** A mob on the ground died, the arena's own or any other; {@code killer} as for {@link #died}. */
+	default void mobDied(GameRun run, LivingEntity mob, @Nullable ServerPlayer killer) {}
+
+	/**
+	 * A player inside says something in chat, before anyone hears it. True keeps it from being
+	 * heard: a guess the others must not see, say. The first part to take it stops it there.
+	 */
+	default boolean chat(GameRun run, ServerPlayer player, String message) {
 		return false;
 	}
 

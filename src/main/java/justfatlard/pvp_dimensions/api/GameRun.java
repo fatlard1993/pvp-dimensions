@@ -49,6 +49,15 @@ public interface GameRun {
 	/** Said to everyone inside. */
 	void tell(String words);
 
+	// --- Settings ---
+
+	/** This arena's value of a {@link Setting} its rule or game declares: what the preset says, or its default. */
+	boolean toggle(Setting.Toggle setting);
+
+	int number(Setting.Number setting);
+
+	String choice(Setting.Choice setting);
+
 	// --- Winning and ending ---
 
 	/** This player has won it: the title, the prize, and a few seconds to take it in before the arena closes. */

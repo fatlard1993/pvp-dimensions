@@ -212,6 +212,8 @@ public final class Preset {
 	public String game = "";
 	/** Other mods' rules turned on, by id, whatever the goal. */
 	public List<String> rules = new ArrayList<>();
+	/** Other mods' own settings, by each setting's key, as text: read through Games, which knows each one's kind and default. */
+	public Map<String, String> settings = new java.util.TreeMap<>();
 	public int killTarget = 0;
 	public Lives lives = Lives.OFF;
 	public int livesCount = 3;

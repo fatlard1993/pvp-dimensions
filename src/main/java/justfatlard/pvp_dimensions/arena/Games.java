@@ -24,6 +24,7 @@ import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.api.ArenaRule;
 import justfatlard.pvp_dimensions.api.GameRun;
+import justfatlard.pvp_dimensions.api.Setting;
 import justfatlard.pvp_dimensions.onboarding.DemoFiles;
 import justfatlard.pvp_dimensions.onboarding.Demos;
 import justfatlard.pvp_dimensions.preset.Preset;
@@ -60,6 +61,8 @@ public final class Games {
 	private static @Nullable Map<String, Found<ArenaRule>> rules;
 	private static @Nullable Map<String, Found<ArenaGame>> games;
 	private static Map<String, Preset> kinds = Map.of();
+	/** Each part's settings that passed {@link #validSettings}, by the part's id. */
+	private static final Map<String, List<Setting>> settings = new HashMap<>();
 
 	private static final Map<String, Run> runs = new HashMap<>();
 	private static final Map<String, Long> lastTick = new HashMap<>();
@@ -75,7 +78,10 @@ public final class Games {
 		for (var entry : FabricLoader.getInstance().getEntrypointContainers(ArenaGame.ENTRYPOINT, ArenaGame.class)) {
 			try {
 				ArenaGame game = entry.getEntrypoint();
-				if (valid(game.id(), entry.getProvider(), foundGames.keySet())) foundGames.put(game.id(), new Found<>(game, entry.getProvider()));
+				if (valid(game.id(), entry.getProvider(), foundGames.keySet())) {
+					foundGames.put(game.id(), new Found<>(game, entry.getProvider()));
+					settings.put(game.id(), validSettings(game, entry.getProvider()));
+				}
 			} catch (RuntimeException | LinkageError e) {
 				PvpDimensions.LOGGER.error("{}'s game could not be loaded and is left out", entry.getProvider().getMetadata().getId(), e);
 			}
@@ -83,7 +89,10 @@ public final class Games {
 		for (var entry : FabricLoader.getInstance().getEntrypointContainers(ArenaRule.ENTRYPOINT, ArenaRule.class)) {
 			try {
 				ArenaRule rule = entry.getEntrypoint();
-				if (valid(rule.id(), entry.getProvider(), foundRules.keySet())) foundRules.put(rule.id(), new Found<>(rule, entry.getProvider()));
+				if (valid(rule.id(), entry.getProvider(), foundRules.keySet())) {
+					foundRules.put(rule.id(), new Found<>(rule, entry.getProvider()));
+					settings.put(rule.id(), validSettings(rule, entry.getProvider()));
+				}
 			} catch (RuntimeException | LinkageError e) {
 				PvpDimensions.LOGGER.error("{}'s rule could not be loaded and is left out", entry.getProvider().getMetadata().getId(), e);
 			}
@@ -108,6 +117,54 @@ public final class Games {
 			return false;
 		}
 		return true;
+	}
+
+	/** A setting's key is namespaced by its mod as an id is, and names one setting across every mod. */
+	private static List<Setting> validSettings(ArenaRule part, ModContainer mod) {
+		List<Setting> kept = new ArrayList<>();
+		String modId = mod.getMetadata().getId();
+		for (Setting setting : part.settings()) {
+			Identifier parsed = Identifier.tryParse(setting.key());
+			boolean taken = settings.values().stream().flatMap(List::stream).anyMatch(other -> other.key().equals(setting.key()))
+				|| kept.stream().anyMatch(other -> other.key().equals(setting.key()));
+			if (parsed == null || !parsed.getNamespace().equals(modId) || taken) {
+				PvpDimensions.LOGGER.error("{}'s setting {} is left out: its key must be {}:<name>, and its own", part.id(), setting.key(), modId);
+				continue;
+			}
+			kept.add(setting);
+		}
+		return List.copyOf(kept);
+	}
+
+	/** The settings a rule or game declares, as far as they are valid. */
+	public static List<Setting> settings(ArenaRule part) {
+		find();
+		return settings.getOrDefault(part.id(), List.of());
+	}
+
+	/** Whether the preset has this part on: a rule in its list, or the game it is played for. */
+	public static boolean on(Preset preset, ArenaRule part) {
+		return part instanceof ArenaGame ? preset.goal == Preset.Goal.GAME && preset.game.equals(part.id()) : preset.rules.contains(part.id());
+	}
+
+	/** What the preset says for a setting, or its default where it says nothing that makes sense. */
+	public static boolean toggle(Preset preset, Setting.Toggle setting) {
+		String kept = preset.settings.get(setting.key());
+		return kept == null ? setting.byDefault() : Boolean.parseBoolean(kept);
+	}
+
+	public static int number(Preset preset, Setting.Number setting) {
+		try {
+			int kept = Integer.parseInt(preset.settings.getOrDefault(setting.key(), ""));
+			return Math.clamp(kept, setting.min(), setting.max());
+		} catch (NumberFormatException e) {
+			return setting.byDefault();
+		}
+	}
+
+	public static String choice(Preset preset, Setting.Choice setting) {
+		String kept = preset.settings.get(setting.key());
+		return setting.options().stream().anyMatch(option -> option.value().equals(kept)) ? kept : setting.byDefault();
 	}
 
 	public static @Nullable ArenaGame game(String id) {
@@ -266,6 +323,29 @@ public final class Games {
 		for (ArenaRule part : partsOf(arena)) call(part, "left", () -> part.left(run(server, arena), player));
 	}
 
+	static void died(Arena arena, ServerPlayer victim, @Nullable ServerPlayer killer) {
+		MinecraftServer server = victim.level().getServer();
+		for (ArenaRule part : partsOf(arena)) call(part, "died", () -> part.died(run(server, arena), victim, killer));
+	}
+
+	static void mobDied(Arena arena, ServerLevel level, net.minecraft.world.entity.LivingEntity mob, @Nullable ServerPlayer killer) {
+		for (ArenaRule part : partsOf(arena)) call(part, "mobDied", () -> part.mobDied(run(level.getServer(), arena), mob, killer));
+	}
+
+	/** Whether a part took what the player said, so nobody else hears it. */
+	public static boolean chat(ServerPlayer player, String message) {
+		Arena arena = Arenas.of(player);
+		if (arena == null || arena.phase != Arena.Phase.LIVE || !player.level().dimension().equals(arena.dimension)) return false;
+		Arena.Member member = arena.member(player.getUUID());
+		if (member == null || !member.inside) return false;
+		for (ArenaRule part : partsOf(arena)) {
+			boolean[] taken = {false};
+			call(part, "chat", () -> taken[0] = part.chat(run(player.level().getServer(), arena), player, message));
+			if (taken[0]) return true;
+		}
+		return false;
+	}
+
 	public static InteractionResult useBlock(ServerPlayer player, ServerLevel level, BlockPos pos, InteractionHand hand) {
 		Arena arena = Arenas.of(player);
 		if (arena == null || arena.phase != Arena.Phase.LIVE || !level.dimension().equals(arena.dimension)) return InteractionResult.PASS;
@@ -418,6 +498,21 @@ public final class Games {
 		@Override
 		public void tell(String words) {
 			Arenas.tellInside(server, arena, words);
+		}
+
+		@Override
+		public boolean toggle(Setting.Toggle setting) {
+			return Games.toggle(arena.preset, setting);
+		}
+
+		@Override
+		public int number(Setting.Number setting) {
+			return Games.number(arena.preset, setting);
+		}
+
+		@Override
+		public String choice(Setting.Choice setting) {
+			return Games.choice(arena.preset, setting);
 		}
 
 		@Override

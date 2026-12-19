@@ -69,12 +69,14 @@ public final class Fields {
 		fields.add(new Field.Choice(GAME, "goal", "Played for", Fields::goalOptions,
 			p -> p.goal == Preset.Goal.GAME ? p.game : p.goal.name().toLowerCase(Locale.ROOT), Fields::setGoal)
 			.help("How the arena is won before its time runs out; capture the flag and the rest need teams"));
+		for (justfatlard.pvp_dimensions.api.ArenaGame game : justfatlard.pvp_dimensions.arena.Games.games()) partSettings(fields, game);
 		for (justfatlard.pvp_dimensions.api.ArenaRule rule : justfatlard.pvp_dimensions.arena.Games.rules()) {
 			String id = rule.id();
 			fields.add(new Field.Toggle(GAME, "rule_" + id.replace(':', '_'), rule.name(), p -> p.rules.contains(id), (p, v) -> {
 				p.rules.remove(id);
 				if (v) p.rules.add(id);
 			}).help(rule.about()));
+			partSettings(fields, rule);
 		}
 		fields.add(new Field.Number(GAME, "rounds", "Rounds", ROUNDS,
 			v -> v == 1 ? "One game" : "Best of " + v,
@@ -941,6 +943,28 @@ public final class Fields {
 			case AVENGER -> "Killing whoever just killed a teammate";
 			case CARRIER -> "Killing somebody carrying a flag";
 		};
+	}
+
+	/**
+	 * Another mod's settings, as fields like the built-in ones, shown while their rule is on or
+	 * their game chosen. Each keeps its value in {@link Preset#settings} under its own key.
+	 */
+	private static void partSettings(List<Field> fields, justfatlard.pvp_dimensions.api.ArenaRule part) {
+		for (justfatlard.pvp_dimensions.api.Setting setting : justfatlard.pvp_dimensions.arena.Games.settings(part)) {
+			String key = "setting_" + setting.key().replace(':', '_');
+			Field field = switch (setting) {
+				case justfatlard.pvp_dimensions.api.Setting.Toggle toggle -> new Field.Toggle(GAME, key, toggle.label(),
+					p -> justfatlard.pvp_dimensions.arena.Games.toggle(p, toggle), (p, v) -> p.settings.put(toggle.key(), String.valueOf(v)));
+				case justfatlard.pvp_dimensions.api.Setting.Number number -> new Field.Number(GAME, key, number.label(),
+					Field.Number.range(number.min(), number.max(), number.step()),
+					v -> number.unit().isEmpty() ? String.valueOf(v) : v + " " + number.unit(),
+					p -> justfatlard.pvp_dimensions.arena.Games.number(p, number), (p, v) -> p.settings.put(number.key(), String.valueOf(v)));
+				case justfatlard.pvp_dimensions.api.Setting.Choice choice -> new Field.Choice(GAME, key, choice.label(),
+					p -> choice.options().stream().map(option -> new Field.Choice.Option(option.value(), option.label())).toList(),
+					p -> justfatlard.pvp_dimensions.arena.Games.choice(p, choice), (p, v) -> p.settings.put(choice.key(), v));
+			};
+			fields.add(field.help(setting.help()).when(p -> justfatlard.pvp_dimensions.arena.Games.on(p, part)));
+		}
 	}
 
 	/** Capture the flag and the rest are there to pick only once the preset has teams. */

@@ -131,9 +131,15 @@ public final class Combat {
 		if (arena != null) Say.to(player, (ended ? arena.title() + " is over" : "Out of " + arena.title()) + ". What you had before is back with you");
 	}
 
-	/** A mob died: if a player in the fight took one of the arena's own down, it pays and counts toward a hunt. */
+	/**
+	 * A mob died: the arena's rules and game hear of it, and if a player in the fight took one of
+	 * the arena's own down, it pays and counts toward a hunt.
+	 */
 	public static void mobDied(LivingEntity mob) {
 		if (!(mob.level() instanceof ServerLevel level) || !Places.isArena(level.dimension())) return;
+		Arena where = Arenas.at(level, mob.getBlockX(), mob.getBlockZ());
+		ServerPlayer credited = mob.getKillCredit() instanceof ServerPlayer player && where != null && where == Arenas.of(player) ? player : null;
+		if (where != null && where.phase == Arena.Phase.LIVE) Games.mobDied(where, level, mob, credited);
 		if (!(mob.getKillCredit() instanceof ServerPlayer killer)) return;
 		Arena arena = Arenas.of(killer);
 		if (arena == null || arena.phase != Arena.Phase.LIVE || !killer.level().dimension().equals(arena.dimension)) return;
@@ -160,6 +166,7 @@ public final class Combat {
 		if (Horde.is(by)) {
 			Moments.assists(server, arena, victim, lost, null);
 			Goals.died(arena, lost);
+			Games.died(arena, victim, null);
 			Arenas.tellInside(server, arena, lost.name + " was caught by the horde");
 			Arenas.vault(server).touch();
 			return;
@@ -173,6 +180,7 @@ public final class Combat {
 		// Nobody struck the blow: a trap somebody laid may have.
 		ServerPlayer trapper = !(credit instanceof ServerPlayer) || credit == victim ? Traps.trapper(server, arena, victim) : null;
 		if (trapper != null) credit = trapper;
+		Games.died(arena, victim, credit instanceof ServerPlayer credited && credited != victim && arena == Arenas.of(credited) ? credited : null);
 		if (!(credit instanceof ServerPlayer killer) || killer == victim) {
 			Moments.assists(server, arena, victim, lost, null);
 			if (Spies.open(arena)) Spies.died(server, arena, victim, null);
