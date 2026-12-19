@@ -130,7 +130,8 @@ public final class Pool {
 		int cx = (int) Math.floor(middle.x);
 		int cz = (int) Math.floor(middle.z);
 		int y = Builds.ground(level, arena, cx, cz);
-		BlockPos corner = new BlockPos(cx - LENGTH / 2, y, cz - WIDTH / 2);
+		BlockPos asked = new BlockPos(cx - LENGTH / 2, y, cz - WIDTH / 2);
+		BlockPos corner = Builds.claim(level, arena, "pool", asked, LENGTH / 2, WIDTH / 2, LENGTH / 2 + 3, 4, y);
 		arena.bases.add(corner);
 		build(level, corner);
 		rack(level, arena, corner);
@@ -152,7 +153,6 @@ public final class Pool {
 		BlockState cloth = Terrain.block("minecraft:green_wool", Blocks.MOSS_BLOCK.defaultBlockState());
 		BlockState rail = Blocks.DARK_OAK_PLANKS.defaultBlockState();
 		BlockState pit = Terrain.block("minecraft:black_concrete", Blocks.COAL_BLOCK.defaultBlockState());
-		Builds.yard(level, corner.getX() + LENGTH / 2, corner.getY(), corner.getZ() + WIDTH / 2, LENGTH / 2 + 3, 4);
 		for (int along = -1; along <= LENGTH; along++) {
 			for (int across = -1; across <= WIDTH; across++) {
 				BlockPos column = corner.offset(along, 0, across);

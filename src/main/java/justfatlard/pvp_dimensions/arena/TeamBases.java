@@ -78,6 +78,15 @@ public final class TeamBases {
 		return Math.max(3, (int) (between / 2) - 2);
 	}
 
+	/**
+	 * Room on the ground for a building this wide round its frame, from the layout: the frame
+	 * moved, front and all, to the nearest square nothing else holds, and levelled there.
+	 */
+	private static Frame claim(ServerLevel level, Arena arena, String owner, Frame frame, int reach, int headroom) {
+		BlockPos at = Builds.claim(level, arena, owner, new BlockPos(frame.x(), frame.y(), frame.z()), 0, 0, reach, headroom, frame.y());
+		return new Frame(at.getX(), at.getY(), at.getZ(), frame.front());
+	}
+
 	private static BlockPos build(ServerLevel level, Arena arena, BlockPos spot, int team, int players, int cap) {
 		Preset preset = arena.preset;
 		Builds.Palette palette = Builds.palette(preset.groundWorld(), team >= 0 ? TeamColors.of(team) : null);
@@ -109,7 +118,7 @@ public final class TeamBases {
 		int reach = Math.max(Math.clamp(3 + players / 2, 3, 6), keep + 2);
 		reach = Math.min(reach, room - 1);
 		if (reach < 2) return frame.at(0, 0, 0);
-		Builds.yard(level, frame.x(), frame.y(), frame.z(), reach + 1, 5);
+		frame = claim(level, arena, "team_bases", frame, reach + 1, 5);
 		for (int f = -reach; f <= reach; f++) {
 			for (int l = -reach; l <= reach; l++) {
 				if (Math.max(Math.abs(f), Math.abs(l)) != reach) continue;
@@ -140,7 +149,7 @@ public final class TeamBases {
 		half = Math.min(half, room - 3);
 		if (half < 2) return camp(level, arena, frame, palette, team, players, keep, room);
 		int wall = half + 1;
-		Builds.yard(level, frame.x(), frame.y(), frame.z(), wall + 1, 8);
+		frame = claim(level, arena, "team_bases", frame, wall + 1, 8);
 		for (int f = -wall; f <= wall; f++) {
 			for (int l = -wall; l <= wall; l++) {
 				int ring = Math.max(Math.abs(f), Math.abs(l));
@@ -189,6 +198,7 @@ public final class TeamBases {
 		wall = Math.min(wall, room - 2);
 		if (wall < 2) return camp(level, arena, frame, palette, team, players, keep, room);
 		int height = Math.clamp(12 + 2 * players, 12, 24);
+		frame = claim(level, arena, "team_bases", frame, wall + 2, height + 3);
 		raise(level, frame, palette, wall, height);
 		banner(level, frame.at(wall, height + 1, wall), palette, frame.front());
 		nook(level, arena, frame, palette, team, List.of(frame.at(0, 0, -(wall - 1)), frame.at(1, 0, -(wall - 1)), frame.at(-1, 0, -(wall - 1))), frame.side());
@@ -201,7 +211,6 @@ public final class TeamBases {
 	 * a roof walled round with battlements, the ladder coming up through it.
 	 */
 	static void raise(ServerLevel level, Frame frame, Builds.Palette palette, int wall, int height) {
-		Builds.yard(level, frame.x(), frame.y(), frame.z(), wall + 2, height + 3);
 		for (int f = -wall; f <= wall; f++) {
 			for (int l = -wall; l <= wall; l++) {
 				int ring = Math.max(Math.abs(f), Math.abs(l));
@@ -227,8 +236,8 @@ public final class TeamBases {
 	}
 
 	/** A race's finish tower: a team's tower in no team's colour, with the height the preset asks for. */
-	static BlockPos raceTower(ServerLevel level, Preset.World world, BlockPos spot, Direction front, int height) {
-		Frame frame = new Frame(spot.getX(), spot.getY(), spot.getZ(), front);
+	static BlockPos raceTower(ServerLevel level, Arena arena, Preset.World world, BlockPos spot, Direction front, int height) {
+		Frame frame = claim(level, arena, "race", new Frame(spot.getX(), spot.getY(), spot.getZ(), front), 3 + 2, height + 3);
 		raise(level, frame, Builds.palette(world, null), 3, height);
 		return frame.at(0, height, 0);
 	}
@@ -242,7 +251,7 @@ public final class TeamBases {
 		if (half < 2) return camp(level, arena, frame, palette, team, players, keep, room);
 		int tall = Math.max(3, keepHeight + 1);
 		int floor = -1 - tall;
-		Builds.yard(level, frame.x(), frame.y(), frame.z(), half + 2, 3);
+		frame = claim(level, arena, "team_bases", frame, half + 2, 3);
 		for (int f = -half - 1; f <= half + 1; f++) {
 			for (int l = -half - 1; l <= half + 1; l++) {
 				int ring = Math.max(Math.abs(f), Math.abs(l));

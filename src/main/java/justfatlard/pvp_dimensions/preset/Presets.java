@@ -543,7 +543,13 @@ public final class Presets {
 		}
 		json.add("layers", layers);
 		json.addProperty("bedrock", name(p.bedrock));
-		json.addProperty("structures", p.structures);
+		json.addProperty("structures", name(p.structures));
+		if (!p.shaper.isEmpty()) json.addProperty("shaper", p.shaper);
+		if (!p.structureList.isEmpty()) {
+			JsonArray structureList = new JsonArray();
+			p.structureList.forEach(structureList::add);
+			json.add("structure_list", structureList);
+		}
 		json.addProperty("flat_features", p.flatFeatures);
 		json.addProperty("divisions", p.divisions);
 		json.addProperty("division_shape", name(p.divisionShape));
@@ -801,7 +807,17 @@ public final class Presets {
 			if (p.layers.isEmpty()) p.layers.add(new Preset.Layer("minecraft:stone", 100));
 		}
 		p.bedrock = choice(json, "bedrock", Preset.Bedrock.class, p.bedrock);
-		bool(json, "structures", v -> p.structures = v);
+		// A preset from before structures were chosen says only whether worldgen's own were scattered.
+		if (json.has("structures") && json.get("structures").isJsonPrimitive() && json.getAsJsonPrimitive("structures").isBoolean()) {
+			p.structures = json.get("structures").getAsBoolean() ? justfatlard.pvp_dimensions.world.Structures.Mode.SCATTER : justfatlard.pvp_dimensions.world.Structures.Mode.OFF;
+		} else {
+			p.structures = choice(json, "structures", justfatlard.pvp_dimensions.world.Structures.Mode.class, p.structures);
+		}
+		if (json.has("shaper") && json.get("shaper").isJsonPrimitive()) p.shaper = json.get("shaper").getAsString();
+		if (json.has("structure_list") && json.get("structure_list").isJsonArray()) {
+			p.structureList = new ArrayList<>();
+			for (JsonElement element : json.getAsJsonArray("structure_list")) if (!p.structureList.contains(element.getAsString())) p.structureList.add(element.getAsString());
+		}
 		bool(json, "flat_features", v -> p.flatFeatures = v);
 		integer(json, "divisions", v -> p.divisions = Math.max(1, Math.min(9, v)));
 		// Presets from before slices were divided into a grid, and an arena running from one was built so.

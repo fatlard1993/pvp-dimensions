@@ -64,6 +64,7 @@ final class Boards {
 		int x = (int) Math.floor(footprint.centerX());
 		BlockState stone = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		Layout.hold(arena, "wall", x - 1, footprint.minZ(), x, footprint.maxZ());
 		for (int z = footprint.minZ(); z < footprint.maxZ(); z++) {
 			int ground = Builds.ground(level, arena, x, z);
 			for (int dx = -1; dx <= 0; dx++) {

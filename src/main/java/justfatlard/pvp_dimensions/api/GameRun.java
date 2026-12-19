@@ -49,6 +49,18 @@ public interface GameRun {
 	/** Said to everyone inside. */
 	void tell(String words);
 
+	// --- The ground ---
+
+	/**
+	 * Room on the ground for something the game builds, reaching {@code reach} blocks every way
+	 * from its middle and {@code headroom} up: the free square nearest the spot asked for, clear of
+	 * the bases, boards, structures and every other mod's pieces, its land levelled flat. Open
+	 * water is left as water, cleared over, and the height returned is just above it. Its ground is put
+	 * back between rounds. A {@code guarded} piece cannot be broken. Returns its middle at the
+	 * height it stands on, or null where there is no room that size left.
+	 */
+	@Nullable BlockPos place(String name, int east, int south, int reach, int headroom, boolean guarded);
+
 	// --- Settings ---
 
 	/** This arena's value of a {@link Setting} its rule or game declares: what the preset says, or its default. */

@@ -122,12 +122,15 @@ public final class Bowling {
 		arena.bases.clear();
 		int teams = Math.max(1, arena.preset.teams);
 		var footprint = arena.footprint();
-		int cx = (int) Math.floor(footprint.centerX());
-		int cz = (int) Math.floor(footprint.centerZ());
-		int y = Builds.ground(level, arena, cx, cz);
 		int span = PITCH * teams;
+		int middleX = (int) Math.floor(footprint.centerX());
+		int middleZ = (int) Math.floor(footprint.centerZ());
+		BlockPos asked = new BlockPos(middleX, Builds.ground(level, arena, middleX, middleZ), middleZ);
+		BlockPos middle = Builds.claim(level, arena, "bowling", asked, 0, 0, Math.max(APPROACH + LENGTH + 4, span + 2) / 2 + 3, 4, asked.getY());
+		int cx = middle.getX();
+		int cz = middle.getZ();
+		int y = middle.getY();
 		int startX = cx - (APPROACH + LENGTH) / 2 + APPROACH;
-		Builds.yard(level, cx, y, cz, Math.max(APPROACH + LENGTH + 4, span + 2) / 2 + 3, 4);
 		for (int team = 0; team < teams; team++) {
 			BlockPos foul = new BlockPos(startX, y, cz - span / 2 + PITCH / 2 + team * PITCH);
 			arena.bases.add(foul);

@@ -179,8 +179,12 @@ public final class CopsRobbers {
 		deal(server, arena);
 		games.put(arena.id, new Game());
 		arena.bases.clear();
-		arena.bases.add(spot(level, arena, ROBBERS));
-		arena.bases.add(spot(level, arena, COPS));
+		BlockPos hideout = spot(level, arena, ROBBERS);
+		arena.bases.add(Builds.claim(level, arena, "cops_and_robbers", hideout, 0, 0, 2, 3, hideout.getY()));
+		// The jail's yard is round its middle, back from its mouth away from the middle of the ground.
+		BlockPos mouth = spot(level, arena, COPS);
+		BlockPos jail = at(arena, mouth, 0, VAULT_BACK, 0);
+		arena.bases.add(Builds.claim(level, arena, "cops_and_robbers", mouth, jail.getX() - mouth.getX(), jail.getZ() - mouth.getZ(), YARD, ROOF + 3, mouth.getY()));
 		buildJail(level, arena);
 		buildVault(level, arena);
 		buildHideout(level, arena);
@@ -219,8 +223,6 @@ public final class CopsRobbers {
 	private static void buildJail(ServerLevel level, Arena arena) {
 		BlockPos mouth = arena.bases.get(COPS);
 		Direction front = Builds.front(arena, mouth.getX(), mouth.getZ());
-		BlockPos middle = at(arena, mouth, 0, VAULT_BACK, 0);
-		Builds.yard(level, middle.getX(), mouth.getY(), middle.getZ(), YARD, ROOF + 3);
 		BlockState stone = Blocks.STONE_BRICKS.defaultBlockState();
 		BlockState floor = Blocks.POLISHED_ANDESITE.defaultBlockState();
 		List<BlockPos> bars = new ArrayList<>();
@@ -287,7 +289,6 @@ public final class CopsRobbers {
 	private static void buildHideout(ServerLevel level, Arena arena) {
 		BlockPos hideout = hideoutAt(arena);
 		Direction front = Builds.front(arena, hideout.getX(), hideout.getZ());
-		Builds.yard(level, hideout.getX(), hideout.getY(), hideout.getZ(), 2, 3);
 		if (!Spawns.solid(level.getBlockState(hideout.below()))) level.setBlock(hideout.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
 		level.setBlock(hideout, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, front), Block.UPDATE_ALL);
 		BlockState banner = Terrain.block(TeamColors.of(ROBBERS).banner(), Blocks.OBSIDIAN.defaultBlockState());

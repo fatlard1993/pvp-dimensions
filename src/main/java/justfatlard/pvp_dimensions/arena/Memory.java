@@ -82,9 +82,9 @@ public final class Memory {
 
 	static void begin(MinecraftServer server, ServerLevel level, Arena arena) {
 		arena.bases.clear();
-		BlockPos corner = Boards.inMiddle(level, arena, SIZE * 2 - 1, SIZE * 2 - 1);
+		BlockPos asked = Boards.inMiddle(level, arena, SIZE * 2 - 1, SIZE * 2 - 1);
+		BlockPos corner = Builds.claim(level, arena, "memory", asked, SIZE - 1, SIZE - 1, SIZE + 3, 3, asked.getY());
 		arena.bases.add(corner);
-		Builds.yard(level, corner.getX() + SIZE - 1, corner.getY(), corner.getZ() + SIZE - 1, SIZE + 3, 3);
 		Game game = new Game(DRAW.nextInt(Math.max(1, arena.preset.teams)));
 		deal(game, DRAW);
 		games.put(arena.id, game);

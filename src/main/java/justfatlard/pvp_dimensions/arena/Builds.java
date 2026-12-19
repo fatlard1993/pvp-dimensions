@@ -7,6 +7,7 @@ import justfatlard.pvp_dimensions.world.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -91,9 +92,14 @@ final class Builds {
 	/**
 	 * A square yard levelled round a column: the ground made flat at {@code y}, the top of it
 	 * whatever the ground there was, filled under where it was low and cut away where it was high,
-	 * and clear to {@code headroom} over it.
+	 * and clear to {@code headroom} over it. Where {@code water} is kept, a column whose top is
+	 * water is only cleared over: the sea stays sea.
 	 */
 	static void yard(ServerLevel level, int cx, int y, int cz, int reach, int headroom) {
+		yard(level, cx, y, cz, reach, headroom, false);
+	}
+
+	static void yard(ServerLevel level, int cx, int y, int cz, int reach, int headroom, boolean water) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		BlockState top = level.getBlockState(pos.set(cx, y - 1, cz));
 		BlockState under = level.getBlockState(pos.set(cx, y - 2, cz));
@@ -102,6 +108,7 @@ final class Builds {
 		for (int x = cx - reach; x <= cx + reach; x++) {
 			for (int z = cz - reach; z <= cz + reach; z++) {
 				for (int yy = y; yy <= y + headroom; yy++) air(level, pos.set(x, yy, z));
+				if (water && wet(level, pos, x, y, z)) continue;
 				level.setBlock(pos.set(x, y - 1, z), top, Block.UPDATE_ALL);
 				for (int yy = y - 2; yy >= y - FILL_DEPTH; yy--) {
 					BlockState there = level.getBlockState(pos.set(x, yy, z));
@@ -110,6 +117,31 @@ final class Builds {
 				}
 			}
 		}
+	}
+
+	/** Whether the first thing under {@code y} in a column, past any air, is water. */
+	private static boolean wet(ServerLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+		for (int yy = y - 1; yy > level.getMinY(); yy--) {
+			BlockState there = level.getBlockState(pos.set(x, yy, z));
+			if (there.isAir()) continue;
+			return there.getFluidState().is(FluidTags.WATER);
+		}
+		return false;
+	}
+
+	/**
+	 * Room on the ground for a piece whose corner was worked out as {@code corner}, its middle
+	 * {@code ox}, {@code oz} from that corner: the nearest square free of every other piece,
+	 * levelled as {@link #yard} levels, and the corner moved to go with it. Where the ground has no
+	 * room left that size, the yard goes where it was asked for, as it always did.
+	 *
+	 * @param yardY the height the yard is levelled at, where it was asked for
+	 */
+	static BlockPos claim(ServerLevel level, Arena arena, String owner, BlockPos corner, int ox, int oz, int reach, int headroom, int yardY) {
+		Layout.Site site = Layout.claim(level, arena, owner, corner.getX() + ox, corner.getZ() + oz, reach, headroom, Layout.Levelling.ALL, false);
+		if (site != null) return site.moved(corner);
+		yard(level, corner.getX() + ox, yardY, corner.getZ() + oz, reach, headroom);
+		return corner;
 	}
 
 	/** Where a building on this column stands: the ground players would stand on, or the arena's surface. */

@@ -110,9 +110,9 @@ public final class Minesweeper {
 		arena.bases.clear();
 		Map<Integer, Field> fields = new HashMap<>();
 		for (int team = 0; team < arena.preset.teams; team++) {
-			BlockPos corner = Boards.atEnd(level, arena, team, SIZE, BEHIND);
+			BlockPos asked = Boards.atEnd(level, arena, team, SIZE, BEHIND);
+			BlockPos corner = Builds.claim(level, arena, "minesweeper", asked, SIZE / 2, SIZE / 2, SIZE / 2 + 3, 3, asked.getY());
 			arena.bases.add(corner);
-			Builds.yard(level, corner.getX() + SIZE / 2, corner.getY(), corner.getZ() + SIZE / 2, SIZE / 2 + 3, 3);
 			Field field = new Field();
 			fields.put(team, field);
 			draw(level, arena, team, field);

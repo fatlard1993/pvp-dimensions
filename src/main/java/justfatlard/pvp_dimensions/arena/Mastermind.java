@@ -95,11 +95,11 @@ public final class Mastermind {
 		arena.bases.clear();
 		Map<Integer, Board> boards = new HashMap<>();
 		for (int team = 0; team < arena.preset.teams; team++) {
-			BlockPos corner = Boards.atEnd(level, arena, team, ROWS, BEHIND);
+			BlockPos asked = Boards.atEnd(level, arena, team, ROWS, BEHIND);
+			BlockPos corner = Builds.claim(level, arena, "mastermind", asked, WIDE / 2, ROWS / 2, ROWS / 2 + 4, 3, asked.getY());
 			arena.bases.add(corner);
 			Board board = new Board(code(DRAW));
 			boards.put(team, board);
-			Builds.yard(level, corner.getX() + WIDE / 2, corner.getY(), corner.getZ() + ROWS / 2, ROWS / 2 + 4, 3);
 			draw(level, corner, team, board);
 		}
 		games.put(arena.id, boards);

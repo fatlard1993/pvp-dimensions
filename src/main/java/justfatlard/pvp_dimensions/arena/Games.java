@@ -22,6 +22,7 @@ import justfatlard.pandorical.npc.Npc;
 import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.api.ArenaGame;
+import justfatlard.pvp_dimensions.api.ArenaGround;
 import justfatlard.pvp_dimensions.api.ArenaRule;
 import justfatlard.pvp_dimensions.api.GameRun;
 import justfatlard.pvp_dimensions.api.Setting;
@@ -60,6 +61,8 @@ public final class Games {
 
 	private static @Nullable Map<String, Found<ArenaRule>> rules;
 	private static @Nullable Map<String, Found<ArenaGame>> games;
+	private static Map<String, ArenaGround> grounds = Map.of();
+	private static final String GROUND_FOLDER = "pvp-dimensions/ground";
 	private static Map<String, Preset> kinds = Map.of();
 	/** Each part's settings that passed {@link #validSettings}, by the part's id. */
 	private static final Map<String, List<Setting>> settings = new HashMap<>();
@@ -97,6 +100,16 @@ public final class Games {
 				PvpDimensions.LOGGER.error("{}'s rule could not be loaded and is left out", entry.getProvider().getMetadata().getId(), e);
 			}
 		}
+		Map<String, ArenaGround> foundGrounds = new LinkedHashMap<>();
+		for (var entry : FabricLoader.getInstance().getEntrypointContainers(ArenaGround.ENTRYPOINT, ArenaGround.class)) {
+			try {
+				ArenaGround ground = entry.getEntrypoint();
+				if (valid(ground.id(), entry.getProvider(), foundGrounds.keySet())) foundGrounds.put(ground.id(), ground);
+			} catch (RuntimeException | LinkageError e) {
+				PvpDimensions.LOGGER.error("{}'s ground could not be loaded and is left out", entry.getProvider().getMetadata().getId(), e);
+			}
+		}
+		grounds = foundGrounds;
 		rules = foundRules;
 		games = foundGames;
 		if (!foundGames.isEmpty() || !foundRules.isEmpty()) {
@@ -189,6 +202,72 @@ public final class Games {
 		return rules.values().stream().map(Found::part).toList();
 	}
 
+	public static @Nullable ArenaGround ground(String id) {
+		find();
+		return id.isEmpty() ? null : grounds.get(id);
+	}
+
+	public static Collection<ArenaGround> grounds() {
+		find();
+		return List.copyOf(grounds.values());
+	}
+
+	/** Where a mod's shipped ground is kept among the saved terrains, by the mod and the folder's own name. */
+	public static String groundName(String modId, String name) {
+		return justfatlard.pvp_dimensions.world.SavedTerrains.clean(modId + "-" + name);
+	}
+
+	/**
+	 * Every mod's saved ground out of its jar and among the saved terrains, where the copy there is
+	 * missing or from another version of the mod: {@code pvp-dimensions/ground/<name>/}.
+	 */
+	private static void installGrounds(MinecraftServer server) {
+		boolean installed = false;
+		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+			Optional<Path> folder = mod.findPath(GROUND_FOLDER);
+			if (folder.isEmpty() || !Files.isDirectory(folder.get())) continue;
+			try (var listed = Files.list(folder.get())) {
+				for (Path ground : listed.filter(Files::isDirectory).toList()) {
+					String name = groundName(mod.getMetadata().getId(), ground.getFileName().toString().replace("/", ""));
+					try {
+						installed |= DemoFiles.install(ground, name, mod.getMetadata().getVersion().getFriendlyString());
+					} catch (Exception e) {
+						PvpDimensions.LOGGER.error("{}'s ground {} could not be installed", mod.getMetadata().getId(), ground.getFileName(), e);
+					}
+				}
+			} catch (Exception e) {
+				PvpDimensions.LOGGER.error("{}'s grounds could not be listed", mod.getMetadata().getId(), e);
+			}
+		}
+		if (installed) justfatlard.pvp_dimensions.world.SavedTerrains.load(server);
+	}
+
+	/**
+	 * The ground's own work on an arena that names it, a slice a tick through the arena jobs, then
+	 * {@code done}; straight to {@code done} where there is none, or this server lacks it.
+	 */
+	static void shape(MinecraftServer server, Arena arena, Runnable done) {
+		ArenaGround ground = ground(arena.preset.shaper);
+		if (ground == null) {
+			done.run();
+			return;
+		}
+		Run run = run(server, arena);
+		int[] step = {0};
+		Jobs.add(() -> {
+			if (arena.phase == Arena.Phase.ENDED) return true;
+			boolean finished;
+			try {
+				finished = ground.shape(run, step[0]++);
+			} catch (RuntimeException e) {
+				PvpDimensions.LOGGER.error("{}'s ground failed at step {}; the arena opens as it stands", ground.id(), step[0] - 1, e);
+				finished = true;
+			}
+			if (finished) done.run();
+			return finished;
+		});
+	}
+
 	/** The game this arena is played for, or null for a built-in goal. */
 	public static @Nullable ArenaGame gameOf(Arena arena) {
 		return arena.preset.activeGoal() == Preset.Goal.GAME ? game(arena.preset.game) : null;
@@ -231,6 +310,7 @@ public final class Games {
 	/** Every game's starting preset read from its jar, as the server starts. */
 	public static void load(MinecraftServer server) {
 		find();
+		installGrounds(server);
 		Map<String, Preset> read = new HashMap<>();
 		for (Found<ArenaGame> found : games.values()) {
 			ArenaGame game = found.part();
@@ -238,7 +318,12 @@ public final class Games {
 			if (file.isEmpty()) continue;
 			try {
 				JsonObject json = JsonParser.parseString(Files.readString(file.get(), StandardCharsets.UTF_8)).getAsJsonObject();
-				read.put(game.id(), Presets.readFile(json));
+				Preset preset = Presets.readFile(json);
+				// A game's own ground is named by its folder in the game's jar.
+				if (preset.source == Preset.Source.SAVED && found.mod().findPath(GROUND_FOLDER + "/" + preset.saved).isPresent()) {
+					preset.saved = groundName(found.mod().getMetadata().getId(), preset.saved);
+				}
+				read.put(game.id(), preset);
 			} catch (Exception e) {
 				PvpDimensions.LOGGER.error("{}'s starting preset could not be read; it starts from the defaults", game.id(), e);
 			}
@@ -498,6 +583,13 @@ public final class Games {
 		@Override
 		public void tell(String words) {
 			Arenas.tellInside(server, arena, words);
+		}
+
+		@Override
+		public @Nullable BlockPos place(String name, int east, int south, int reach, int headroom, boolean guarded) {
+			BlockPos asked = at(east, 0, south);
+			Layout.Site site = Layout.claim(level(), arena, name, asked.getX(), asked.getZ(), reach, headroom, Layout.Levelling.LAND, guarded);
+			return site == null ? null : site.at();
 		}
 
 		@Override

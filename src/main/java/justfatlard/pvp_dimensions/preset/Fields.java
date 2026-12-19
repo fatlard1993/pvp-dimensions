@@ -361,8 +361,19 @@ public final class Fields {
 		fields.add(new Field.Toggle(ARENA, "flat_features", "Biome features", p -> p.flatFeatures, (p, v) -> p.flatFeatures = v)
 			.help("Trees, cacti, spikes and pools: whatever the biome grows. Off leaves the flat bare")
 			.when(p -> generated(p) && p.levelGround()));
-		fields.add(new Field.Toggle(ARENA, "structures", "Villages and ruins", p -> p.structures, (p, v) -> p.structures = v)
-			.when(p -> generated(p) && p.shape == Preset.Shape.NATURAL));
+		fields.add(Field.Choice.ofEnum(ARENA, "structures", "Villages and ruins", justfatlard.pvp_dimensions.world.Structures.Mode.class,
+			new String[] {"None", "Scattered", "Placed"}, p -> p.structures, (p, v) -> p.structures = v)
+			.help("Worldgen's own buildings, other mods' too. Scattered leaves it to chance, and a few chunks of ground often get none; placed stands each one chosen on the ground, whatever the biome")
+			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE));
+		fields.add(new Field.Choice(ARENA, "shaper", "Shaped by", Fields::shaperOptions, p -> p.shaper, (p, v) -> p.shaper = v)
+			.help("Another mod's ground, worked on the arena's own once it is made: islands, a castle's site")
+			.when(p -> !justfatlard.pvp_dimensions.arena.Games.grounds().isEmpty()));
+		fields.add(new Field.Grid(ARENA, "structure_list", "Which ones", Fields::structureCells,
+			(p, key) -> { if (!p.structureList.remove(key)) p.structureList.add(key); },
+			p -> p.structureList.isEmpty() ? (p.structures == justfatlard.pvp_dimensions.world.Structures.Mode.PLACE ? "None chosen" : "Any the biome has")
+				: p.structureList.size() == 1 ? p.structureList.getFirst() : p.structureList.size() + " kinds")
+			.help("Placed, each one chosen stands somewhere on the ground; scattered, only these are left to chance, or with none chosen anything the biome grows")
+			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE && p.structures != justfatlard.pvp_dimensions.world.Structures.Mode.OFF));
 		fields.add(Field.Choice.ofEnum(ARENA, "team_bases", "Team bases", Preset.BaseStyle.class,
 			new String[] {"None", "Camp", "Fort", "Tower", "Bunker"}, p -> p.teamBases, (p, v) -> p.teamBases = v)
 			.help("Built at the middle of each team's ground when the fight starts, bigger for bigger teams, with a chest, crafting table and furnace. Against the mobs with no teams, one in the middle")
@@ -965,6 +976,43 @@ public final class Fields {
 			};
 			fields.add(field.help(setting.help()).when(p -> justfatlard.pvp_dimensions.arena.Games.on(p, part)));
 		}
+	}
+
+	private static List<Field.Choice.Option> shaperOptions(Preset preset) {
+		List<Field.Choice.Option> options = new ArrayList<>();
+		options.add(new Field.Choice.Option("", "Nothing more"));
+		for (justfatlard.pvp_dimensions.api.ArenaGround ground : justfatlard.pvp_dimensions.arena.Games.grounds()) options.add(new Field.Choice.Option(ground.id(), ground.name()));
+		return options;
+	}
+
+	/** Every structure the server knows, worldgen's and other mods', each a cell to choose. */
+	private static List<Field.Grid.Cell> structureCells(Preset preset) {
+		List<Field.Grid.Cell> cells = new ArrayList<>();
+		net.minecraft.server.MinecraftServer server = justfatlard.pvp_dimensions.PvpDimensions.server();
+		if (server == null) return cells;
+		server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElementIds()
+			.map(key -> key.identifier().toString()).sorted().forEach(id -> {
+				boolean on = preset.structureList.contains(id);
+				cells.add(new Field.Grid.Cell(id, structureIcon(id), on ? "✔" : "", !on, on ? ACCENT_ON : 0, id));
+			});
+		return cells;
+	}
+
+	/** Something to show a structure by, guessed from its name: a bell for a village, an eye for a stronghold. */
+	private static String structureIcon(String id) {
+		String[][] looks = {
+			{"village", "minecraft:bell"}, {"outpost", "minecraft:crossbow"}, {"mansion", "minecraft:totem_of_undying"},
+			{"monument", "minecraft:prismarine"}, {"shipwreck", "minecraft:oak_boat"}, {"ruined_portal", "minecraft:crying_obsidian"},
+			{"pyramid", "minecraft:sandstone"}, {"temple", "minecraft:mossy_cobblestone"}, {"igloo", "minecraft:snow_block"},
+			{"swamp_hut", "minecraft:cauldron"}, {"ocean_ruin", "minecraft:prismarine_bricks"}, {"stronghold", "minecraft:ender_eye"},
+			{"mineshaft", "minecraft:rail"}, {"fortress", "minecraft:nether_bricks"}, {"bastion", "minecraft:gilded_blackstone"},
+			{"end_city", "minecraft:purpur_block"}, {"ancient_city", "minecraft:sculk"}, {"trail_ruins", "minecraft:brush"},
+			{"trial_chambers", "minecraft:trial_key"}, {"castle", "minecraft:stone_bricks"}, {"ship", "minecraft:oak_boat"},
+			{"cloud", "minecraft:white_wool"}, {"nest", "minecraft:ender_pearl"},
+		};
+		String path = id.substring(id.indexOf(':') + 1);
+		for (String[] look : looks) if (path.contains(look[0])) return look[1];
+		return "minecraft:filled_map";
 	}
 
 	/** Capture the flag and the rest are there to pick only once the preset has teams. */

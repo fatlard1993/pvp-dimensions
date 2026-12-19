@@ -48,8 +48,11 @@ public final class Markers {
 
 	/** The hill, where the preset puts it, the first time or moved: the old pad back to ground first. */
 	public static void placeHill(ServerLevel level, Arena arena, boolean anywhere) {
+		boolean first = arena.marker == null;
 		if (arena.marker != null) remove(level, arena.marker);
 		int[] at = anywhere ? spot(level, arena, 3) : middle(arena, 3);
+		// Its first spot is held in the layout; a move later takes whatever ground it lands on.
+		if (first) at = claimed(level, arena, "hill", at, 2);
 		BlockPos beacon = new BlockPos(at[0], Builds.ground(level, arena, at[0], at[1]) - 1, at[1]);
 		pad(level, beacon, Blocks.GOLD_BLOCK.defaultBlockState(), true);
 		arena.marker = beacon;
@@ -60,11 +63,13 @@ public final class Markers {
 		Preset preset = arena.preset;
 		int reach = preset.finishStyle == Preset.FinishStyle.TOWER ? 6 : 3;
 		int[] at = preset.finishPlace == Preset.MarkerPlace.RANDOM ? spot(level, arena, reach) : middle(arena, reach);
+		// A tower holds its own room, as a team's does.
+		if (preset.finishStyle != Preset.FinishStyle.TOWER) at = claimed(level, arena, "race", at, 2);
 		int ground = Builds.ground(level, arena, at[0], at[1]);
 		BlockState emerald = Blocks.EMERALD_BLOCK.defaultBlockState();
 		BlockPos beacon = switch (preset.finishStyle) {
 			case GROUND -> new BlockPos(at[0], ground - 1, at[1]);
-			case TOWER -> TeamBases.raceTower(level, preset.groundWorld(), new BlockPos(at[0], ground, at[1]), Builds.front(arena, at[0], at[1]), TOWER);
+			case TOWER -> TeamBases.raceTower(level, arena, preset.groundWorld(), new BlockPos(at[0], ground, at[1]), Builds.front(arena, at[0], at[1]), TOWER);
 			case SKY -> new BlockPos(at[0], Math.min(ground + SKY, arena.wallTop - 4), at[1]);
 			case BURIED -> new BlockPos(at[0], Math.max(ground - BURIED, level.getMinY() + 3), at[1]);
 		};
@@ -78,6 +83,12 @@ public final class Markers {
 			}
 		}
 		arena.marker = beacon;
+	}
+
+	/** The spot moved to the nearest the layout has room for, the ground left as it is; where it has none, where it was. */
+	private static int[] claimed(ServerLevel level, Arena arena, String owner, int[] at, int reach) {
+		Layout.Site site = Layout.claim(level, arena, owner, at[0], at[1], reach, 3, Layout.Levelling.NONE, false);
+		return site == null ? at : new int[] {site.x(), site.z()};
 	}
 
 	/**

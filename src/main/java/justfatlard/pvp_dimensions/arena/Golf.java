@@ -75,7 +75,8 @@ public final class Golf {
 		Vec3 from = Balls.middle(level, arena);
 		double reach = Math.max(10, footprint.width() / 4.0);
 		for (int hole = 0; hole < arena.preset.golfHoles; hole++) {
-			BlockPos cup = cupSpot(level, arena, from, reach);
+			BlockPos asked = cupSpot(level, arena, from, reach);
+			BlockPos cup = Builds.claim(level, arena, "golf", asked, 0, 0, 3, 3, asked.getY());
 			arena.bases.add(cup);
 			dig(level, arena, cup);
 			from = Vec3.atBottomCenterOf(cup);
@@ -108,7 +109,6 @@ public final class Golf {
 
 	/** The cup: a yard levelled round it, a pit three across and one deep, and a flag on a pole. */
 	private static void dig(ServerLevel level, Arena arena, BlockPos cup) {
-		Builds.yard(level, cup.getX(), cup.getY(), cup.getZ(), 3, 3);
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) level.setBlock(cup.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}

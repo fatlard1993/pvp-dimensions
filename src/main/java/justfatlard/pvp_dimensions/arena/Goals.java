@@ -94,7 +94,11 @@ public final class Goals {
 				}
 				BlockPos spot = baseSpot(level, arena, team);
 				// Two bases never share ground: a chest set down on another's would spill its flag.
-				for (int step = 0; step < 8 && crowds(arena.bases, spot); step++) spot = spot.offset(4, 0, 0);
+				// The layout keeps them apart, and from every other piece; with no room left, a step aside.
+				int reach = goal == Preset.Goal.DESTRUCTION ? preset.baseSize / 2 + 1 : 1;
+				Layout.Site site = Layout.claim(level, arena, goal.name().toLowerCase(java.util.Locale.ROOT) + "_base", spot.getX(), spot.getZ(), reach, 3, Layout.Levelling.NONE, false);
+				if (site != null) spot = site.moved(spot);
+				else for (int step = 0; step < 8 && crowds(arena.bases, spot); step++) spot = spot.offset(4, 0, 0);
 				arena.bases.add(spot);
 			}
 			for (int team = 0; team < preset.teams; team++) {
@@ -316,7 +320,7 @@ public final class Goals {
 			|| Golf.part(arena, pos) || Pool.part(arena, pos)
 			|| Battleship.part(arena, pos) || GuessWho.part(arena, pos) || Bowling.part(arena, pos) || ConnectFour.part(arena, pos)
 			|| Mastermind.part(arena, pos) || Memory.part(arena, pos) || Minesweeper.part(arena, pos) || CopsRobbers.part(arena, pos)
-			|| Games.protects(arena, pos, breaker)) return !admin;
+			|| Games.protects(arena, pos, breaker) || Layout.guards(arena, pos)) return !admin;
 		if (goal == Preset.Goal.CTF || goal == Preset.Goal.BANK) {
 			for (BlockPos base : arena.bases) {
 				if (pos.equals(base) || pos.equals(base.east())) return breaker == null || !breaker.isCreative();

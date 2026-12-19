@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -218,20 +219,53 @@ public final class ArenaGenerator extends ChunkGenerator {
 		if (footprint.terrain().kind() != Terrain.Kind.EMPTY) Shaper.settle(chunk, footprint);
 	}
 
+	/**
+	 * Only the structures the preset chose: scattered as worldgen spaces them, from the sets with
+	 * any chosen structure left in them, or placed, each in a chunk of its own and whatever the
+	 * biome says, so a preset that asks for a village gets one.
+	 */
 	@Override
 	public CompletableFuture<ChunkAccess> createStructures(HolderGetter.Provider registryAccess, ChunkGeneratorStructureState state,
 			StructureManager structureManager, ChunkAccess centerChunk, StructureTemplateManager templates, ResourceKey<Level> level) {
 		Footprint footprint = footprint(centerChunk);
-		if (footprint == null || !footprint.terrain().structures() || footprint.terrain().kind() != Terrain.Kind.NOISE) {
+		if (footprint == null || footprint.terrain().kind() == Terrain.Kind.EMPTY || !footprint.terrain().structures().on()) {
 			return CompletableFuture.completedFuture(centerChunk);
 		}
-		return super.createStructures(registryAccess, state, structureManager, centerChunk, templates, level);
+		Structures structures = footprint.terrain().structures();
+		return CompletableFuture.supplyAsync(() -> {
+			net.minecraft.world.level.biome.Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
+			ChunkPos here = centerChunk.getPos();
+			if (structures.mode() == Structures.Mode.PLACE) {
+				java.util.List<Holder<net.minecraft.world.level.levelgen.structure.Structure>> placed = structures.placed(registryAccess);
+				java.util.List<ChunkPos> spots = structures.spots(footprint, placed.size());
+				for (int i = 0; i < placed.size(); i++) {
+					if (!spots.get(i).equals(here)) continue;
+					Holder<net.minecraft.world.level.levelgen.structure.Structure> structure = placed.get(i);
+					if (structureManager.getStartForStructure(structure.value(), centerChunk) != null) continue;
+					net.minecraft.world.level.levelgen.structure.StructureStart start = structure.value().generate(structure, level, registryAccess, this,
+						getBiomeSource(), climate, state.randomState(), templates, state.getLevelSeed() ^ structures.seed(), here, centerChunk, biome -> true);
+					if (start != null) structureManager.setStartForStructure(start.getStructure(), start, centerChunk);
+				}
+				return centerChunk;
+			}
+			for (Holder<StructureSet> set : state.possibleStructureSets()) {
+				java.util.List<StructureSet.StructureSelectionEntry> kept = set.value().structures().stream()
+					.filter(entry -> structures.picks(entry.structure()))
+					.filter(entry -> structureManager.getStartForStructure(entry.structure().value(), centerChunk) == null)
+					.toList();
+				if (kept.isEmpty() || !set.value().placement().isStructureChunk(state, here.x(), here.z())) continue;
+				net.minecraft.world.level.levelgen.structure.StructureStart start = new StructureSet(kept, set.value().placement())
+					.tryGenerateStartInChunk(this, registryAccess, state, here, centerChunk, templates, level, climate);
+				if (start != null) structureManager.setStartForStructure(start.getStructure(), start, centerChunk);
+			}
+			return centerChunk;
+		}, net.minecraft.util.Util.backgroundExecutor().forName("createStructures"));
 	}
 
 	@Override
 	public void createReferences(WorldGenLevel level, StructureManager structureManager, ChunkAccess centerChunk) {
 		Footprint footprint = footprint(centerChunk);
-		if (footprint == null || !footprint.terrain().structures()) return;
+		if (footprint == null || !footprint.terrain().structures().on()) return;
 		super.createReferences(level, structureManager, centerChunk);
 	}
 

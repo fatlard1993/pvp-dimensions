@@ -100,9 +100,9 @@ public final class ConnectFour {
 
 	static void begin(MinecraftServer server, ServerLevel level, Arena arena) {
 		arena.bases.clear();
-		BlockPos corner = Boards.inMiddle(level, arena, WIDE, 1).above();
+		BlockPos asked = Boards.inMiddle(level, arena, WIDE, 1).above();
+		BlockPos corner = Builds.claim(level, arena, "connect_four", asked, WIDE / 2, 0, WIDE / 2 + 4, ROWS + 3, asked.getY() - 1);
 		arena.bases.add(corner);
-		Builds.yard(level, corner.getX() + WIDE / 2, corner.getY() - 1, corner.getZ(), WIDE / 2 + 4, ROWS + 3);
 		Game game = new Game(DRAW.nextInt(2));
 		games.put(arena.id, game);
 		build(level, corner);

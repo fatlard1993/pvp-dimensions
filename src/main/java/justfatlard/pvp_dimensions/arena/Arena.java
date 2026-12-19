@@ -323,6 +323,8 @@ public final class Arena {
 		// Saved under its name from when only demos were played alone.
 		if (!solo.isEmpty()) tag.putString("demo", solo);
 		if (!gameData.isEmpty()) tag.put("game_data", gameData.copy());
+		net.minecraft.nbt.ListTag layout = Layout.save(this);
+		if (!layout.isEmpty()) tag.put("layout", layout);
 		tag.putLong("created_at", createdAt);
 		tag.putLong("live_at", liveAt);
 		tag.putLong("ends_at", endsAt);
@@ -405,6 +407,7 @@ public final class Arena {
 		}
 		arena.solo = tag.getStringOr("demo", "");
 		arena.gameData = tag.getCompoundOrEmpty("game_data").copy();
+		Layout.load(arena, tag.getListOrEmpty("layout"));
 		arena.liveAt = tag.getLongOr("live_at", 0);
 		arena.endsAt = tag.getLongOr("ends_at", 0);
 		arena.lobbyEndsAt = tag.getLongOr("lobby_ends_at", 0);

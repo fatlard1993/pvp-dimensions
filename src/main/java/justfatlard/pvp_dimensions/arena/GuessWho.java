@@ -354,13 +354,22 @@ public final class GuessWho {
 
 	// --- The galleries ---
 
+	private static final int GALLERY_WIDE = COLUMNS * ACROSS;
+	private static final int GALLERY_DEEP = ROWS * DOWN;
+	/** How far a gallery's yard reaches from its middle. */
+	private static final int GALLERY_REACH = Math.max(GALLERY_WIDE, GALLERY_DEEP) / 2 + 3;
+
 	static void begin(MinecraftServer server, ServerLevel level, Arena arena) {
 		arena.bases.clear();
-		for (int team = 0; team < 2; team++) arena.bases.add(gallerySpot(level, arena, team));
+		// The wall holds its strip first, so neither gallery is built through it.
+		Boards.wall(level, arena);
+		for (int team = 0; team < 2; team++) {
+			BlockPos asked = gallerySpot(level, arena, team);
+			arena.bases.add(Builds.claim(level, arena, "guess_who", asked, GALLERY_WIDE / 2, GALLERY_DEEP / 2, GALLERY_REACH, 4, asked.getY()));
+		}
 		Game game = new Game(DRAW.nextInt(2));
 		games.put(arena.id, game);
 		setUp(server, level, arena, game);
-		Boards.wall(level, arena);
 		turnTo(server, arena, game, game.turn.side);
 	}
 
@@ -513,9 +522,8 @@ public final class GuessWho {
 
 	/** The gallery floor in the team's colour, a pen of wool under each suspect, a lever before each, and the bell. */
 	private static void build(ServerLevel level, BlockPos corner, int team) {
-		int wide = COLUMNS * ACROSS;
-		int deep = ROWS * DOWN;
-		Builds.yard(level, corner.getX() + wide / 2, corner.getY(), corner.getZ() + deep / 2, Math.max(wide, deep) / 2 + 3, 4);
+		int wide = GALLERY_WIDE;
+		int deep = GALLERY_DEEP;
 		BlockState floor = Terrain.block(TeamColors.of(team).concrete(), Blocks.STONE.defaultBlockState());
 		for (int x = -1; x <= wide; x++) {
 			for (int z = -3; z <= deep; z++) level.setBlock(corner.offset(x, -1, z), floor, Block.UPDATE_ALL);
@@ -889,6 +897,9 @@ public final class GuessWho {
 			if (arena.bases.size() < 2) return;
 			game = new Game(0);
 			games.put(arena.id, game);
+			for (BlockPos corner : arena.bases.subList(0, 2)) {
+				Builds.yard(level, corner.getX() + GALLERY_WIDE / 2, corner.getY(), corner.getZ() + GALLERY_DEEP / 2, GALLERY_REACH, 4);
+			}
 			setUp(server, level, arena, game);
 			Arenas.tellInside(server, arena, "The case went cold; new suspects are in, and nobody is flipped down");
 			turnTo(server, arena, game, 0);

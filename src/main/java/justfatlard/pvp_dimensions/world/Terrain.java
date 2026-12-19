@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  * @param rows      a grid's rows; one, for slices
  * @param slices    how many pie slices the arena is cut into from its middle; 0 for a grid
  * @param cutsDepth false where there is no one surface to measure down from, the nether's roof
+ * @param structures which of worldgen's structures stand on it, and whether scattered or placed
  * @param maze      the walls stood on flat ground, or null for no maze
  */
 public record Terrain(
@@ -45,7 +46,7 @@ public record Terrain(
 	int rows,
 	int slices,
 	List<BlockState> cellWalls,
-	boolean structures,
+	Structures structures,
 	boolean cutsDepth,
 	@Nullable Maze maze
 ) {

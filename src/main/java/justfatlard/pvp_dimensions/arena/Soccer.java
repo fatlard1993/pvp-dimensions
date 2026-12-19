@@ -50,7 +50,15 @@ public final class Soccer {
 
 	static void begin(ServerLevel level, Arena arena) {
 		arena.bases.clear();
-		for (int team = 0; team < arena.preset.teams; team++) arena.bases.add(goalSpot(level, arena, team));
+		for (int team = 0; team < arena.preset.teams; team++) {
+			BlockPos mouth = goalSpot(level, arena, team);
+			// A net is a piece of the ground with room round it; a line is only paint across it.
+			if (arena.preset.goalShape == Preset.GoalShape.NET) {
+				BlockPos middle = mouth.relative(Builds.front(arena, mouth.getX(), mouth.getZ()).getOpposite(), DEPTH / 2);
+				mouth = Builds.claim(level, arena, "soccer", mouth, middle.getX() - mouth.getX(), middle.getZ() - mouth.getZ(), HALF + 2, HEIGHT + 2, mouth.getY());
+			}
+			arena.bases.add(mouth);
+		}
 		for (int team = 0; team < arena.preset.teams; team++) build(level, arena, team);
 		List<Balls.Ball> balls = balls(level, arena);
 		for (int i = 0; i < balls.size(); i++) Balls.place(balls.get(i), kickOff(level, arena, i));
@@ -151,8 +159,6 @@ public final class Soccer {
 		BlockState glass = Terrain.block("minecraft:" + TeamColors.of(team).dye() + "_stained_glass", Blocks.GLASS.defaultBlockState());
 		switch (arena.preset.goalShape) {
 			case NET -> {
-				BlockPos middle = mouth.relative(back, DEPTH / 2);
-				Builds.yard(level, middle.getX(), mouth.getY(), middle.getZ(), HALF + 2, HEIGHT + 2);
 				for (int across = -HALF - 1; across <= HALF + 1; across++) {
 					for (int behind = 0; behind <= DEPTH; behind++) {
 						for (int up = 0; up <= HEIGHT; up++) {

@@ -173,6 +173,8 @@ public final class Portals {
 
 	/** An obsidian frame, two wide and three tall inside, lit, with room to walk up to it from both sides. */
 	private static void buildExit(ServerLevel level, Arena arena, BlockPos base) {
+		// The way out keeps its ground for the arena's whole life: no base or board goes up through it.
+		Layout.hold(arena, "exit", base.getX() - 3, base.getZ() - 2, base.getX() + 4, base.getZ() + 2);
 		BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
 		BlockState portal = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X);
 		// Room cleared up to a maze's roof and no further, or the frame would leave a hole in it.

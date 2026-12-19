@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 
@@ -48,8 +49,13 @@ public final class GamesPlay implements FabricClientGameTest {
 				check(kind.activeGoal() == Preset.Goal.GAME && kind.game.equals(TestGame.ID), "a new preset of the game is not played for it");
 				check(Fields.of(kind).stream().anyMatch(field -> field.key.equals("rule_pvp-dimensions-gametest_test_rule")),
 					"the editor offers no setting for the test rule");
+				var pad = Fields.of(kind).stream().filter(field -> field.key.equals("setting_pvp-dimensions-gametest_pad")).findFirst();
+				check(pad.isPresent(), "the editor offers no field for the game's own setting");
+				check(pad.get().set(kind, "3") == null && Games.number(kind, TestGame.PAD) == 3, "the game's setting did not take 3: " + kind.settings);
 				kind.rules.add(TestRule.ID);
 				Preset copy = Presets.copy(kind);
+				check(Games.number(copy, TestGame.PAD) == 3, "the game's setting was lost writing the preset out: " + copy.settings);
+				kind.settings.clear();
 				check(copy.game.equals(TestGame.ID) && copy.rules.equals(java.util.List.of(TestRule.ID)),
 					"the game or the rule was lost writing the preset out: " + copy.game + " " + copy.rules);
 				copy.game = "nobody:here";
@@ -74,6 +80,19 @@ public final class GamesPlay implements FabricClientGameTest {
 				check("Testing level 1".equals(Goals.status(arena, player.getUUID())), "the scoreboard line is " + Goals.status(arena, player.getUUID()));
 				check(Games.useBlock(player, player.level(), TestGame.gold, InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
 					"the game's refusal of a click was not passed on");
+				check(TestGame.pads[0] != null && TestGame.pads[1] != null, "no room was found for a test pad: " + java.util.Arrays.toString(TestGame.pads));
+				int apart = Math.max(Math.abs(TestGame.pads[0].getX() - TestGame.pads[1].getX()), Math.abs(TestGame.pads[0].getZ() - TestGame.pads[1].getZ()));
+				check(apart > 2 * TestGame.PAD.byDefault(), "two pieces asked for at one spot overlap: " + java.util.Arrays.toString(TestGame.pads));
+				check(Goals.protectedBlock(arena, TestGame.pads[0], null), "a guarded piece can be broken");
+				check(TestGame.dock != null, "no room was found for a piece on the pond");
+				for (int dx = -TestGame.DOCK; dx <= TestGame.DOCK; dx++) {
+					for (int dz = -TestGame.DOCK; dz <= TestGame.DOCK; dz++) {
+						var under = player.level().getBlockState(TestGame.dock.offset(dx, -1, dz));
+						check(under.getFluidState().is(FluidTags.WATER), "a piece asked for on water paved it: " + under + " under " + TestGame.dock.offset(dx, 0, dz));
+					}
+				}
+				check(Games.chat(player, "guess a cat") && TestGame.heard.contains("guess a cat"), "the game did not take a guess said in chat");
+				check(!Games.chat(player, "hello"), "the game took chat it had no use for");
 				arena.preset.rules.add(TestRule.ID);
 			});
 			server.waitFor(s -> Levels.solved(connection.getServerPlayer(), TestGame.ID) == 1 && TestRule.ticks >= 2, 200);

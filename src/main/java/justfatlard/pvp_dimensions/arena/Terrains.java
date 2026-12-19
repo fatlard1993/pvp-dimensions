@@ -29,7 +29,10 @@ public final class Terrains {
 	public static Terrain of(Arena arena) {
 		Preset preset = arena.preset;
 		boolean saved = preset.source == Preset.Source.SAVED;
-		Terrain.Kind kind = saved ? Terrain.Kind.EMPTY : preset.levelGround() ? Terrain.Kind.FLAT : Terrain.Kind.NOISE;
+		justfatlard.pvp_dimensions.api.ArenaGround shaper = Games.ground(preset.shaper);
+		// A ground built from nothing stands where flat ground would, on a plot left empty for it.
+		boolean nothing = !saved && shaper != null && shaper.onNothing() && preset.levelGround();
+		Terrain.Kind kind = saved || nothing ? Terrain.Kind.EMPTY : preset.levelGround() ? Terrain.Kind.FLAT : Terrain.Kind.NOISE;
 
 		String biomeId = saved ? SavedTerrains.biomeOf(preset.saved) : preset.biome;
 		Holder<Biome> biome = biome(arena, biomeId);
@@ -62,7 +65,8 @@ public final class Terrains {
 			grid[1],
 			slices,
 			List.copyOf(cellWalls),
-			!saved && preset.structures,
+			saved || preset.shape == Preset.Shape.MAZE ? justfatlard.pvp_dimensions.world.Structures.NONE
+				: new justfatlard.pvp_dimensions.world.Structures(preset.structures, preset.structureList, arena.createdAt * 31L + arena.plot),
 			!preset.roofed(),
 			saved || preset.shape != Preset.Shape.MAZE ? null : maze(arena, preset));
 	}

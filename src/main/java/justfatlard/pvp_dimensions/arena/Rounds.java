@@ -235,6 +235,8 @@ public final class Rounds {
 
 		// The per-arena tallies these keep on the side, so the new round is not measured against
 		// the last one's readings.
+		// The pieces come up first, the ground under them as it was, for this round's to go down afresh.
+		Layout.clear(level, arena);
 		Goals.forget(arena);
 		Weather.forget(arena);
 		Traps.forget(arena);

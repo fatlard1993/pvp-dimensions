@@ -9,6 +9,9 @@ What another mod can bring to the arenas, from the least to the most. Everything
 | A demo that reacts | `DemoHook`, under the `pvp-dimensions-demo` entrypoint | yes |
 | A rule for any arena | `ArenaRule`, under `pvp-dimensions-rule` | yes |
 | A whole game | `ArenaGame`, under `pvp-dimensions-game`, with a starting preset in its resources | yes |
+| Ground to play on | a saved terrain folder in `pvp-dimensions/ground/<name>/` in its resources | no |
+| Ground it shapes | `ArenaGround`, under `pvp-dimensions-ground` | yes |
+| Its worldgen structures | nothing: any structure the server has can be chosen under "Villages and ruins" | no |
 | Taking a player out | Pandorical's `visits().leave(player, OUTRANKED)` | yes |
 
 Demos are in [Demos](demos.md) and the mod's DEVELOPMENT.md; the rest is here.
@@ -39,7 +42,14 @@ An `ArenaRule` is layered onto an arena whatever its game: a preset turns it on 
 | `left` | a player is out, their own things already back |
 | `useBlock` | a player right-clicks a block in the arena; anything but PASS answers the click |
 | `protects` | whether a block is kept from being broken, by a player or by a blast |
+| `died` | a player inside died, already counted, with who gets the kill or null |
+| `mobDied` | a mob on the ground died, the arena's own or any other, with who gets the kill or null |
+| `chat` | a player inside says something; true keeps it from being heard, a guess the others must not see |
 | `end` | the arena is ending, by a win, by time or by its host |
+
+### Settings of its own
+
+A rule or game lists settings from `settings()`: a `Setting.Toggle`, `Setting.Number` or `Setting.Choice`, each with a key namespaced by the mod (`mymod:rise_every`), a label, a line of help and a default. The editor shows them on the Game tab while the rule is on or the game chosen, the chat menus and `/pvp preset set` offer them like any built-in setting, and the preset file keeps them under `settings`. In play, `run.toggle(setting)`, `run.number(setting)` and `run.choice(setting)` read this arena's value, the default where the preset says nothing.
 
 Everything runs on the server thread. A rule or game that throws is logged and stepped over; the arena goes on.
 
@@ -77,10 +87,22 @@ A game whose `levels()` is more than nought is also played alone, by anyone, wha
 | `end` | over, with no winner |
 | `solved`, `solve` | how many levels of this game a player has solved, kept across visits |
 | `guide` | someone to stand in the arena and talk: one of Pandorical's NPCs, drawn as a mob where given one |
+| `place` | room on the ground for something it builds: the free square nearest where it asks, clear of every base, board, structure and other mod's piece, its land levelled and open water left as water, and put back between rounds |
+| `toggle`, `number`, `choice` | this arena's value of one of its own settings |
 
 A guide `say`s to one player at a time, on Pandorical's dialog with a button for each choice, or in chat with a button for each for a player without Pandorical's screens; either way the choice comes back to the game. It goes when the arena ends or the server stops, so a game that stands one keeps checking `here()` and stands a new one when it is gone.
 
 A game keeps what it knows between seconds by `run.id()`. What it keeps in memory is gone after a restart; the arena, its ground and `data` are not, so a game reads itself back from those the first time it is asked about a run it has not seen.
+
+## Ground
+
+Everything put on an arena's ground stands on a square of its own: the team bases, the flag bases, every board, the hill and the finish, the golf cups, the jail, the ways out, the wall down the middle, worldgen's structures, and any piece another mod's game asks for with `place`. A piece asks for the spot it would like and gets the nearest square nothing else holds, so two never stand one through the other, and between rounds each comes up with the ground under it put back.
+
+A mod brings ground three ways:
+
+- **Saved ground.** Stand in an arena, `/pvp terrain save <name>`, and copy the folder it writes (`<world>/pvp-dimensions/terrain/<name>/`) into the mod's resources as `pvp-dimensions/ground/<name>/`. Every server with the mod then offers it among the saved terrains as `<modid>-<name>`, and puts the newer copy in place when the mod updates. A game's starting preset names its own ground by the folder's name alone (`"source": "saved", "saved": "<name>"`).
+- **Shaped ground.** An `ArenaGround` works on the ground once it is made, a slice a tick, before anyone is let in: chosen under "Shaped by" on the Arena tab. One that says `onNothing()` starts from an empty plot at the height flat ground stands.
+- **Structures.** "Villages and ruins" lists every structure the server knows, other mods' included. Scattered, worldgen spaces them as it always does, which on a few chunks of ground is often none; placed, each one chosen stands on the ground once, whatever the biome. A preset names them by id or `#tag` in `structure_list`.
 
 ## The example
 

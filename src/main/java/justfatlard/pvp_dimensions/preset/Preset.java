@@ -342,7 +342,12 @@ public final class Preset {
 	public List<Layer> layers = new ArrayList<>(List.of(
 		new Layer("minecraft:grass_block", 5), new Layer("minecraft:dirt", 20), new Layer("minecraft:stone", 75)));
 	public Bedrock bedrock = Bedrock.BOTTOM;
-	public boolean structures = false;
+	/** Worldgen's structures on generated ground: none, scattered as worldgen spaces them, or each chosen one placed. */
+	public justfatlard.pvp_dimensions.world.Structures.Mode structures = justfatlard.pvp_dimensions.world.Structures.Mode.OFF;
+	/** Another mod's ground that works on the arena's ground once it is made, by id; empty for none. */
+	public String shaper = "";
+	/** Which structures, by id or {@code #tag}; scattering with none named scatters whatever fits the biome. */
+	public List<String> structureList = new ArrayList<>();
 	public boolean flatFeatures = true;
 	public int divisions = 1;
 	public DivisionShape divisionShape = DivisionShape.PIE;

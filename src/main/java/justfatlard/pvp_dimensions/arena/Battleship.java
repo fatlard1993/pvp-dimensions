@@ -170,8 +170,11 @@ public final class Battleship {
 		arena.bases.clear();
 		BlockPos[] waters = new BlockPos[2];
 		BlockPos[] fleets = new BlockPos[2];
+		// The wall holds its strip first, so neither station is built through it.
+		Boards.wall(level, arena);
 		for (int team = 0; team < 2; team++) {
-			BlockPos middle = stationMiddle(level, arena, team);
+			BlockPos asked = stationMiddle(level, arena, team);
+			BlockPos middle = Builds.claim(level, arena, "battleship", asked, 0, 0, SIZE + 3, 3, asked.getY());
 			waters[team] = middle.offset(-SIZE / 2, 0, -SIZE - APART / 2);
 			fleets[team] = middle.offset(-SIZE / 2, 0, APART / 2);
 		}
@@ -180,7 +183,6 @@ public final class Battleship {
 		Game game = new Game(DRAW.nextInt(2));
 		games.put(arena.id, game);
 		for (int team = 0; team < 2; team++) build(level, arena, game, team);
-		Boards.wall(level, arena);
 		Arenas.tellInside(server, arena, "Lay your fleet: right-click your fleet grid to place each ship, biggest first."
 			+ " Click a ship's first square to turn it, any other square to pick it up. Ring your bell when you're ready");
 	}
@@ -209,7 +211,6 @@ public final class Battleship {
 	private static void build(ServerLevel level, Arena arena, Game game, int team) {
 		BlockPos waters = arena.bases.get(team);
 		BlockPos fleet = arena.bases.get(2 + team);
-		Builds.yard(level, waters.getX() + SIZE / 2, waters.getY(), waters.getZ() + SIZE + APART / 2, SIZE + 3, 3);
 		BlockState rim = Terrain.block(TeamColors.of(team).concrete(), Blocks.STONE.defaultBlockState());
 		for (BlockPos corner : new BlockPos[] {waters, fleet}) {
 			for (int x = -2; x <= SIZE + 1; x++) {
@@ -496,7 +497,11 @@ public final class Battleship {
 			arena.scores.clear();
 			game = new Game(0);
 			games.put(arena.id, game);
-			for (int team = 0; team < 2; team++) build(level, arena, game, team);
+			for (int team = 0; team < 2; team++) {
+				BlockPos waters = arena.bases.get(team);
+				Builds.yard(level, waters.getX() + SIZE / 2, waters.getY(), waters.getZ() + SIZE + APART / 2, SIZE + 3, 3);
+				build(level, arena, game, team);
+			}
 			Arenas.tellInside(server, arena, "The fleets were lost in the fog; lay them out again, and ring your bell");
 			return;
 		}

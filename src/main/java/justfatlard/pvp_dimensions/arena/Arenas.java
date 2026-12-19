@@ -636,8 +636,9 @@ public final class Arenas {
 			}
 			if (!arena.preset.waitingRoom) goLive(server, arena);
 		};
-		if (arena.preset.source == Preset.Source.SAVED) SavedTerrains.paste(level, arena.footprint(), arena.preset.saved, open);
-		else open.run();
+		Runnable shaped = () -> Games.shape(server, arena, open);
+		if (arena.preset.source == Preset.Source.SAVED) SavedTerrains.paste(level, arena.footprint(), arena.preset.saved, shaped);
+		else shaped.run();
 	}
 
 	/** The fight begins: the waiting room comes down, everyone is set down on the ground and handed their kit. */
@@ -656,6 +657,7 @@ public final class Arenas {
 			if (player == null || member.watching) continue;
 			if (arena.preset.teamsOn() && member.team < 0) Teams.put(player, arena, member, Teams.smallest(arena));
 		}
+		Layout.structures(level, arena);
 		TeamBases.build(level, arena);
 		Goals.begin(server, level, arena);
 		Waves.begin(arena, now);
@@ -930,6 +932,7 @@ public final class Arenas {
 		String scores = scores(arena);
 		tellInside(server, arena, arena.title() + " is over: " + why + "." + (scores.isEmpty() ? "" : " " + scores));
 		arena.phase = Arena.Phase.ENDED;
+		Layout.forget(arena);
 		waiting.remove(arena.id);
 		Asks.closed(server, arena);
 		Fees.settle(arena);
