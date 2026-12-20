@@ -46,7 +46,7 @@ public final class CopsRobbersPlays implements FabricClientGameTest {
 
 			BlockPos door = server.computeOnServer(s -> CopsRobbers.doorOf(arena(s)));
 			Tables.look(context, server, connection, Vec3.atBottomCenterOf(away(server, door, 7)), Vec3.atCenterOf(door).add(0, 1, 0));
-			Tables.shoot(context, "cops-and-robbers");
+			Tables.picture(context, connection, "cops-and-robbers");
 
 			server.runOnServer(s -> {
 				Arena arena = arena(s);

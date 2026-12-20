@@ -2,6 +2,7 @@ package justfatlard.pvp_dimensions.gametest;
 
 import java.util.List;
 import java.util.function.Consumer;
+import justfatlard.pandorical.gametest.Pictures;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
 import justfatlard.pvp_dimensions.preset.Kinds;
@@ -72,6 +73,24 @@ final class Tables {
 
 	static void shoot(ClientGameTestContext context, String name) {
 		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720).disableCounterPrefix());
+	}
+
+	/**
+	 * A frame as {@link #shoot} takes, and with {@code -Ppictures} the docs' picture of it too, with
+	 * nothing drawn over the board: no HUD, hand, chat or toasts.
+	 */
+	static void picture(ClientGameTestContext context, TestServerConnection connection, String name) {
+		shoot(context, name);
+		if (!Pictures.wanted()) return;
+		boolean hidden = context.computeOnClient(client -> client.gui.hud.isHidden());
+		context.runOnClient(client -> {
+			if (!hidden) client.gui.hud.toggle();
+			client.gui.toastManager().clear();
+		});
+		Pictures.frame(context, connection, name);
+		context.runOnClient(client -> {
+			if (client.gui.hud.isHidden() != hidden) client.gui.hud.toggle();
+		});
 	}
 
 	static void check(boolean ok, String complaint) {

@@ -65,7 +65,7 @@ public final class ConnectFourPlays implements FabricClientGameTest {
 			drop(server, 2);
 			drop(server, 3);
 			context.waitTicks(5);
-			Tables.shoot(context, "connect-four");
+			Tables.picture(context, connection, "connect-four");
 			server.runOnServer(s -> {
 				Arena arena = arena(s);
 				ServerLevel level = Arenas.level(s, arena);

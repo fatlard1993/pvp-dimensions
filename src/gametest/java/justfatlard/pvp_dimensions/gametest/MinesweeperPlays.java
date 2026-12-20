@@ -76,7 +76,7 @@ public final class MinesweeperPlays implements FabricClientGameTest {
 				check(!Minesweeper.blown(arena, team[0]), "a flagged mine went off");
 			});
 			context.waitTicks(3);
-			Tables.shoot(context, "minesweeper");
+			Tables.picture(context, connection, "minesweeper");
 
 			// A mine, uncovered: the field goes up, and a new one comes.
 			server.runOnServer(s -> {

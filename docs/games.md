@@ -19,3 +19,20 @@ Every preset is one of these, in families, and no two are the same game with a s
   Lava Walker adds no game of its own but a setting any arena can turn on: **[The floor is lava](https://github.com/fatlard1993/lava-walker#the-floor-is-lava)**, with lava rising through the ground a block at a time.
 
 Each starts with the settings that make that game work together, and several come with a moment or two already paying: a double kill, a capture, a flawless wave. All of it stays editable.
+
+## A few of the tables
+
+<table>
+<tr>
+<td><img src="../screenshots/guess-who.jpg" alt="Guess who: a red gallery of suspects, an axolotl, a warden, a piglin, an ender pearl and more on their squares, with the team's bell and a gold pedestal in front"></td>
+<td><img src="../screenshots/connect-four.jpg" alt="Connect four: the glass frame from above, seven channels of six, with red cubes dropped in the bottom rows"></td>
+</tr>
+<tr>
+<td><img src="../screenshots/minesweeper.jpg" alt="Minesweeper: a field of green squares in a red border, a patch in the middle uncovered with its numbers showing"></td>
+<td><img src="../screenshots/memory.jpg" alt="Memory: rows of cards face down on a dark board, one turned over"></td>
+</tr>
+<tr>
+<td><img src="../screenshots/bowling-pins.jpg" alt="Bowling: the pins at the end of a lane, each two white cubes stacked"></td>
+<td><img src="../screenshots/cops-and-robbers.jpg" alt="Cops and robbers: the jail, a stone brick wall with iron bars either side of an iron door, standing on open grass"></td>
+</tr>
+</table>

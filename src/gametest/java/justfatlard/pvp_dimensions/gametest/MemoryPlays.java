@@ -58,7 +58,7 @@ public final class MemoryPlays implements FabricClientGameTest {
 				check(!Tables.click(player, level, Memory.cardPos(arena, third)).consumesAction(), "a third card turned while two were up");
 			});
 			context.waitTicks(3);
-			Tables.shoot(context, "memory");
+			Tables.picture(context, connection, "memory");
 			server.waitFor(s -> !Memory.isUp(arena(s), odd[0]) && !Memory.isUp(arena(s), odd[1]), 200);
 
 			server.runOnServer(s -> {

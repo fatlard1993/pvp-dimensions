@@ -43,7 +43,7 @@ public final class GuessWhoPlays implements FabricClientGameTest {
 			server.runOnServer(s -> team[0] = arena(s).member(connection.getServerPlayer().getUUID()).team);
 			BlockPos corner = server.computeOnServer(s -> arena(s).bases.get(team[0]));
 			Tables.look(context, server, connection, Vec3.atBottomCenterOf(corner).add(6, 0, -5), Vec3.atCenterOf(corner).add(6, 0, 8));
-			Tables.shoot(context, "guess-who");
+			Tables.picture(context, connection, "guess-who");
 			// A few seconds on, it is hidden again.
 			server.waitFor(s -> !GuessWho.shown(arena(s), team[0]), 200);
 			server.runOnServer(s -> check(Tables.block(Arenas.level(s, arena(s)), GuessWho.pedestalOf(arena(s), team[0]).above()).equals("air")

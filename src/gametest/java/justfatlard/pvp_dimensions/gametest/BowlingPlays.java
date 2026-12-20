@@ -54,7 +54,7 @@ public final class BowlingPlays implements FabricClientGameTest {
 			});
 			// Up close to the rack: ten pins, each a head on a foot.
 			Tables.look(context, server, connection, Vec3.atBottomCenterOf(foul[0]).add(10, 0, 3), Vec3.atCenterOf(foul[0]).add(16.5, 0.5, 0));
-			Tables.shoot(context, "bowling-pins");
+			Tables.picture(context, connection, "bowling-pins");
 						Vec3 behind = Vec3.atBottomCenterOf(foul[0]).add(-4, 0, 0);
 			Tables.look(context, server, connection, behind, Vec3.atCenterOf(foul[0]).add(16, 0, 0));
 

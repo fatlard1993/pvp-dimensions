@@ -195,6 +195,14 @@ build while the server runs replaces jars it is still reading classes from.
 `fabric.mod.json`: the ball and board games played through, the demos, saved ground, going home. The
 setup is Pandorical's shared `gametest.gradle`.
 
+Each table game's test leaves a frame of its board in the run folder (`Tables.shoot`). Six of
+them, guess who, connect four, minesweeper, memory, bowling's pins and cops and robbers' jail,
+are also the pictures on the games page (`Tables.picture`): with `-Ppictures -Ptest.level=full`
+they are written to `screenshots/` with no HUD, hand or toasts, then cut with `mc-shots`:
+guess-who `0,120,1920,1080`, connect-four `160,0,1760,960`, minesweeper `0,240,1920,1080`,
+memory `0,240,1920,1000`, bowling-pins `200,120,1920,1080`, cops-and-robbers `0,120,1920,1080`.
+The README's `arena` is Showcase's.
+
 ## Art
 
 `generate_icon.py` cuts the icon out of the vanilla jar: two swords crossed in front of a lit
