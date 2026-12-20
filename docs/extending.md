@@ -63,6 +63,7 @@ An `ArenaGame` is a rule that is also what the arena is played for. It is offere
 - `status`: the player's line in the corner scoreboard, or above the hotbar without Pandorical.
 - `timeUp`: the time ran out with nobody having won. Crown somebody and say true, or say false to end with no clear winner.
 - `icon`, `name`: how the menus show it.
+- `hidesNames`: true for a game where who's who is the point. Names over heads are hidden in its arenas whatever the preset says.
 
 A preset plays it with `"goal": "game"` and `"game": "<its id>"`. On a server without the game's mod, the preset reads as lasting till time's up, and since its id names the mod, the preset list shows what it needs and keeps it from being started.
 

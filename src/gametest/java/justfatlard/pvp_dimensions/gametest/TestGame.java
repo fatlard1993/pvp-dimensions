@@ -64,6 +64,11 @@ public final class TestGame implements ArenaGame {
 	}
 
 	@Override
+	public boolean hidesNames() {
+		return true;
+	}
+
+	@Override
 	public String icon() {
 		return "minecraft:gold_block";
 	}

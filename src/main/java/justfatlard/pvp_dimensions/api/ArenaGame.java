@@ -23,6 +23,14 @@ import org.jspecify.annotations.Nullable;
 public interface ArenaGame extends ArenaRule {
 	String ENTRYPOINT = "pvp-dimensions-game";
 
+	/**
+	 * Whether names over heads are hidden in its arenas whatever the preset says, for a game where
+	 * who's who is the point.
+	 */
+	default boolean hidesNames() {
+		return false;
+	}
+
 	/** The item it is shown with in the menus. */
 	String icon();
 

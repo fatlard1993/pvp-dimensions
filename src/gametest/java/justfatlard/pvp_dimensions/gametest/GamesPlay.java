@@ -112,6 +112,9 @@ public final class GamesPlay implements FabricClientGameTest {
 				player.level().setBlockAndUpdate(mine, Blocks.GOLD_BLOCK.defaultBlockState());
 				check(Goals.protectedBlock(arena, mine, player), "a block the game set where a player's was broken is still taken for theirs");
 				player.level().setBlockAndUpdate(mine, Blocks.AIR.defaultBlockState());
+				var hiding = player.level().getServer().getScoreboard().getPlayersTeam(player.getScoreboardName());
+				check(hiding != null && hiding.getNameTagVisibility() == net.minecraft.world.scores.Team.Visibility.NEVER,
+					"a game that hides names left them over heads alone: " + (hiding == null ? "on no team" : hiding.getNameTagVisibility()));
 				check(TestGame.dock != null, "no room was found for a piece on the pond");
 				for (int dx = -TestGame.DOCK; dx <= TestGame.DOCK; dx++) {
 					for (int dz = -TestGame.DOCK; dz <= TestGame.DOCK; dz++) {
@@ -257,6 +260,9 @@ public final class GamesPlay implements FabricClientGameTest {
 			long held = Layout.areas(arena).stream().filter(area -> area.owner().equals("hill")).count();
 			Layout.Area hill = Layout.find(arena, "hill");
 			check(held == 1 && hill != null && hill.contains(arena.marker), "the hill holds " + held + " spots, not the one it moved to at " + arena.marker);
+			var side = s.getScoreboard().getPlayersTeam(player.getScoreboardName());
+			check(side != null && side.getNameTagVisibility() == net.minecraft.world.scores.Team.Visibility.NEVER,
+				"a game that hides names left them over teams' heads: " + (side == null ? "on no team" : side.getNameTagVisibility()));
 			Arenas.end(s, arena, "the test is over");
 		});
 		server.waitFor(s -> Arenas.running(s).isEmpty(), 400);

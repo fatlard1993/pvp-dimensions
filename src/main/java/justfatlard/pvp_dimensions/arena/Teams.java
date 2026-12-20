@@ -1,5 +1,6 @@
 package justfatlard.pvp_dimensions.arena;
 
+import justfatlard.pvp_dimensions.api.ArenaGame;
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.preset.TeamColors;
 import net.minecraft.core.component.DataComponents;
@@ -46,7 +47,13 @@ public final class Teams {
 
 	/** Whether a free-for-all arena keeps its players on the one team that hides their names. */
 	private static boolean hidesFreeForAll(Arena arena) {
-		return !arena.preset.teamsOn() && arena.preset.nameTags != Preset.NameTags.SHOWN;
+		return !arena.preset.teamsOn() && nameTags(arena) != Preset.NameTags.SHOWN;
+	}
+
+	/** The preset's say over names over heads, unless the arena's game hides them whatever it says. */
+	private static Preset.NameTags nameTags(Arena arena) {
+		ArenaGame game = Games.gameOf(arena);
+		return game != null && game.hidesNames() ? Preset.NameTags.HIDDEN : arena.preset.nameTags;
 	}
 
 	public static void create(MinecraftServer server, Arena arena) {
@@ -68,7 +75,7 @@ public final class Teams {
 			horde.setSeeFriendlyInvisibles(true);
 		}
 		if (!arena.preset.teamsOn()) return;
-		Team.Visibility names = switch (arena.preset.nameTags) {
+		Team.Visibility names = switch (nameTags(arena)) {
 			case SHOWN -> Team.Visibility.ALWAYS;
 			case TEAMMATES -> Team.Visibility.HIDE_FOR_OTHER_TEAMS;
 			case HIDDEN -> Team.Visibility.NEVER;
