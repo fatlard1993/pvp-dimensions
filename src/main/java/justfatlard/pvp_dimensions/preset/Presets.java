@@ -688,6 +688,7 @@ public final class Presets {
 				if (entry.getValue().isJsonPrimitive()) p.settings.put(entry.getKey(), entry.getValue().getAsString());
 			}
 		}
+		if (justfatlard.pvp_dimensions.rules.FloorIsLava.carryOver(p) && registries != null) justfatlard.pvp_dimensions.rules.FloorIsLava.shoe(p, registries);
 		integer(json, "kill_target", v -> p.killTarget = Math.max(0, v));
 		integer(json, "rounds", v -> p.rounds = Math.max(1, v));
 		integer(json, "hit_target", v -> p.hitTarget = Math.max(0, v));

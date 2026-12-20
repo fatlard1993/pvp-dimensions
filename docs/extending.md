@@ -32,7 +32,7 @@ An id is the declaring mod's own: `<mod id>:<name>`. One in another namespace, o
 
 ## Rules
 
-An `ArenaRule` is layered onto an arena whatever its game: a preset turns it on by id in its `rules` list, and the editor shows each rule on the server as a switch on the Game tab, with its `about` as the help. It hears the arena's moments, each with the arena's `GameRun`:
+An `ArenaRule` is layered onto an arena whatever its game: a preset turns it on by id in its `rules` list, and the editor shows each rule on the server as a switch on the Game tab, with its `about` as the help. It hears the arena's moments, each with the arena's `GameRun`. PvP Dimensions brings one of its own the same way, **The floor is lava** (`justfatlard.pvp_dimensions.rules.FloorIsLava`), a short example to read:
 
 | Method | When |
 |---|---|

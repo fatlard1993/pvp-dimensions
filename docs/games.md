@@ -16,7 +16,7 @@ Every preset is one of these, in families, and no two are the same game with a s
   - **[Fleet battle](https://github.com/fatlard1993/big-boats/blob/main/docs/fleet-battle.md)** (Big Boats): a ship a team at either end of an open sea, and a fight to the last helm.
   - **[Draw and guess](https://github.com/fatlard1993/mc-paint/blob/main/docs/draw-and-guess.md)** (MC Paint): one paints a secret word on an easel, and the rest guess it in chat.
 
-  Lava Walker adds no game of its own but a setting any arena can turn on: **[The floor is lava](https://github.com/fatlard1993/lava-walker#the-floor-is-lava)**, with lava rising through the ground a block at a time.
+  Lava Walker adds no game of its own, but its boots are the way to walk the arena's own rule **The floor is lava**, where lava rises through the ground a block at a time: put a pair with the enchantment in the starting kit.
 
 Each starts with the settings that make that game work together, and several come with a moment or two already paying: a double kill, a capture, a flawless wave. All of it stays editable.
 

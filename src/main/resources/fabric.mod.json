@@ -17,6 +17,9 @@
   "entrypoints": {
     "main": [
       "justfatlard.pvp_dimensions.PvpDimensions"
+    ],
+    "pvp-dimensions-rule": [
+      "justfatlard.pvp_dimensions.rules.FloorIsLava"
     ]
   },
   "mixins": [

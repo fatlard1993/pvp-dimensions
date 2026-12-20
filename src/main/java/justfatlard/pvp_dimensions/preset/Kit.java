@@ -31,7 +31,7 @@ public final class Kit {
 	public static final Codec<Kit> CODEC = Slot.CODEC.listOf().xmap(Kit::fromSlots, Kit::toSlots);
 
 	private static final int HELD = 0;
-	private static final int FEET = 36;
+	public static final int FEET = 36;
 	private static final int LEGS = 37;
 	private static final int CHEST = 38;
 	private static final int HEAD = 39;
@@ -57,6 +57,11 @@ public final class Kit {
 		Kit kit = new Kit();
 		kit.put(HELD, "minecraft:stone_sword", 1);
 		return kit;
+	}
+
+	/** This stack in this slot, in place of whatever was there. */
+	public void put(int slot, ItemStack stack) {
+		slots.put(slot, stack);
 	}
 
 	private void put(int slot, String id, int count) {
