@@ -36,7 +36,8 @@ public final class Shaper {
 				int surface = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, localX, localZ) - 1;
 				int hangs = terrain.islands() != null ? terrain.islands().depthAt(x, z) : 0;
 				if (hangs < 0) {
-					int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) - 1;
+					// The heightmap can stand a block short of the flat ground's top this early, which would leave its top layer over the void.
+					int top = Math.max(chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) - 1, terrain.islands().topY());
 					for (int y = minY; y <= top; y++) set(chunk, pos.set(x, y, z), AIR);
 					continue;
 				}
