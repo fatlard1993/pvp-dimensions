@@ -30,6 +30,14 @@ public final class TestGame implements ArenaGame {
 	static final int DOCK = 2;
 	static @Nullable BlockPos dock;
 	static final java.util.List<String> heard = new java.util.ArrayList<>();
+	/** What the game knew of its teams as it began, before anyone was set down. */
+	static int teams;
+	static final java.util.List<String> teamNames = new java.util.ArrayList<>();
+	static final java.util.List<BlockPos> starts = new java.util.ArrayList<>();
+	static int secondsLeft;
+	/** An entity no hit lands on. */
+	static final String UNTOUCHABLE = "pvp-dimensions-gametest.untouchable";
+	static int respawned;
 	static final justfatlard.pvp_dimensions.api.Setting.Number PAD = new justfatlard.pvp_dimensions.api.Setting.Number(
 		"pvp-dimensions-gametest:pad", "Pad reach", "How far a test pad reaches", 2, 1, 4, 1, "blocks");
 
@@ -74,6 +82,14 @@ public final class TestGame implements ArenaGame {
 	public void begin(GameRun run) {
 		begun++;
 		firstLevel = run.firstLevel();
+		teams = run.teams();
+		teamNames.clear();
+		starts.clear();
+		for (int team = 0; team < teams; team++) {
+			teamNames.add(run.teamName(team));
+			starts.add(run.start(team));
+		}
+		secondsLeft = run.secondsLeft();
 		gold = run.center().above(3);
 		run.level().setBlockAndUpdate(gold, Blocks.GOLD_BLOCK.defaultBlockState());
 		guide = run.guide("Tester", "minecraft:villager", run.center().east(2), 0F, player -> {});
@@ -106,6 +122,16 @@ public final class TestGame implements ArenaGame {
 	@Override
 	public InteractionResult useBlock(GameRun run, ServerPlayer player, BlockPos pos, InteractionHand hand) {
 		return pos.equals(gold) ? InteractionResult.FAIL : InteractionResult.PASS;
+	}
+
+	@Override
+	public InteractionResult hit(GameRun run, ServerPlayer attacker, net.minecraft.world.entity.Entity target) {
+		return target.entityTags().contains(UNTOUCHABLE) ? InteractionResult.FAIL : InteractionResult.PASS;
+	}
+
+	@Override
+	public void respawned(GameRun run, ServerPlayer player) {
+		respawned++;
 	}
 
 	@Override

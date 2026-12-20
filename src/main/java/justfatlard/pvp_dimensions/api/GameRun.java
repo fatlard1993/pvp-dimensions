@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -14,6 +15,14 @@ import org.jspecify.annotations.Nullable;
  * remembers and guides the way the built-in ones do.
  */
 public interface GameRun {
+	/**
+	 * The arena this player is playing in, as the game sees it, or null for a player in none: for a
+	 * game's own listeners on events the arena does not pass on.
+	 */
+	static @Nullable GameRun of(ServerPlayer player) {
+		return justfatlard.pvp_dimensions.arena.Games.runOf(player);
+	}
+
 	/** The arena's own id, the same for its whole life and different from every other arena's. */
 	String id();
 
@@ -40,6 +49,26 @@ public interface GameRun {
 	/** The player's team, from 0, or -1 without teams. */
 	int team(ServerPlayer player);
 
+	/** How many teams it is played in, everyone already on one by {@link ArenaRule#begin}; 0 without teams. */
+	int teams();
+
+	/** What a team is called: its colour, "Red", or the name the preset gives it. */
+	String teamName(int team);
+
+	/**
+	 * A team's own spot on the ground, known by {@link ArenaRule#begin}, before anyone is set down:
+	 * its base where it has one, otherwise its point on a ring round the middle, the teams spaced
+	 * evenly about it. At the height of the ground there. Where players are set down is the
+	 * preset's choice, so a game that wants them at what it builds there takes them to it.
+	 */
+	BlockPos start(int team);
+
+	/**
+	 * Seconds left on the arena's clock, or -1 for an arena with no time limit. When it runs out
+	 * the game hears {@link ArenaGame#timeUp}.
+	 */
+	int secondsLeft();
+
 	/**
 	 * What the game keeps that has to outlast a restart: saved with the arena, as it is when the
 	 * world saves. Rules and games share it, so each keeps to keys of its own.
@@ -48,6 +77,18 @@ public interface GameRun {
 
 	/** Said to everyone inside. */
 	void tell(String words);
+
+	/** Across the middle of one player's screen for a couple of seconds, with a smaller line under it or null for none. */
+	void title(ServerPlayer player, String title, @Nullable String subtitle);
+
+	// --- Mobs ---
+
+	/**
+	 * A mob the game brings, kept on the ground. A monster the arena did not spawn, or the game did
+	 * not keep, is taken away as it loads: keep one before adding it to the level. Anything that is
+	 * not a monster is always let be.
+	 */
+	void keep(Entity mob);
 
 	// --- The ground ---
 
@@ -60,6 +101,16 @@ public interface GameRun {
 	 * height it stands on, or null where there is no room that size left.
 	 */
 	@Nullable BlockPos place(String name, int east, int south, int reach, int headroom, boolean guarded);
+
+	/** The middle of the piece {@link #place} gave this name, at the height it stands on, or null for none. */
+	@Nullable BlockPos placed(String name);
+
+	/**
+	 * The piece by this name taken up mid-round, its ground put back as it was and its room free
+	 * for something else, a piece that moves among them: it was going to be put back between
+	 * rounds anyway. Nothing happens for a name with no piece.
+	 */
+	void release(String name);
 
 	// --- Settings ---
 

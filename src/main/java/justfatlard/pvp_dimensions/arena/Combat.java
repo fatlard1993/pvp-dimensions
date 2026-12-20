@@ -124,6 +124,7 @@ public final class Combat {
 				Travel.equip(player, arena, false);
 				Powers.give(player, arena);
 				if (arena.preset.loadoutRepick) Loadouts.offer(player, arena);
+				Games.respawned(player, arena);
 			}
 			Borders.send(player, arena);
 			Fog.show(player, arena);

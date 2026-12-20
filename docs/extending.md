@@ -40,9 +40,11 @@ An `ArenaRule` is layered onto an arena whatever its game: a preset turns it on 
 | `tick` | once a second while the arena is live |
 | `joined` | a player is set down on the ground, as it begins or arriving after |
 | `left` | a player is out, their own things already back |
-| `useBlock` | a player right-clicks a block in the arena; anything but PASS answers the click |
+| `useBlock` | a player right-clicks a block in the arena; anything but PASS answers the click, and since placing a block is this click, FAIL keeps one from being placed |
+| `hit` | a player inside hits a mob, a player or any other entity, before it lands; anything but PASS answers it, and FAIL lands no blow |
 | `protects` | whether a block is kept from being broken, by a player or by a blast |
 | `died` | a player inside died, already counted, with who gets the kill or null |
+| `respawned` | a player who died is back on the ground, set down and kitted out again |
 | `mobDied` | a mob on the ground died, the arena's own or any other, with who gets the kill or null |
 | `chat` | a player inside says something; true keeps it from being heard, a guess the others must not see |
 | `end` | the arena is ending, by a win, by time or by its host |
@@ -79,18 +81,24 @@ A game whose `levels()` is more than nought is also played alone, by anyone, wha
 | | |
 |---|---|
 | `id`, `level`, `players`, `team` | which arena, its world, who is in it and on which side |
+| `teams`, `teamName`, `start` | how many teams, what each is called, and the middle of each team's own ground: all known by `begin`, before anyone is set down, so a game builds each team's piece there |
 | `center`, `at`, `width` | where its ground is: the middle at standing height, or a spot from the north-west corner |
 | `alone`, `firstLevel` | whether it is a game played alone, and the level it started at |
 | `data` | a compound saved with the arena, for whatever has to outlast a restart; rules and games share it, each to keys of its own |
-| `tell` | said to everyone inside |
+| `tell`, `title` | said to everyone inside; a title across one player's screen |
+| `secondsLeft` | the arena's clock, or -1 with no time limit; when it runs out the game hears `timeUp` |
+| `keep` | a mob the game brings, kept on the ground: a monster the arena did not spawn or the game did not keep is taken away as it loads, so keep one before adding it |
 | `winPlayer`, `winTeam`, `winTogether` | a win: the title, the prize and the pot, and a few seconds before the arena closes, as every built-in game wins |
 | `end` | over, with no winner |
 | `solved`, `solve` | how many levels of this game a player has solved, kept across visits |
 | `guide` | someone to stand in the arena and talk: one of Pandorical's NPCs, drawn as a mob where given one |
 | `place` | room on the ground for something it builds: the free square nearest where it asks, clear of every base, board, structure and other mod's piece, its land levelled and open water left as water, and put back between rounds |
+| `placed`, `release` | a piece found by its name; a piece taken up mid-round, its ground put back and its room free again, for something that moves |
 | `toggle`, `number`, `choice` | this arena's value of one of its own settings |
 
 A guide `say`s to one player at a time, on Pandorical's dialog with a button for each choice, or in chat with a button for each for a player without Pandorical's screens; either way the choice comes back to the game. It goes when the arena ends or the server stops, so a game that stands one keeps checking `here()` and stands a new one when it is gone.
+
+`GameRun.of(player)` is the run of the arena a player is playing in, for a game's own listeners on events the arena does not pass on.
 
 A game keeps what it knows between seconds by `run.id()`. What it keeps in memory is gone after a restart; the arena, its ground and `data` are not, so a game reads itself back from those the first time it is asked about a run it has not seen.
 

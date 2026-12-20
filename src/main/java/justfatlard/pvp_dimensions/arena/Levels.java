@@ -25,8 +25,11 @@ public final class Levels {
 		return player.getAttachedOrElse(SOLVED, Map.of()).getOrDefault(game, 0);
 	}
 
-	/** A level solved: counted only where it is the next one, so solving a later level by command skips nothing. */
-	static void solve(ServerPlayer player, String game, int level) {
+	/**
+	 * A level solved: counted only where it is the next one, so solving a later level by command
+	 * skips nothing. Public for a test to open a later level without playing the ones before it.
+	 */
+	public static void solve(ServerPlayer player, String game, int level) {
 		Map<String, Integer> now = new HashMap<>(player.getAttachedOrElse(SOLVED, Map.of()));
 		if (level != now.getOrDefault(game, 0) + 1) return;
 		now.put(game, level);

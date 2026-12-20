@@ -413,16 +413,48 @@ public final class Games {
 		for (ArenaRule part : partsOf(arena)) call(part, "died", () -> part.died(run(server, arena), victim, killer));
 	}
 
+	/** A part's answer to a hit by a player inside a live arena: anything but PASS stops it there. */
+	public static InteractionResult hit(ServerPlayer attacker, net.minecraft.world.entity.Entity target) {
+		Arena arena = live(attacker);
+		if (arena == null) return InteractionResult.PASS;
+		for (ArenaRule part : partsOf(arena)) {
+			InteractionResult[] result = {InteractionResult.PASS};
+			call(part, "hit", () -> result[0] = part.hit(run(attacker.level().getServer(), arena), attacker, target));
+			if (result[0] != InteractionResult.PASS) return result[0];
+		}
+		return InteractionResult.PASS;
+	}
+
+	static void respawned(ServerPlayer player, Arena arena) {
+		MinecraftServer server = player.level().getServer();
+		for (ArenaRule part : partsOf(arena)) call(part, "respawned", () -> part.respawned(run(server, arena), player));
+	}
+
+	/** The run of the arena this player is playing in, or null for one who is in none, or only watching. */
+	public static @Nullable GameRun runOf(ServerPlayer player) {
+		Arena arena = Arenas.of(player);
+		if (arena == null || arena.phase == Arena.Phase.ENDED) return null;
+		Arena.Member member = arena.member(player.getUUID());
+		if (member == null || member.watching) return null;
+		return run(player.level().getServer(), arena);
+	}
+
+	/** The arena this player is in, live and on its ground, and playing rather than watching; or null. */
+	private static @Nullable Arena live(ServerPlayer player) {
+		Arena arena = Arenas.of(player);
+		if (arena == null || arena.phase != Arena.Phase.LIVE || !player.level().dimension().equals(arena.dimension)) return null;
+		Arena.Member member = arena.member(player.getUUID());
+		return member == null || !member.inside || member.watching ? null : arena;
+	}
+
 	static void mobDied(Arena arena, ServerLevel level, net.minecraft.world.entity.LivingEntity mob, @Nullable ServerPlayer killer) {
 		for (ArenaRule part : partsOf(arena)) call(part, "mobDied", () -> part.mobDied(run(level.getServer(), arena), mob, killer));
 	}
 
 	/** Whether a part took what the player said, so nobody else hears it. */
 	public static boolean chat(ServerPlayer player, String message) {
-		Arena arena = Arenas.of(player);
-		if (arena == null || arena.phase != Arena.Phase.LIVE || !player.level().dimension().equals(arena.dimension)) return false;
-		Arena.Member member = arena.member(player.getUUID());
-		if (member == null || !member.inside) return false;
+		Arena arena = live(player);
+		if (arena == null) return false;
 		for (ArenaRule part : partsOf(arena)) {
 			boolean[] taken = {false};
 			call(part, "chat", () -> taken[0] = part.chat(run(player.level().getServer(), arena), player, message));
@@ -575,6 +607,40 @@ public final class Games {
 		}
 
 		@Override
+		public int teams() {
+			return arena.preset.teamsOn() ? arena.preset.teams : 0;
+		}
+
+		@Override
+		public String teamName(int team) {
+			return Teams.teamName(arena, team);
+		}
+
+		@Override
+		public BlockPos start(int team) {
+			return Spawns.teamGround(level(), arena, team);
+		}
+
+		@Override
+		public int secondsLeft() {
+			if (arena.endsAt <= 0) return -1;
+			return (int) Math.max(0, (arena.endsAt - System.currentTimeMillis() + 999) / 1000);
+		}
+
+		@Override
+		public void title(ServerPlayer player, String title, @Nullable String subtitle) {
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 40, 10));
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+				subtitle == null ? Component.empty() : Component.literal(subtitle).withStyle(net.minecraft.ChatFormatting.YELLOW)));
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal(title)));
+		}
+
+		@Override
+		public void keep(net.minecraft.world.entity.Entity mob) {
+			mob.addTag(Mobs.OURS);
+		}
+
+		@Override
 		public CompoundTag data() {
 			Arenas.vault(server).touch();
 			return arena.gameData;
@@ -590,6 +656,17 @@ public final class Games {
 			BlockPos asked = at(east, 0, south);
 			Layout.Site site = Layout.claim(level(), arena, name, asked.getX(), asked.getZ(), reach, headroom, Layout.Levelling.LAND, guarded);
 			return site == null ? null : site.at();
+		}
+
+		@Override
+		public @Nullable BlockPos placed(String name) {
+			Layout.Area area = Layout.find(arena, name);
+			return area == null ? null : area.middle();
+		}
+
+		@Override
+		public void release(String name) {
+			Layout.release(level(), arena, name);
 		}
 
 		@Override

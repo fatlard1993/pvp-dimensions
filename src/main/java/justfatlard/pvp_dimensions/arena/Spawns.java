@@ -41,6 +41,32 @@ public final class Spawns {
 	}
 
 	/**
+	 * The middle of a team's own ground, the same every time it is asked: its base where it has
+	 * one, the first of its divisions on divided ground, or its point on the ring round the middle.
+	 * At the height of the ground there.
+	 */
+	public static BlockPos teamGround(ServerLevel level, Arena arena, int team) {
+		Footprint footprint = arena.footprint();
+		Terrain terrain = footprint.terrain();
+		int x = (int) Math.floor(footprint.centerX());
+		int z = (int) Math.floor(footprint.centerZ());
+		if (team >= 0 && team < arena.hearts.size()) {
+			BlockPos heart = arena.hearts.get(team);
+			x = heart.getX();
+			z = heart.getZ();
+		} else if (team >= 0 && terrain.divided() && team < terrain.parts()) {
+			int[] middle = terrain.partCenter(footprint, team);
+			x = middle[0];
+			z = middle[1];
+		} else if (team >= 0) {
+			double angle = arena.preset.ringAngle(team);
+			x = (int) (footprint.centerX() + Math.cos(angle) * footprint.width() * 0.32);
+			z = (int) (footprint.centerZ() + Math.sin(angle) * footprint.width() * 0.32);
+		}
+		return new BlockPos(x, Builds.ground(level, arena, x, z), z);
+	}
+
+	/**
 	 * A team's own ground: the divisions that are theirs when the arena is divided, or otherwise a
 	 * point on a ring round the middle, the teams spaced evenly about it.
 	 */

@@ -217,6 +217,9 @@ public class PvpDimensions implements ModInitializer {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
 			entity.entityTags().contains(justfatlard.pvp_dimensions.arena.Balls.TAG)
 				|| entity.entityTags().contains(justfatlard.pvp_dimensions.arena.ConnectFour.TAG) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// Other mods' games and rules hear a hit first, and may stop it.
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+			player instanceof ServerPlayer serverPlayer ? justfatlard.pvp_dimensions.arena.Games.hit(serverPlayer, entity) : InteractionResult.PASS);
 		// A hot potato is passed by hitting somebody, or by handing it over with a right-click.
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
 			player instanceof ServerPlayer serverPlayer && justfatlard.pvp_dimensions.arena.HotPotato.pass(serverPlayer, entity)

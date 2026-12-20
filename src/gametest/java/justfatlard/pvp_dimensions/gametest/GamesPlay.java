@@ -19,7 +19,20 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import java.util.List;
+import justfatlard.pvp_dimensions.api.GameRun;
+import justfatlard.pvp_dimensions.arena.Layout;
+import justfatlard.pvp_dimensions.arena.Markers;
+import justfatlard.pvp_dimensions.arena.Spawns;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +41,10 @@ import net.minecraft.world.InteractionResult;
  * Another mod's game and rule, through every seam the arena gives them: offered in the editor and
  * kept in the preset file, a missing game read as lasting till time's up, played alone a level at
  * a time with later levels shut until the one before is solved, and in the arena its beginning,
- * arrivals, seconds, scoreboard line, clicks, guide, solves, departures and end all heard.
+ * arrivals, seconds, scoreboard line, clicks, guide, pieces, solves, departures and end all heard.
+ * Then from a preset in two teams: its teams, starts and clock known as it begins, a hit it stops,
+ * a monster it keeps, a respawn, the hill holding only the spot it moved to, and a piece built on
+ * a step standing on the yard it is given.
  */
 public final class GamesPlay implements FabricClientGameTest {
 
@@ -91,6 +107,14 @@ public final class GamesPlay implements FabricClientGameTest {
 						check(under.getFluidState().is(FluidTags.WATER), "a piece asked for on water paved it: " + under + " under " + TestGame.dock.offset(dx, 0, dz));
 					}
 				}
+				GameRun run = GameRun.of(player);
+				check(run != null && run.id().equals(arena.id), "the player's run is not their arena's");
+				check(TestGame.dock.equals(run.placed("test_dock")), "the dock is not found by its name: " + run.placed("test_dock"));
+				run.release("test_pad");
+				check(run.placed("test_pad") == null, "a released piece is still found by its name");
+				check(!player.level().getBlockState(TestGame.pads[0]).is(Blocks.EMERALD_BLOCK), "a released piece's ground was not put back");
+				check(run.place("test_pad", arena.footprint().width() / 2 + 12, arena.footprint().width() / 2, TestGame.PAD.byDefault(), 3, true) != null,
+					"a released piece's room was not free again");
 				check(Games.chat(player, "guess a cat") && TestGame.heard.contains("guess a cat"), "the game did not take a guess said in chat");
 				check(!Games.chat(player, "hello"), "the game took chat it had no use for");
 				arena.preset.rules.add(TestRule.ID);
@@ -117,6 +141,106 @@ public final class GamesPlay implements FabricClientGameTest {
 				Travel.goHome(player, Arenas.of(player), Travel.Why.COMMAND);
 			});
 			server.waitFor(s -> Arenas.demos(s).isEmpty(), 200);
+
+			inTeams(context, server, connection);
 		}
+	}
+
+	/**
+	 * The game from a preset played in two teams: what it knows of them as it begins, the clock, a
+	 * hit it stops, a monster it keeps, a respawn, and the hill letting go of where it stood.
+	 */
+	private static void inTeams(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		server.runOnServer(s -> {
+			Preset preset = Games.kind(Games.game(TestGame.ID));
+			preset.waitingRoom = false;
+			preset.mode = Preset.Mode.TEAMS;
+			preset.teams = 2;
+			preset.pvp = false;
+			preset.lifeMinutes = 10;
+			Arenas.Pending pending = Arenas.start(s, connection.getServerPlayer(), "games-in-teams", preset,
+				new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, true), complaint -> {
+					throw new AssertionError("the arena would not start: " + complaint);
+				});
+			check(pending != null, "no arena");
+		});
+		server.waitFor(s -> {
+			Arena arena = Arenas.of(connection.getServerPlayer());
+			return arena != null && arena.phase == Arena.Phase.LIVE && connection.getServerPlayer().level().dimension().equals(arena.dimension);
+		}, 2400);
+
+		Entity[] zombies = new Entity[2];
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			Arena arena = Arenas.of(player);
+			check(TestGame.teams == 2, "the game began knowing of " + TestGame.teams + " teams");
+			check(TestGame.teamNames.size() == 2 && !TestGame.teamNames.get(0).equals(TestGame.teamNames.get(1)) && !TestGame.teamNames.get(0).isBlank(),
+				"the teams are called " + TestGame.teamNames);
+			BlockPos red = TestGame.starts.get(0);
+			BlockPos blue = TestGame.starts.get(1);
+			check(Math.max(Math.abs(red.getX() - blue.getX()), Math.abs(red.getZ() - blue.getZ())) > arena.footprint().width() / 4,
+				"the teams start on top of each other: " + TestGame.starts);
+			for (BlockPos start : TestGame.starts) {
+				check(Spawns.solid(player.level().getBlockState(start.below())) && !Spawns.solid(player.level().getBlockState(start)),
+					"a team's start is not on the ground: " + start + " on " + player.level().getBlockState(start.below()));
+			}
+			check(TestGame.secondsLeft > 9 * 60 && TestGame.secondsLeft <= 10 * 60, "the clock read " + TestGame.secondsLeft + " seconds as it began");
+
+			var untouchable = EntityTypes.VILLAGER.create(player.level(), EntitySpawnReason.COMMAND);
+			untouchable.addTag(TestGame.UNTOUCHABLE);
+			var attack = net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker();
+			check(attack.interact(player, player.level(), InteractionHand.MAIN_HAND, untouchable, null) == InteractionResult.FAIL,
+				"a hit the game stops was let land");
+			check(attack.interact(player, player.level(), InteractionHand.MAIN_HAND, EntityTypes.VILLAGER.create(player.level(), EntitySpawnReason.COMMAND), null)
+				== InteractionResult.PASS, "a hit the game has no say over was stopped");
+
+			GameRun run = GameRun.of(player);
+			for (int i = 0; i < zombies.length; i++) {
+				zombies[i] = EntityTypes.ZOMBIE.create(player.level(), EntitySpawnReason.SPAWNER);
+				zombies[i].setPos(Vec3.atBottomCenterOf(arena.footprint().center(arena.surfaceY)).add(i * 12, 2, 0));
+				if (i == 0) run.keep(zombies[i]);
+				player.level().addFreshEntity(zombies[i]);
+			}
+		});
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			check(!zombies[0].isRemoved(), "a monster the game kept was sent away: " + zombies[0].getRemovalReason());
+			check(zombies[1].isRemoved(), "a monster nobody kept stayed, so keeping one proves nothing");
+			zombies[0].discard();
+			ServerPlayer player = connection.getServerPlayer();
+			player.setGameMode(GameType.SURVIVAL);
+			player.kill(player.level());
+		});
+		server.waitFor(s -> connection.getServerPlayer().isDeadOrDying(), 100);
+		// Respawned as a player does, from the death screen.
+		context.runOnClient(client -> client.player.respawn());
+		server.waitFor(s -> connection.getServerPlayer().isAlive(), 200);
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			Arena arena = Arenas.of(player);
+			Arena.Member member = arena == null ? null : arena.member(player.getUUID());
+			check(TestGame.respawned == 1, "a respawn was heard " + TestGame.respawned + " times: back in " + player.level().dimension()
+				+ (arena == null ? ", in no arena" : ", the arena in " + arena.dimension + ", " + arena.phase)
+				+ (member == null ? ", no member" : member.out ? ", out" : ", still in")
+				+ (Visit.of(player) == null ? ", no visit" : ", visiting " + Visit.of(player).arena() + " (this is " + (arena == null ? "none" : arena.id) + ")"));
+		});
+
+		server.runOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			Arena arena = Arenas.of(player);
+			ServerLevel level = (ServerLevel) player.level();
+			String slope = justfatlard.pvp_dimensions.arena.Slopes.mouthOnAStep(level, arena);
+			check(slope == null, slope);
+			Markers.placeHill(level, arena, false);
+			BlockPos first = arena.marker;
+			for (int tries = 0; tries < 8 && arena.marker.distManhattan(first) < 10; tries++) Markers.placeHill(level, arena, true);
+			check(arena.marker.distManhattan(first) >= 10, "the hill would not move away from " + first);
+			long held = Layout.areas(arena).stream().filter(area -> area.owner().equals("hill")).count();
+			Layout.Area hill = Layout.find(arena, "hill");
+			check(held == 1 && hill != null && hill.contains(arena.marker), "the hill holds " + held + " spots, not the one it moved to at " + arena.marker);
+			Arenas.end(s, arena, "the test is over");
+		});
+		server.waitFor(s -> Arenas.running(s).isEmpty(), 400);
 	}
 }
