@@ -81,6 +81,14 @@ public interface GameRun {
 	/** Across the middle of one player's screen for a couple of seconds, with a smaller line under it or null for none. */
 	void title(ServerPlayer player, String title, @Nullable String subtitle);
 
+	/**
+	 * This player watches from now on, flying unseen, for the rest of their time in the arena, as
+	 * one out of lives does: {@link #players()} leaves them out and {@link GameRun#of} finds no run
+	 * for them. For a late arrival the game won't seat mid-round; a game that wants it of every late
+	 * arrival leaves it to the preset's own late-join setting instead.
+	 */
+	void watch(ServerPlayer player);
+
 	// --- Mobs ---
 
 	/**

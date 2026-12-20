@@ -263,6 +263,10 @@ public final class GamesPlay implements FabricClientGameTest {
 			var side = s.getScoreboard().getPlayersTeam(player.getScoreboardName());
 			check(side != null && side.getNameTagVisibility() == net.minecraft.world.scores.Team.Visibility.NEVER,
 				"a game that hides names left them over teams' heads: " + (side == null ? "on no team" : side.getNameTagVisibility()));
+			GameRun run = GameRun.of(player);
+			run.watch(player);
+			check(GameRun.of(player) == null && !run.players().contains(player) && player.gameMode() == net.minecraft.world.level.GameType.SPECTATOR,
+				"a player the game set watching is still playing: " + player.gameMode());
 			Arenas.end(s, arena, "the test is over");
 		});
 		server.waitFor(s -> Arenas.running(s).isEmpty(), 400);

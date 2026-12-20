@@ -88,6 +88,7 @@ A game whose `levels()` is more than nought is also played alone, by anyone, wha
 | `data` | a compound saved with the arena, for whatever has to outlast a restart; rules and games share it, each to keys of its own |
 | `tell`, `title` | said to everyone inside; a title across one player's screen |
 | `secondsLeft` | the arena's clock, or -1 with no time limit; when it runs out the game hears `timeUp` |
+| `watch` | a player set to watching for the rest of their time in the arena, as one out of lives is: for a late arrival the game won't seat mid-round |
 | `keep` | a mob the game brings, kept on the ground: a monster the arena did not spawn or the game did not keep is taken away as it loads, so keep one before adding it |
 | `winPlayer`, `winTeam`, `winTogether` | a win: the title, the prize and the pot, and a few seconds before the arena closes, as every built-in game wins |
 | `end` | over, with no winner |

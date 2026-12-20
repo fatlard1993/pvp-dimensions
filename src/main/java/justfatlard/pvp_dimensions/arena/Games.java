@@ -636,6 +636,16 @@ public final class Games {
 		}
 
 		@Override
+		public void watch(ServerPlayer player) {
+			Arena.Member member = arena.member(player.getUUID());
+			if (member == null || !member.inside || member.watching) return;
+			member.watching = true;
+			player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+			Say.to(player, "You're watching now. /pvp leave takes you home");
+			Arenas.vault(server).touch();
+		}
+
+		@Override
 		public void keep(net.minecraft.world.entity.Entity mob) {
 			mob.addTag(Mobs.OURS);
 		}
