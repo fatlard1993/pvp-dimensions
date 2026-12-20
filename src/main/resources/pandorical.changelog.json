@@ -5,6 +5,12 @@
   ],
   "group": "Together",
   "versions": {
+    "1.17.0": [
+      "Respawning in an arena always brings back your kit, powers, border and fog: depending on which mods were installed, it could be skipped.",
+      "An arena without PvP starts with Go! rather than Fight!.",
+      "The moving hill no longer leaves its old spots taken, and a piece asked for on a slope is set level with the ground around it.",
+      "Other mods' games know their teams and each team's ground from the start, keep their own monsters, and can stop a hit or answer a respawn."
+    ],
     "1.16.1": [
       "A series breaks for fifteen seconds between rounds, with nobody hurt and the series card up beside the round's last scores."
     ],
