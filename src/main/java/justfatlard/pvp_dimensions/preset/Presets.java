@@ -526,6 +526,12 @@ public final class Presets {
 		json.addProperty("maze_block", p.mazeBlock);
 		json.addProperty("maze_roof", name(p.mazeRoof));
 		json.addProperty("maze_holds", p.mazeHolds);
+		json.addProperty("islands", p.islands);
+		json.addProperty("island_size", p.islandSize);
+		json.addProperty("island_middle", p.islandMiddle);
+		json.addProperty("island_start", p.islandStart);
+		json.add("island_chest", encode(ItemList.CODEC, p.islandChest));
+		json.add("middle_chest", encode(ItemList.CODEC, p.middleChest));
 		json.addProperty("biome", p.biome);
 		json.addProperty("ground", name(p.ground));
 		json.addProperty("depth", p.depth);
@@ -789,6 +795,12 @@ public final class Presets {
 		string(json, "maze_block", v -> p.mazeBlock = v);
 		p.mazeRoof = choice(json, "maze_roof", Preset.MazeRoof.class, p.mazeRoof);
 		bool(json, "maze_holds", v -> p.mazeHolds = v);
+		integer(json, "islands", v -> p.islands = Math.max(2, Math.min(16, v)));
+		integer(json, "island_size", v -> p.islandSize = Math.max(2, Math.min(24, v)));
+		bool(json, "island_middle", v -> p.islandMiddle = v);
+		bool(json, "island_start", v -> p.islandStart = v);
+		p.islandChest = decode(json, "island_chest", ItemList.CODEC, p.islandChest);
+		p.middleChest = decode(json, "middle_chest", ItemList.CODEC, p.middleChest);
 		string(json, "biome", v -> p.biome = v);
 		p.ground = choice(json, "ground", Preset.Ground.class, p.ground);
 		integer(json, "depth", v -> p.depth = Math.max(0, v));

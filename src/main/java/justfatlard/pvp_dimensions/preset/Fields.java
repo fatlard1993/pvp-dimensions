@@ -306,10 +306,11 @@ public final class Fields {
 				p.swaps.clear();
 			}).help("Its shape, its biomes and its sky, and the blocks its ground is made of unless Ground says otherwise").when(Fields::generated));
 		fields.add(Field.Choice.ofEnum(ARENA, "shape", "Shape", Preset.Shape.class,
-			new String[] {"Natural", "Flat", "Maze"}, p -> p.shape, (p, v) -> p.shape = v)
-			.help("Natural: the world's own hills, caverns or islands. Flat: level ground, laid by the biome. Maze: flat, walled into a maze")
+			new String[] {"Natural", "Flat", "Maze", "Islands"}, p -> p.shape, (p, v) -> p.shape = v)
+			.help("Natural: the world's own hills, caverns or islands. Flat: level ground, laid by the biome. Maze: flat, walled into a maze. Islands: one each in the void, to build out from")
 			.when(Fields::generated));
 		mazeFields(fields);
+		islandFields(fields);
 		fields.add(new Field.Choice(ARENA, "biome", "Biome", p -> biomeOptions(p.world), p -> p.biome, (p, v) -> p.biome = v)
 			.when(Fields::generated));
 		fields.add(Field.Choice.ofEnum(ARENA, "ground", "Ground", Preset.Ground.class,
@@ -318,7 +319,7 @@ public final class Fields {
 			.when(Fields::generated));
 		fields.add(new Field.Number(ARENA, "depth", "Ground depth", DEPTH, v -> v == 0 ? "All the way down" : v + " blocks",
 			p -> p.depth, (p, v) -> p.depth = v).help("How deep the ground goes under its surface")
-			.when(p -> generated(p) && !p.roofed()));
+			.when(p -> generated(p) && !p.roofed() && !islands(p)));
 		fields.add(new Field.Note(ARENA, "depth.note", true, Summary::netherKeepsCavern));
 		fields.add(Field.Choice.ofEnum(ARENA, "material", "Material", Preset.Material.class,
 			new String[] {"As it grows", "All one block", "Swap blocks", "Layers"}, p -> p.material, (p, v) -> p.material = v)
@@ -357,14 +358,14 @@ public final class Fields {
 		}
 		fields.add(Field.Choice.ofEnum(ARENA, "bedrock", "Bedrock", Preset.Bedrock.class,
 			new String[] {"None", "A floor", "Floor and walls", "A sealed shell"}, p -> p.bedrock, (p, v) -> p.bedrock = v)
-			.when(Fields::generated));
+			.when(p -> generated(p) && !islands(p)));
 		fields.add(new Field.Toggle(ARENA, "flat_features", "Biome features", p -> p.flatFeatures, (p, v) -> p.flatFeatures = v)
 			.help("Trees, cacti, spikes and pools: whatever the biome grows. Off leaves the flat bare")
 			.when(p -> generated(p) && p.levelGround()));
 		fields.add(Field.Choice.ofEnum(ARENA, "structures", "Villages and ruins", justfatlard.pvp_dimensions.world.Structures.Mode.class,
 			new String[] {"None", "Scattered", "Placed"}, p -> p.structures, (p, v) -> p.structures = v)
 			.help("Worldgen's own buildings, other mods' too. Scattered leaves it to chance, and a few chunks of ground often get none; placed stands each one chosen on the ground, whatever the biome")
-			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE));
+			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE && !islands(p)));
 		fields.add(new Field.Choice(ARENA, "shaper", "Shaped by", Fields::shaperOptions, p -> p.shaper, (p, v) -> p.shaper = v)
 			.help("Another mod's ground, worked on the arena's own once it is made: islands, a castle's site")
 			.when(p -> !justfatlard.pvp_dimensions.arena.Games.grounds().isEmpty()));
@@ -373,7 +374,7 @@ public final class Fields {
 			p -> p.structureList.isEmpty() ? (p.structures == justfatlard.pvp_dimensions.world.Structures.Mode.PLACE ? "None chosen" : "Any the biome has")
 				: p.structureList.size() == 1 ? p.structureList.getFirst() : p.structureList.size() + " kinds")
 			.help("Placed, each one chosen stands somewhere on the ground; scattered, only these are left to chance, or with none chosen anything the biome grows")
-			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE && p.structures != justfatlard.pvp_dimensions.world.Structures.Mode.OFF));
+			.when(p -> generated(p) && p.shape != Preset.Shape.MAZE && !islands(p) && p.structures != justfatlard.pvp_dimensions.world.Structures.Mode.OFF));
 		fields.add(Field.Choice.ofEnum(ARENA, "team_bases", "Team bases", Preset.BaseStyle.class,
 			new String[] {"None", "Camp", "Fort", "Tower", "Bunker"}, p -> p.teamBases, (p, v) -> p.teamBases = v)
 			.help("Built at the middle of each team's ground when the fight starts, bigger for bigger teams, with a chest, crafting table and furnace. Against the mobs with no teams, one in the middle")
@@ -674,6 +675,30 @@ public final class Fields {
 	private static final int[] MAZE_WALLS = {1, 2, 3, 4};
 	private static final int[] MAZE_HEIGHTS = {2, 3, 4, 5, 6, 8, 12, 16};
 	private static final int[] MAZE_LOOPS = {0, 10, 25, 50, 100};
+
+	private static final int[] ISLAND_COUNTS = {2, 3, 4, 5, 6, 8, 10, 12, 16};
+	private static final int[] ISLAND_SIZES = {2, 3, 4, 5, 6, 8, 10, 12, 16, 24};
+
+	private static boolean islands(Preset p) {
+		return generated(p) && p.shape == Preset.Shape.ISLANDS;
+	}
+
+	private static void islandFields(List<Field> fields) {
+		fields.add(new Field.Number(ARENA, "islands", "Islands", ISLAND_COUNTS, v -> v + " round the ring",
+			p -> p.islands, (p, v) -> p.islands = v)
+			.help("One a player, shared out in turn when there are more players than islands. With teams there is one a team").when(p -> islands(p) && !p.teamsOn()));
+		fields.add(new Field.Number(ARENA, "island_size", "Island size", ISLAND_SIZES, v -> v * 2 + 1 + " blocks across",
+			p -> p.islandSize, (p, v) -> p.islandSize = v)
+			.help("Shrunk to fit where the arena is small or the islands many, so none touches the next").when(Fields::islands));
+		fields.add(new Field.Toggle(ARENA, "island_middle", "Middle island", p -> p.islandMiddle, (p, v) -> p.islandMiddle = v)
+			.help("A bigger island in the middle, shared, with a chest of its own: the way out stands on it").when(Fields::islands));
+		fields.add(new Field.Toggle(ARENA, "island_start", "Tree and chest", p -> p.islandStart, (p, v) -> p.islandStart = v)
+			.help("A tree on each island round the ring, and a chest beside it").when(Fields::islands));
+		fields.add(Field.Items.list(ARENA, "island_chest", "Each island's chest", p -> p.islandChest, (p, v) -> p.islandChest = v)
+			.help("Water and lava make cobblestone; saplings and bone meal make wood").when(p -> islands(p) && p.islandStart));
+		fields.add(Field.Items.list(ARENA, "middle_chest", "Middle chest", p -> p.middleChest, (p, v) -> p.middleChest = v)
+			.help("Worth the bridge out").when(p -> islands(p) && p.islandMiddle));
+	}
 
 	private static void mazeFields(List<Field> fields) {
 		java.util.function.Predicate<Preset> maze = p -> generated(p) && p.shape == Preset.Shape.MAZE;

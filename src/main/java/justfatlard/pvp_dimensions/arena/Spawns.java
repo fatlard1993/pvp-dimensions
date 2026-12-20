@@ -2,6 +2,7 @@ package justfatlard.pvp_dimensions.arena;
 
 import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.world.Footprint;
+import justfatlard.pvp_dimensions.world.Islands;
 import justfatlard.pvp_dimensions.world.Maze;
 import justfatlard.pvp_dimensions.world.Terrain;
 import net.minecraft.core.BlockPos;
@@ -21,7 +22,26 @@ public final class Spawns {
 	/** Kept this far in from the border and every wall, so nobody lands with their face in one. */
 	private static final int MARGIN = 3;
 
-	/** Where this player starts or comes back: by the preset's rule, their team, and luck. */
+	/**
+	 * Where this player starts or comes back. On islands with no teams, that is their own island:
+	 * the one their turn among the arena's players gives them, the same every time.
+	 */
+	public static Vec3 forPlayer(ServerLevel level, Arena arena, Arena.@org.jspecify.annotations.Nullable Member member) {
+		Islands islands = arena.terrain().islands();
+		boolean racing = arena.preset.activeGoal() == Preset.Goal.RACE && arena.phase == Arena.Phase.LIVE;
+		if (member != null && islands != null && !islands.ring().isEmpty() && !arena.preset.teamsOn()
+				&& arena.preset.spawn != Preset.Spawn.CENTER && !racing) {
+			int turn = new java.util.ArrayList<>(arena.members.keySet()).indexOf(member.id);
+			return onIsland(level, arena, islands.ring().get(Math.max(0, turn) % islands.ring().size()));
+		}
+		return forPlayer(level, arena, member != null ? member.team : -1);
+	}
+
+	private static Vec3 onIsland(ServerLevel level, Arena arena, Islands.Island island) {
+		return near(level, arena, island.x(), island.z(), Math.max(1, island.radius() - 2));
+	}
+
+	/** Where somebody on this team starts or comes back: by the preset's rule, their team, and luck. */
 	public static Vec3 forPlayer(ServerLevel level, Arena arena, int team) {
 		Preset preset = arena.preset;
 		Footprint footprint = arena.footprint();
@@ -74,6 +94,8 @@ public final class Spawns {
 		Footprint footprint = arena.footprint();
 		Terrain terrain = footprint.terrain();
 		int width = footprint.width();
+		Islands islands = terrain.islands();
+		if (islands != null && team < islands.ring().size()) return onIsland(level, arena, islands.ring().get(team));
 		if (terrain.divided()) {
 			int cells = terrain.parts();
 			java.util.List<Integer> mine = new java.util.ArrayList<>();

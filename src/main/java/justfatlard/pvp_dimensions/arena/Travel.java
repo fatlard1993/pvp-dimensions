@@ -142,7 +142,7 @@ public final class Travel {
 		Vec3 destination;
 		if (arena.phase == Arena.Phase.LOBBY && arena.lobbyStanding) destination = Lobby.arrival(arena);
 		else if (watching) destination = Vec3.atBottomCenterOf(arena.footprint().center(arena.highestY + 8));
-		else destination = Spawns.forPlayer(level, arena, member.team);
+		else destination = Spawns.forPlayer(level, arena, member);
 
 		boolean equip = arena.phase == Arena.Phase.LIVE && !watching;
 		boolean zombie = member.zombie && preset.hordeOn() && arena.phase == Arena.Phase.LIVE;
@@ -191,7 +191,7 @@ public final class Travel {
 		if (level == null) return;
 		player.setGameMode(playMode(arena));
 		Powers.give(player, arena);
-		Vec3 spot = Spawns.forPlayer(level, arena, member.team);
+		Vec3 spot = Spawns.forPlayer(level, arena, member);
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
@@ -436,7 +436,7 @@ public final class Travel {
 				Powers.give(player, arena);
 				if (!dead && !arena.footprint().containsBlock(player.getX(), player.getZ())) {
 					ServerLevel level = player.level();
-					Vec3 back = arena.lobbyStanding ? Lobby.arrival(arena) : Spawns.forPlayer(level, arena, member.team);
+					Vec3 back = arena.lobbyStanding ? Lobby.arrival(arena) : Spawns.forPlayer(level, arena, member);
 					player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), 0, true);
 				}
 				Borders.send(player, arena);

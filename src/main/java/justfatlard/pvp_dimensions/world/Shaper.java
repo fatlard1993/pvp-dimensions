@@ -34,8 +34,15 @@ public final class Shaper {
 				int x = chunk.getPos().getMinBlockX() + localX;
 				int z = chunk.getPos().getMinBlockZ() + localZ;
 				int surface = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, localX, localZ) - 1;
+				int hangs = terrain.islands() != null ? terrain.islands().depthAt(x, z) : 0;
+				if (hangs < 0) {
+					int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) - 1;
+					for (int y = minY; y <= top; y++) set(chunk, pos.set(x, y, z), AIR);
+					continue;
+				}
 				boolean hasGround = surface >= minY;
-				int bottom = floored ? floor
+				int bottom = terrain.islands() != null ? Math.max(minY, surface - hangs)
+					: floored ? floor
 					: terrain.cutsDepth() && terrain.depth() > 0 && hasGround ? Math.max(minY, surface - terrain.depth() + 1) : minY;
 
 				for (int y = minY; y < bottom; y++) set(chunk, pos.set(x, y, z), AIR);

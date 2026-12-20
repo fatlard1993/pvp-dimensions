@@ -25,7 +25,7 @@ public final class Preset {
 	public enum NameTags { SHOWN, TEAMMATES, HIDDEN }
 	public enum Source { GENERATE, SAVED }
 	public enum World { OVERWORLD, NETHER, END }
-	public enum Shape { NATURAL, FLAT, MAZE }
+	public enum Shape { NATURAL, FLAT, MAZE, ISLANDS }
 	public enum MazeRoof { NONE, GLASS, SOLID }
 	public enum Material { NATURAL, SINGLE, SWAP, LAYERS }
 	/** Whose ground an arena is made of: its own world's, or another's laid on its shape. */
@@ -333,6 +333,18 @@ public final class Preset {
 	public MazeRoof mazeRoof = MazeRoof.NONE;
 	/** Whether the maze's walls and roof can't be broken or blown through. */
 	public boolean mazeHolds = true;
+	/** Islands round the ring without teams, one a player; with teams there is one a team. */
+	public int islands = 8;
+	/** How far an island reaches from its middle, in blocks, before it is shrunk to fit. */
+	public int islandSize = 6;
+	/** A bigger island in the middle, shared. */
+	public boolean islandMiddle = true;
+	/** A tree and a chest on each island round the ring. */
+	public boolean islandStart = true;
+	/** What each island's chest starts with: enough to grow and to make cobblestone. */
+	public ItemList islandChest = islandStarter();
+	/** What the middle island's chest starts with: worth the trip. */
+	public ItemList middleChest = middleLoot();
 	public String biome = "minecraft:plains";
 	public Ground ground = Ground.OWN;
 	public int depth = 24;
@@ -527,7 +539,40 @@ public final class Preset {
 		return traversal != Traversal.FREE || makesItems();
 	}
 
-	/** Level ground: flat, or a maze laid on flat. */
+	private static ItemList islandStarter() {
+		ItemList list = new ItemList();
+		list.add("minecraft:water_bucket", 1);
+		list.add("minecraft:lava_bucket", 1);
+		list.add("minecraft:oak_sapling", 2);
+		list.add("minecraft:bone_meal", 6);
+		list.add("minecraft:wheat_seeds", 4);
+		list.add("minecraft:bread", 6);
+		return list;
+	}
+
+	private static ItemList middleLoot() {
+		ItemList list = new ItemList();
+		list.add("minecraft:iron_sword", 1);
+		list.add("minecraft:iron_chestplate", 1);
+		list.add("minecraft:bow", 1);
+		list.add("minecraft:arrow", 16);
+		list.add("minecraft:golden_apple", 2);
+		list.add("minecraft:ender_pearl", 2);
+		list.add("minecraft:oak_planks", 32);
+		return list;
+	}
+
+	/** Islands round the ring: one a team, or the preset's count without teams. */
+	public int islandCount() {
+		return teamsOn() ? teams : Math.max(1, islands);
+	}
+
+	/** Where round the ring island {@code i} sits: a team's island where its ground is. */
+	public double islandAngle(int i) {
+		return teamsOn() ? ringAngle(i) : Math.PI * 2 * i / islandCount() + Math.PI / 4;
+	}
+
+	/** Level ground: flat, a maze laid on flat, or islands cut from it. */
 	public boolean levelGround() {
 		return shape != Shape.NATURAL;
 	}

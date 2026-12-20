@@ -8,6 +8,7 @@ import justfatlard.pvp_dimensions.preset.Preset;
 import justfatlard.pvp_dimensions.world.ArenaBiomes;
 import justfatlard.pvp_dimensions.world.ArenaGenerator;
 import justfatlard.pvp_dimensions.world.Divisions;
+import justfatlard.pvp_dimensions.world.Islands;
 import justfatlard.pvp_dimensions.world.Maze;
 import justfatlard.pvp_dimensions.world.SavedTerrains;
 import justfatlard.pvp_dimensions.world.Terrain;
@@ -50,6 +51,7 @@ public final class Terrains {
 			}
 		}
 
+		boolean islands = !saved && preset.shape == Preset.Shape.ISLANDS;
 		return new Terrain(
 			kind,
 			biome,
@@ -57,7 +59,7 @@ public final class Terrains {
 			saved ? 0 : preset.depth,
 			preset.shape == Preset.Shape.NATURAL || preset.flatFeatures,
 			saved ? Terrain.Natural.INSTANCE : Terrain.Palette.of(preset),
-			saved ? Preset.Bedrock.OFF : preset.bedrock,
+			saved || islands ? Preset.Bedrock.OFF : preset.bedrock,
 			preset.roofed() || preset.depth == 0 ? Terrain.WORLD_BOTTOM : arena.surfaceY - preset.depth + 1,
 			arena.wallTop,
 			arena.wallTop,
@@ -65,10 +67,20 @@ public final class Terrains {
 			grid[1],
 			slices,
 			List.copyOf(cellWalls),
-			saved || preset.shape == Preset.Shape.MAZE ? justfatlard.pvp_dimensions.world.Structures.NONE
+			saved || preset.shape == Preset.Shape.MAZE || islands ? justfatlard.pvp_dimensions.world.Structures.NONE
 				: new justfatlard.pvp_dimensions.world.Structures(preset.structures, preset.structureList, arena.createdAt * 31L + arena.plot),
 			!preset.roofed(),
-			saved || preset.shape != Preset.Shape.MAZE ? null : maze(arena, preset));
+			saved || preset.shape != Preset.Shape.MAZE ? null : maze(arena, preset),
+			islands ? islands(arena, preset) : null);
+	}
+
+	/** The arena's islands, the same every time they are asked for, as the maze is. */
+	public static Islands islands(Arena arena, Preset preset) {
+		int count = preset.islandCount();
+		double[] angles = new double[count];
+		for (int i = 0; i < count; i++) angles[i] = preset.islandAngle(i);
+		return Islands.of(arena.minChunkX * 16, arena.minChunkZ * 16, arena.chunks * 16, count, preset.islandSize, angles,
+			preset.islandMiddle, ArenaGenerator.FLAT_TOP, arena.createdAt * 31 + arena.plot);
 	}
 
 	/**

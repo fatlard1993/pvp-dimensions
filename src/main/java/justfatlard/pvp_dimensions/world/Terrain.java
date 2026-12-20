@@ -30,6 +30,7 @@ import org.jspecify.annotations.Nullable;
  * @param cutsDepth false where there is no one surface to measure down from, the nether's roof
  * @param structures which of worldgen's structures stand on it, and whether scattered or placed
  * @param maze      the walls stood on flat ground, or null for no maze
+ * @param islands   the islands the flat ground is cut down to, or null for ground right across
  */
 public record Terrain(
 	Kind kind,
@@ -48,7 +49,8 @@ public record Terrain(
 	List<BlockState> cellWalls,
 	Structures structures,
 	boolean cutsDepth,
-	@Nullable Maze maze
+	@Nullable Maze maze,
+	@Nullable Islands islands
 ) {
 	public enum Kind { NOISE, FLAT, EMPTY }
 

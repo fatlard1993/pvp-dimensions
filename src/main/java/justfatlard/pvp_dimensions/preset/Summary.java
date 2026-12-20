@@ -204,6 +204,10 @@ public final class Summary {
 				+ " between walls " + p.mazeHeight + " high" + (p.mazeLoops == 0 ? ", one way through" : p.mazeLoops >= 100 ? ", no dead ends" : "")
 				+ (p.mazeRoof == Preset.MazeRoof.NONE ? "" : p.mazeRoof == Preset.MazeRoof.GLASS ? " under glass" : ", roofed over")
 				+ (p.mazeHolds ? "" : " that can be broken through");
+			case ISLANDS -> (p.teamsOn() ? "One" + world + " island a team" : p.islands + world + " islands")
+				+ " in the void, " + (p.islandSize * 2 + 1) + " blocks across"
+				+ (p.islandMiddle ? ", a bigger one in the middle" : "")
+				+ (p.islandStart ? ", each with a tree and a chest" : "");
 		};
 		String ground = shape + laid
 			+ " (" + Fields.biomeName(p.biome) + "), " + p.size + " chunks across";

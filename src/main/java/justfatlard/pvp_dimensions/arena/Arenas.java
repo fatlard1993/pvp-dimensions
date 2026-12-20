@@ -659,6 +659,7 @@ public final class Arenas {
 		}
 		Layout.structures(level, arena);
 		TeamBases.build(level, arena);
+		IslandStarts.build(level, arena);
 		Goals.begin(server, level, arena);
 		Waves.begin(arena, now);
 		for (Arena.Member member : arena.inside()) {

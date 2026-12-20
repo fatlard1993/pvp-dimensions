@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import justfatlard.pvp_dimensions.world.Divisions;
+import justfatlard.pvp_dimensions.world.Islands;
 import justfatlard.pvp_dimensions.world.Maze;
 
 /**
@@ -31,6 +32,7 @@ public final class Pictures {
 	private static final int HILL = 0xFFF2C12E;
 	private static final int FINISH = 0xFF2ECC71;
 	private static final int BALL = 0xFFD9D04A;
+	private static final int VOID = 0xFF15151C;
 
 	public static Field.Picture.Canvas map(Preset p) {
 		Palette palette = new Palette();
@@ -58,12 +60,24 @@ public final class Pictures {
 			maze = Maze.carve(p.mazeLayout, MAP, path, 1, p.mazeLoops, 1);
 			mazeWall = palette.add(darker(PLAIN_WALL));
 		}
-		boolean bedrockWalls = p.bedrock == Preset.Bedrock.BOTTOM_WALLS || p.bedrock == Preset.Bedrock.SHELL;
+		// Islands drawn at the map's scale, where the arena's will stand, their edges wobbling differently.
+		Islands islands = null;
+		int open = 0;
+		if (p.shape == Preset.Shape.ISLANDS && p.source != Preset.Source.SAVED) {
+			int count = p.islandCount();
+			double[] angles = new double[count];
+			for (int i = 0; i < count; i++) angles[i] = p.islandAngle(i);
+			int radius = Math.max(1, Math.round(p.islandSize * MAP / (p.size * 16f)));
+			islands = Islands.of(0, 0, MAP, count, radius, angles, p.islandMiddle, 0, 1);
+			open = palette.add(VOID);
+		}
+		boolean bedrockWalls = islands == null && (p.bedrock == Preset.Bedrock.BOTTOM_WALLS || p.bedrock == Preset.Bedrock.SHELL);
 		int bedrock = palette.add(BEDROCK);
 		for (int z = 0; z < MAP; z++) {
 			for (int x = 0; x < MAP; x++) {
 				int part = divisions.part(MAP, x, z);
 				int colour = divisions.wall(MAP, x, z) ? partWall[part] : maze != null && maze.get(z * MAP + x) ? mazeWall : partGround[part];
+				if (islands != null && !islands.land(x, z)) colour = open;
 				if (bedrockWalls && (x == 0 || z == 0 || x == MAP - 1 || z == MAP - 1)) colour = bedrock;
 				cells[z * MAP + x] = (byte) colour;
 			}
@@ -72,6 +86,7 @@ public final class Pictures {
 		List<Field.Picture.Key> key = new ArrayList<>();
 		int blocks = p.size * 16;
 		key.add(new Field.Picture.Key(p.size + " chunks across", 0xFF404040));
+		if (islands != null) key.add(new Field.Picture.Key(p.teamsOn() ? "an island a team, over the void" : p.islands + " islands over the void", 0xFF404040));
 		if (maze != null) key.add(new Field.Picture.Key((p.mazeLayout == Maze.Layout.ROUND ? "a round maze" : "a maze") + ", a new one each time", darker(PLAIN_WALL)));
 		if (divisions.parts() > 1) {
 			key.add(new Field.Picture.Key(divisions.slices() > 0 ? divisions.parts() + " slices, equal ground"

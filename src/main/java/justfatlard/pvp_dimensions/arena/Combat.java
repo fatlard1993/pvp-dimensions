@@ -83,7 +83,7 @@ public final class Combat {
 		Arena.Member member = arena.member(player.getUUID());
 		boolean zombie = member != null && member.out && arena.preset.hordeOn();
 		Vec3 spot = inLobby ? Lobby.arrival(arena)
-			: zombie ? Spawns.random(level, arena) : Spawns.forPlayer(level, arena, member != null ? member.team : -1);
+			: zombie ? Spawns.random(level, arena) : Spawns.forPlayer(level, arena, member);
 		// Nowhere to put them is the one answer that must never be given to somebody who is dead:
 		// vanilla would be left to place them, in a dimension it knows nothing about.
 		if (spot == null) {
