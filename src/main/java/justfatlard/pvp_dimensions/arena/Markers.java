@@ -48,11 +48,11 @@ public final class Markers {
 
 	/** The hill, where the preset puts it, the first time or moved: the old pad back to ground first. */
 	public static void placeHill(ServerLevel level, Arena arena, boolean anywhere) {
-		boolean first = arena.marker == null;
 		if (arena.marker != null) remove(level, arena.marker);
+		// Every spot it stands on is held in the layout, the one it leaves let go for other pieces.
+		Layout.release(level, arena, "hill");
 		int[] at = anywhere ? spot(level, arena, 3) : middle(arena, 3);
-		// Its first spot is held in the layout; a move later takes whatever ground it lands on.
-		if (first) at = claimed(level, arena, "hill", at, 2);
+		at = claimed(level, arena, "hill", at, 2);
 		BlockPos beacon = new BlockPos(at[0], Builds.ground(level, arena, at[0], at[1]) - 1, at[1]);
 		pad(level, beacon, Blocks.GOLD_BLOCK.defaultBlockState(), true);
 		arena.marker = beacon;

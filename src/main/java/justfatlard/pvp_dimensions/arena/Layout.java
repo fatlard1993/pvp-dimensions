@@ -47,6 +47,11 @@ public final class Layout {
 		public boolean contains(BlockPos pos) {
 			return pos.getX() >= minX && pos.getX() <= maxX && pos.getZ() >= minZ && pos.getZ() <= maxZ && pos.getY() >= minY && pos.getY() <= maxY;
 		}
+
+		/** The middle column of a claimed square, at the height it stands on. */
+		public BlockPos middle() {
+			return new BlockPos((minX + maxX) / 2, minY + UNDER, (minZ + maxZ) / 2);
+		}
 	}
 
 	/**
@@ -76,6 +81,15 @@ public final class Layout {
 	 * {@code levelling} says. Null where the ground has no room left that size.
 	 */
 	public static @Nullable Site claim(ServerLevel level, Arena arena, String owner, int x, int z, int reach, int headroom, Levelling levelling, boolean guarded) {
+		return claim(level, arena, owner, x, z, reach, headroom, levelling, guarded, 0);
+	}
+
+	/**
+	 * As {@link #claim}, with the yard levelled {@code rise} blocks over the ground at its middle: for
+	 * a piece built at the height of another column than its middle, a goal's mouth before its net,
+	 * so the yard is levelled where the piece stands.
+	 */
+	static @Nullable Site claim(ServerLevel level, Arena arena, String owner, int x, int z, int reach, int headroom, Levelling levelling, boolean guarded, int rise) {
 		Footprint footprint = arena.footprint();
 		List<Area> taken = areas.computeIfAbsent(arena.id, id -> new ArrayList<>());
 		int far = footprint.width() / 2;
@@ -88,15 +102,26 @@ public final class Layout {
 					if (!fits(arena, taken, cx, cz, reach)) continue;
 					int y = Builds.ground(level, arena, cx, cz);
 					int askedY = Builds.ground(level, arena, x, z);
-					Area area = new Area(owner, cx - reach, cz - reach, cx + reach, cz + reach, y - UNDER, y + headroom, guarded, null);
-					area = keep(level, area);
-					taken.add(area);
-					if (levelling != Levelling.NONE) Builds.yard(level, cx, y, cz, reach, headroom, levelling == Levelling.LAND);
+					take(level, taken, owner, cx, y + rise, cz, reach, headroom, levelling, guarded);
 					return new Site(cx, y, cz, dx, y - askedY, dz);
 				}
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The square asked for, at height {@code y}, whatever already holds it: for a piece that has to
+	 * stand somewhere where {@link #claim} found no room. It still holds its square, so the pieces
+	 * after it keep off it, and its ground is still put back.
+	 */
+	static void squeeze(ServerLevel level, Arena arena, String owner, int x, int y, int z, int reach, int headroom, Levelling levelling) {
+		take(level, areas.computeIfAbsent(arena.id, id -> new ArrayList<>()), owner, x, y, z, reach, headroom, levelling, false);
+	}
+
+	private static void take(ServerLevel level, List<Area> taken, String owner, int x, int y, int z, int reach, int headroom, Levelling levelling, boolean guarded) {
+		taken.add(keep(level, new Area(owner, x - reach, z - reach, x + reach, z + reach, y - UNDER, y + headroom, guarded, null)));
+		if (levelling != Levelling.NONE) Builds.yard(level, x, y, z, reach, headroom, levelling == Levelling.LAND);
 	}
 
 	/** How a claimed square's ground is made ready. */
@@ -107,6 +132,24 @@ public final class Layout {
 		LAND,
 		/** Levelled throughout, a pad of ground laid over any water. */
 		ALL
+	}
+
+	/** The piece held under this name, or null. */
+	public static @Nullable Area find(Arena arena, String owner) {
+		for (Area area : areas.getOrDefault(arena.id, List.of())) if (area.owner().equals(owner)) return area;
+		return null;
+	}
+
+	/** A piece taken up before the round is over: its ground put back and its square free again. */
+	public static void release(ServerLevel level, Arena arena, String owner) {
+		List<Area> taken = areas.get(arena.id);
+		if (taken == null) return;
+		for (int i = taken.size() - 1; i >= 0; i--) {
+			Area area = taken.get(i);
+			if (!area.owner().equals(owner)) continue;
+			putBack(level, area);
+			taken.remove(i);
+		}
 	}
 
 	/** Holds a strip of the ground nothing may be built on, never cleared: a wall down the middle. */
@@ -179,20 +222,25 @@ public final class Layout {
 	static void clear(ServerLevel level, Arena arena) {
 		List<Area> taken = areas.get(arena.id);
 		if (taken == null) return;
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int i = taken.size() - 1; i >= 0; i--) {
 			Area area = taken.get(i);
 			if (area.kept() == null) continue;
-			int n = 0;
-			for (int y = area.minY(); y <= area.maxY(); y++) {
-				for (int x = area.minX(); x <= area.maxX(); x++) {
-					for (int z = area.minZ(); z <= area.maxZ(); z++) {
-						BlockState was = area.kept().get(n++);
-						if (level.getBlockState(pos.set(x, y, z)) != was) level.setBlock(pos, was, Block.UPDATE_CLIENTS);
-					}
+			putBack(level, area);
+			taken.remove(i);
+		}
+	}
+
+	private static void putBack(ServerLevel level, Area area) {
+		if (area.kept() == null) return;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int n = 0;
+		for (int y = area.minY(); y <= area.maxY(); y++) {
+			for (int x = area.minX(); x <= area.maxX(); x++) {
+				for (int z = area.minZ(); z <= area.maxZ(); z++) {
+					BlockState was = area.kept().get(n++);
+					if (level.getBlockState(pos.set(x, y, z)) != was) level.setBlock(pos, was, Block.UPDATE_CLIENTS);
 				}
 			}
-			taken.remove(i);
 		}
 	}
 

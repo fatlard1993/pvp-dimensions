@@ -133,14 +133,18 @@ final class Builds {
 	 * Room on the ground for a piece whose corner was worked out as {@code corner}, its middle
 	 * {@code ox}, {@code oz} from that corner: the nearest square free of every other piece,
 	 * levelled as {@link #yard} levels, and the corner moved to go with it. Where the ground has no
-	 * room left that size, the yard goes where it was asked for, as it always did.
+	 * room left that size, the yard goes where it was asked for, over whatever is there, and still
+	 * holds its square.
 	 *
-	 * @param yardY the height the yard is levelled at, where it was asked for
+	 * @param yardY the height the yard is levelled at, where it was asked for; moved, it keeps the
+	 *     same height over the ground at its middle, so the piece built at the moved corner stands on it
 	 */
 	static BlockPos claim(ServerLevel level, Arena arena, String owner, BlockPos corner, int ox, int oz, int reach, int headroom, int yardY) {
-		Layout.Site site = Layout.claim(level, arena, owner, corner.getX() + ox, corner.getZ() + oz, reach, headroom, Layout.Levelling.ALL, false);
+		// The yard stands as far over the ground at its middle as it was asked to where it was asked for.
+		int rise = yardY - ground(level, arena, corner.getX() + ox, corner.getZ() + oz);
+		Layout.Site site = Layout.claim(level, arena, owner, corner.getX() + ox, corner.getZ() + oz, reach, headroom, Layout.Levelling.ALL, false, rise);
 		if (site != null) return site.moved(corner);
-		yard(level, corner.getX() + ox, yardY, corner.getZ() + oz, reach, headroom);
+		Layout.squeeze(level, arena, owner, corner.getX() + ox, yardY, corner.getZ() + oz, reach, headroom, Layout.Levelling.ALL);
 		return corner;
 	}
 
