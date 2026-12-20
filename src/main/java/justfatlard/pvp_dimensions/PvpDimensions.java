@@ -71,6 +71,9 @@ public class PvpDimensions implements ModInitializer {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
+	/** Where the arena hears a respawn: after Fabric has copied the player's attachments over. */
+	private static final Identifier RESPAWN_PHASE = id("respawn");
+
 	@Override
 	public void onInitialize() {
 		// In an arena with a kit, the player's own things are put aside and the kit is lent to them.
@@ -124,7 +127,10 @@ public class PvpDimensions implements ModInitializer {
 			ItemSessions.loggedIn(player);
 			justfatlard.pvp_dimensions.onboarding.Demos.loggedIn(player);
 		});
-		ServerPlayerEvents.AFTER_RESPAWN.register((old, fresh, alive) -> {
+		// After the default phase, where Fabric copies a player's attachments onto the new body: in it,
+		// whether the visit is there yet depended on which mod happened to load first.
+		ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, RESPAWN_PHASE);
+		ServerPlayerEvents.AFTER_RESPAWN.register(RESPAWN_PHASE, (old, fresh, alive) -> {
 			if (!alive) Combat.respawned(fresh);
 		});
 		DeathCompasses.register();
