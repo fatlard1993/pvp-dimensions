@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.16.1": [
+      "A series breaks for fifteen seconds between rounds, with nobody hurt and the series card up beside the round's last scores."
+    ],
     "1.16.0": [
       "Villages and ruins: choose which ones, other mods' included, and have each one placed on the ground for certain rather than left to chance.",
       "Bases, boards and every other piece of a game find room of their own and never stand one through another, and the ground under them comes back between rounds.",
