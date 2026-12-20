@@ -31,7 +31,7 @@ public final class ChatMenus {
 			MutableComponent line = Say.line("You're in " + mine.title() + " ");
 			if (mine.preset.exitCommand || tier == Access.Tier.ADMIN) line.append(Say.button("Leave", "/pvp leave"));
 			if (mine.phase == Arena.Phase.LOBBY && (mine.host.equals(player.getUUID()) || tier == Access.Tier.ADMIN)) {
-				line.append(" ").append(Say.button("Start the fight", "/pvp begin"));
+				line.append(" ").append(Say.button(mine.preset.pvp ? "Start the fight" : "Start it", "/pvp begin"));
 			}
 			Say.to(player, line);
 		}

@@ -105,7 +105,7 @@ public final class MainScreen {
 			}
 			if (mine.phase == Arena.Phase.LOBBY && (mine.host.equals(player.getUUID()) || tier == Access.Tier.ADMIN)) {
 				x -= 50;
-				under.add(button("begin", x, y, 48, BUTTON, "Fight!", "Start the fight now").prop(ComponentType.PROP_STYLE, "accepted"));
+				under.add(button("begin", x, y, 48, BUTTON, mine.preset.pvp ? "Fight!" : "Go!", mine.preset.pvp ? "Start the fight now" : "Start it now").prop(ComponentType.PROP_STYLE, "accepted"));
 			}
 			y += ROW + 4;
 		}

@@ -668,9 +668,8 @@ public final class Arenas {
 		}
 		Pinatas.begin(server, arena);
 		vault(server).touch();
-		tellInside(server, arena, arena.preset.lifeMinutes > 0
-			? "Fight! " + arena.title() + " lasts " + Fields.duration(arena.preset.lifeMinutes)
-			: "Fight!");
+		String go = arena.preset.pvp ? "Fight!" : "Go!";
+		tellInside(server, arena, arena.preset.lifeMinutes > 0 ? go + " " + arena.title() + " lasts " + Fields.duration(arena.preset.lifeMinutes) : go);
 	}
 
 	// --- Invitations ---

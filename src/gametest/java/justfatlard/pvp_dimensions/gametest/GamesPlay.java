@@ -151,6 +151,10 @@ public final class GamesPlay implements FabricClientGameTest {
 	 * hit it stops, a monster it keeps, a respawn, and the hill letting go of where it stood.
 	 */
 	private static void inTeams(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		List<String> heard = new java.util.concurrent.CopyOnWriteArrayList<>();
+		net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			if (!overlay) heard.add(message.getString());
+		});
 		server.runOnServer(s -> {
 			Preset preset = Games.kind(Games.game(TestGame.ID));
 			preset.waitingRoom = false;
@@ -184,6 +188,8 @@ public final class GamesPlay implements FabricClientGameTest {
 				check(Spawns.solid(player.level().getBlockState(start.below())) && !Spawns.solid(player.level().getBlockState(start)),
 					"a team's start is not on the ground: " + start + " on " + player.level().getBlockState(start.below()));
 			}
+			check(heard.stream().anyMatch(line -> line.startsWith("Go! ")) && heard.stream().noneMatch(line -> line.startsWith("Fight!")),
+				"a peaceful arena did not start with Go!: " + heard);
 			check(TestGame.secondsLeft > 9 * 60 && TestGame.secondsLeft <= 10 * 60, "the clock read " + TestGame.secondsLeft + " seconds as it began");
 
 			var untouchable = EntityTypes.VILLAGER.create(player.level(), EntitySpawnReason.COMMAND);
