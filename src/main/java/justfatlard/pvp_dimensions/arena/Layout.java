@@ -210,8 +210,11 @@ public final class Layout {
 	}
 
 	/** Whether a guarded piece holds this block. */
+	/** Whether a guarded piece holds this block: what it was built with, never what a player put down in it. */
 	static boolean guards(Arena arena, BlockPos pos) {
-		for (Area area : areas.getOrDefault(arena.id, List.of())) if (area.guarded() && area.contains(pos)) return true;
+		for (Area area : areas.getOrDefault(arena.id, List.of())) {
+			if (area.guarded() && area.contains(pos)) return !Traps.byPlayer(arena, pos);
+		}
 		return false;
 	}
 

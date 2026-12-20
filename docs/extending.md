@@ -92,7 +92,7 @@ A game whose `levels()` is more than nought is also played alone, by anyone, wha
 | `end` | over, with no winner |
 | `solved`, `solve` | how many levels of this game a player has solved, kept across visits |
 | `guide` | someone to stand in the arena and talk: one of Pandorical's NPCs, drawn as a mob where given one |
-| `place` | room on the ground for something it builds: the free square nearest where it asks, clear of every base, board, structure and other mod's piece, its land levelled and open water left as water, and put back between rounds |
+| `place` | room on the ground for something it builds: the free square nearest where it asks, clear of every base, board, structure and other mod's piece, its land levelled and open water left as water, and put back between rounds; guarded, nobody breaks it, though a block a player puts down on it is theirs to break |
 | `placed`, `release` | a piece found by its name; a piece taken up mid-round, its ground put back and its room free again, for something that moves |
 | `toggle`, `number`, `choice` | this arena's value of one of its own settings |
 

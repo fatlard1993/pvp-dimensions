@@ -169,6 +169,9 @@ public class PvpDimensions implements ModInitializer {
 			if (player instanceof ServerPlayer told) Say.bar(told, Goals.wallHolds(arena, pos) ? "The wall holds until it falls" : "That can't be broken");
 			return false;
 		});
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+			if (level instanceof ServerLevel serverLevel) justfatlard.pvp_dimensions.arena.Traps.broken(serverLevel, pos);
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, disconnecting) -> {
 			Screens.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.ui.GameHud.forget(handler.getPlayer().getUUID());

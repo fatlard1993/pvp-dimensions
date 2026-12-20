@@ -100,6 +100,18 @@ public final class GamesPlay implements FabricClientGameTest {
 				int apart = Math.max(Math.abs(TestGame.pads[0].getX() - TestGame.pads[1].getX()), Math.abs(TestGame.pads[0].getZ() - TestGame.pads[1].getZ()));
 				check(apart > 2 * TestGame.PAD.byDefault(), "two pieces asked for at one spot overlap: " + java.util.Arrays.toString(TestGame.pads));
 				check(Goals.protectedBlock(arena, TestGame.pads[0], null), "a guarded piece can be broken");
+				// A block a player puts down on a guarded piece is theirs to break; the piece is not.
+				BlockPos mine = TestGame.pads[0].above();
+				net.minecraft.world.item.ItemStack stone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE);
+				((net.minecraft.world.item.BlockItem) stone.getItem()).place(new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, stone,
+					new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(TestGame.pads[0]), net.minecraft.core.Direction.UP, TestGame.pads[0], false)));
+				check(player.level().getBlockState(mine).is(Blocks.STONE), "the test could not put a block down on the pad: " + player.level().getBlockState(mine));
+				check(!Goals.protectedBlock(arena, mine, player), "a block a player put down on a guarded piece can't be broken");
+				check(Goals.protectedBlock(arena, TestGame.pads[0], player), "the piece under a player's block can be broken");
+				check(player.gameMode.destroyBlock(mine) && player.level().getBlockState(mine).isAir(), "the player's own block did not break");
+				player.level().setBlockAndUpdate(mine, Blocks.GOLD_BLOCK.defaultBlockState());
+				check(Goals.protectedBlock(arena, mine, player), "a block the game set where a player's was broken is still taken for theirs");
+				player.level().setBlockAndUpdate(mine, Blocks.AIR.defaultBlockState());
 				check(TestGame.dock != null, "no room was found for a piece on the pond");
 				for (int dx = -TestGame.DOCK; dx <= TestGame.DOCK; dx++) {
 					for (int dz = -TestGame.DOCK; dz <= TestGame.DOCK; dz++) {

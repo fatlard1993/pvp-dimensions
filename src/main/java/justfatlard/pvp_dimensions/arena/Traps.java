@@ -33,6 +33,13 @@ public final class Traps {
 		placed.computeIfAbsent(arena.id, id -> new ConcurrentHashMap<>()).put(pos.asLong(), player.getUUID());
 	}
 
+	/** Broken: whatever is put there next is not theirs, a game's own piece least of all. */
+	public static void broken(ServerLevel level, BlockPos pos) {
+		Arena arena = Places.isArena(level.dimension()) ? Arenas.at(level, pos.getX(), pos.getZ()) : null;
+		Map<Long, UUID> byPos = arena == null ? null : placed.get(arena.id);
+		if (byPos != null) byPos.remove(pos.asLong());
+	}
+
 	/** TNT lit by anything but a hand, given its placer as its owner, where it has one. */
 	public static void primed(PrimedTnt tnt, ServerLevel level) {
 		if (tnt.getOwner() != null) return;
@@ -41,6 +48,11 @@ public final class Traps {
 		UUID placer = placer(arena, tnt.blockPosition());
 		ServerPlayer player = placer == null ? null : level.getServer().getPlayerList().getPlayer(placer);
 		if (player != null) ((PrimedTntAccessor) tnt).pvpDimensions$setOwner(EntityReference.of(player));
+	}
+
+	/** Whether a player put this block down during the round, and it is still there. */
+	static boolean byPlayer(Arena arena, BlockPos pos) {
+		return placer(arena, pos) != null;
 	}
 
 	private static @Nullable UUID placer(Arena arena, BlockPos pos) {
