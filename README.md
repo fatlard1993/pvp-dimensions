@@ -8,7 +8,7 @@ Arenas on demand. Pick a preset from a menu and a fresh piece of ground is made 
 
 ## The games
 
-Every preset is one of these, in families: *everyone for themselves* (**Deathmatch**, **Last stand**, **King of the hill**, **Race**, **Golf** and more), *side against side* (**Team battle**, **Capture the flag**, **Soccer**, **Pool**, **Battleship**, **Cops and robbers** and many more), *together against the mobs* (**Hunt**, **Big game**, **Hold the line**, **Infection**), and *the rest* (**Pinata party**, **Build**, **Blank**). Each starts with the settings that make that game work together, and all of it stays editable. Other mods can bring games and rules of their own, which take their place beside these: Copper Golem Workers' **Golem puzzles**, for one, played alone a level at a time with `/pvp play`.
+Every preset is one of these, in families: *everyone for themselves* (**Deathmatch**, **Last stand**, **King of the hill**, **Race**, **Golf**, **Sky islands** and more), *side against side* (**Team battle**, **Capture the flag**, **Soccer**, **Pool**, **Battleship**, **Cops and robbers**, **Island wars** and many more), *together against the mobs* (**Hunt**, **Big game**, **Hold the line**, **Infection**), and *the rest* (**Pinata party**, **Castaways**, **Build**, **Blank**). Each starts with the settings that make that game work together, and all of it stays editable. Other mods can bring games and rules of their own, which take their place beside these: Copper Golem Workers' **Golem puzzles**, for one, played alone a level at a time with `/pvp play`.
 
 ## Starting one
 

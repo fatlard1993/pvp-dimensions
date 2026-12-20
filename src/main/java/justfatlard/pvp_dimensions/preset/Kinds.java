@@ -73,6 +73,14 @@ public enum Kinds {
 		p.size = 6;
 		p.lifeMinutes = 20;
 	}),
+	SKY_ISLANDS(Family.FREE_FOR_ALL, "Sky islands", "minecraft:grass_block", "An island each over the void; last one standing", p -> {
+		islands(p);
+		p.lives = Preset.Lives.PLAYER;
+		p.livesCount = 1;
+		p.endWhenOneSideLeft = true;
+		p.lifeMinutes = 20;
+		p.featRewards.put(Preset.Feat.SURVIVOR, items("minecraft:golden_apple", 1));
+	}),
 
 	// --- Side against side ---
 	TEAM_BATTLE(Family.TEAMS, "Team battle", "minecraft:shield", "Two teams, kits to pick, a wall", p -> {
@@ -101,6 +109,16 @@ public enum Kinds {
 		p.divisions = 2;
 		p.wallsFall = 3;
 		p.lifeMinutes = 20;
+	}),
+	ISLAND_WARS(Family.TEAMS, "Island wars", "minecraft:oak_planks", "An island a team; bridge over and knock them off", p -> {
+		teams(p);
+		islands(p);
+		p.islandSize = 8;
+		p.lives = Preset.Lives.TEAM_POOL;
+		p.livesCount = 6;
+		p.endWhenOneSideLeft = true;
+		p.lifeMinutes = 25;
+		p.featRewards.put(Preset.Feat.SURVIVOR, items("minecraft:golden_apple", 1));
 	}),
 	COLOUR_WAR(Family.TEAMS, "Colour war", "minecraft:red_terracotta", "Cover the ground in your colour", p -> {
 		teams(p);
@@ -284,6 +302,22 @@ public enum Kinds {
 		p.lifeMinutes = 10;
 		p.size = 4;
 	}, () -> Fields.PINATA_INSTALLED),
+	CASTAWAYS(Family.OTHER, "Castaways", "minecraft:oak_sapling", "One island for everyone, the void, and the night", p -> {
+		islands(p);
+		p.pvp = false;
+		p.spawn = Preset.Spawn.CENTER;
+		p.mobs = Preset.MobTime.NIGHT;
+		p.islands = 4;
+		p.islandSize = 4;
+		// Everyone starts in the middle with what it takes to grow; the islands round it hold what's worth the trip.
+		p.middleChest = p.islandChest;
+		p.islandChest = new ItemList();
+		p.islandChest.add("minecraft:iron_ingot", 6);
+		p.islandChest.add("minecraft:melon_seeds", 2);
+		p.islandChest.add("minecraft:sugar_cane", 2);
+		p.islandChest.add("minecraft:cactus", 1);
+		p.lifeMinutes = 45;
+	}),
 	BUILD(Family.OTHER, "Build", "minecraft:bricks", "Creative, no harm, no clock", p -> {
 		p.pvp = false;
 		p.gameMode = Preset.GameRule.CREATIVE;
@@ -349,6 +383,13 @@ public enum Kinds {
 		p.teams = 2;
 		p.spawn = Preset.Spawn.TEAM;
 		p.nameTags = Preset.NameTags.TEAMMATES;
+	}
+
+	/** Islands over the void, bare but for the tree and chest each starts with. */
+	private static void islands(Preset p) {
+		p.shape = Preset.Shape.ISLANDS;
+		p.flatFeatures = false;
+		p.size = 8;
 	}
 
 	/** Played with a ball, not weapons: nobody hurts anybody, nobody digs, and the ground is level. */
