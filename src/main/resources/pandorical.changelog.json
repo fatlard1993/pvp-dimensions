@@ -5,6 +5,12 @@
   ],
   "group": "Together",
   "versions": {
+    "1.19.0": [
+      "An arena's ground can be only whole chunks in the middle, the void round them out to the border, and one chunk is a game of its own: a single chunk all the way down to bedrock, alone in the void.",
+      "A waiting room, a team or anyone sent to the same spot is set down beside the others, never inside them, the way tp-me-plz lands you.",
+      "In bowling you start on your own lane, and in battleship, guess who, code breaking and minesweeper beside your own board, your team's colour across your screen as you're set down.",
+      "Mobs can come as the world spawns them: by darkness the game's own way, and from spawners and eggs, with none of the arena's own sent."
+    ],
     "1.18.0": [
       "Teams can be made by size: a team each, pairs, threes and on, counted from who is coming when the arena starts.",
       "Divisions can be a part a side, one a team or one a player without teams, and the team kinds start that way.",
