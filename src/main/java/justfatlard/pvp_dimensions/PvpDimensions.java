@@ -77,9 +77,20 @@ public class PvpDimensions implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		// In an arena with a kit, the player's own things are put aside and the kit is lent to them.
-		justfatlard.pandorical.api.PandoricalApi.loans().register(player -> {
-			justfatlard.pvp_dimensions.arena.Visit visit = justfatlard.pvp_dimensions.arena.Visit.of(player);
-			return visit == null || !visit.isolated() ? null : net.minecraft.network.chat.Component.literal("in an arena");
+		// Two in the same arena share the loan: what they trade stays in its kit.
+		justfatlard.pandorical.api.PandoricalApi.loans().register(new justfatlard.pandorical.api.LoanApi.Lender() {
+			@Override
+			public net.minecraft.network.chat.@org.jspecify.annotations.Nullable Component lent(net.minecraft.server.level.ServerPlayer player) {
+				justfatlard.pvp_dimensions.arena.Visit visit = justfatlard.pvp_dimensions.arena.Visit.of(player);
+				return visit == null || !visit.isolated() ? null : net.minecraft.network.chat.Component.literal("in an arena");
+			}
+
+			@Override
+			public boolean together(net.minecraft.server.level.ServerPlayer one, net.minecraft.server.level.ServerPlayer other) {
+				justfatlard.pvp_dimensions.arena.Visit mine = justfatlard.pvp_dimensions.arena.Visit.of(one);
+				justfatlard.pvp_dimensions.arena.Visit theirs = justfatlard.pvp_dimensions.arena.Visit.of(other);
+				return mine != null && theirs != null && mine.arena().equals(theirs.arena());
+			}
 		});
 		// The arena realm, its keeper (whose letting a demo player step aside is the side-trip permit), and its guard.
 		justfatlard.pvp_dimensions.arena.ArenaKeeper.register();
