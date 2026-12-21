@@ -189,6 +189,7 @@ public final class Presets {
 		String key = id != null ? id : freshId(preset.name);
 		byId.put(key, copy(preset));
 		lacking.put(key, List.of());
+		justfatlard.pvp_dimensions.arena.LiveRules.apply(key, preset);
 		// Made here, where the registries and the preset are safe to read; only the bytes go off the thread.
 		String text = GSON.toJson(writeFile(preset));
 		Path folder = folder();
