@@ -183,7 +183,8 @@ public final class Travel {
 			String pick = arena.preset.teamsOn() ? " Stand on a colour to pick a team." : "";
 			return "Welcome to " + arena.title() + "'s waiting room." + pick + out;
 		}
-		return "Welcome to " + arena.title() + "." + out;
+		String stuck = playMode(arena) == GameType.ADVENTURE ? " Stuck? /pvp unstuck takes you back to your start." : "";
+		return "Welcome to " + arena.title() + "." + out + stuck;
 	}
 
 	/** Set down on the fighting ground, when the waiting room gives way to the fight. */

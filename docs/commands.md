@@ -7,6 +7,7 @@
 | `/pvp join [arena]`, `/pvp leave` | anyone | In and out |
 | `/pvp begin`, `/pvp team <colour>` | host, players | Start the fight; pick a team in the waiting room, or just after arriving late |
 | `/pvp loadout [number]` | players | The loadout screen, or pick one |
+| `/pvp unstuck` | players | Back to your start in a fight: stand still and unhurt for 5 seconds; once a minute. For a hole you can't dig out of in adventure mode |
 | `/pvp invite <names \| everyone> [arena]` | host, players | Invite more, to the arena you're in or host unless named |
 | `/pvp light <arena>` | host | Light another frame |
 | `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |

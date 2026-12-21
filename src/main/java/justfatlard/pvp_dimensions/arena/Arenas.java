@@ -812,6 +812,7 @@ public final class Arenas {
 		ModeChanges.tick(server, arena, now);
 		if (ticks % 20 == 0) Moments.tick(server, arena, now);
 		Days.tick(server, level, arena);
+		Unstuck.tick(server, level, arena, now);
 		if (arena.phase != Arena.Phase.LIVE) return;
 		Mobs.tick(server, level, arena, now, lastMobs);
 		Waves.tick(server, level, arena, now, ticks);

@@ -80,6 +80,7 @@ public final class PvpCommands {
 				}))));
 
 		root.then(Commands.literal("leave").executes(context -> run(context, PvpCommands::leave)));
+		root.then(Commands.literal("unstuck").executes(context -> run(context, justfatlard.pvp_dimensions.arena.Unstuck::ask)));
 
 		// Naming somebody and agreeing to a name: the whole of the odd one out that is not talking.
 		root.then(Commands.literal("accuse").then(Commands.argument("player", EntityArgument.player())
