@@ -129,6 +129,12 @@ public final class MainScreen {
 				if (canEnd) {
 					x -= 34;
 					arenaRows.add(button("end:" + id, x, rowY, 34, BUTTON, "End", "End " + arena.title() + " and send everyone home"));
+					if (arena.phase == Arena.Phase.LIVE && arena.endsAt > 0 && arena.closesAt == 0) {
+						x -= 36;
+						arenaRows.add(button("forever:" + id, x, rowY, 34, BUTTON, "No end", "Take the time limit off: it runs until it's won or ended"));
+						x -= 36;
+						arenaRows.add(button("more:" + id, x, rowY, 34, BUTTON, "+10m", "Ten more minutes on the clock"));
+					}
 				}
 				if (mine == null && arena.open() && (arena.invitedOrOpen(player.getUUID()) || tier == Access.Tier.ADMIN)) {
 					x -= 38;
@@ -357,6 +363,14 @@ public final class MainScreen {
 						if (arena != null) {
 							close(player);
 							Travel.join(player, arena);
+						}
+					}
+					case "more", "forever" -> {
+						Arena arena = Arenas.get(server, rest);
+						if (arena != null && (tier == Access.Tier.ADMIN || arena.host.equals(player.getUUID()))) {
+							String refused = Arenas.moreTime(server, arena, kind.equals("more") ? 10 : 0, player.getGameProfile().name());
+							if (refused != null) justfatlard.pvp_dimensions.Say.to(player, refused);
+							show(player);
 						}
 					}
 					case "end" -> {

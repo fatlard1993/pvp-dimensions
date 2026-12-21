@@ -75,7 +75,12 @@ public final class ChatMenus {
 			if (mine == null && arena.open() && (arena.invitedOrOpen(player.getUUID()) || tier == Access.Tier.ADMIN)) {
 				line.append(Say.button("Join", "/pvp join " + arena.id));
 			}
-			if (tier == Access.Tier.ADMIN || arena.host.equals(player.getUUID())) line.append(" ").append(Say.button("End", "/pvp end " + arena.id));
+			if (tier == Access.Tier.ADMIN || arena.host.equals(player.getUUID())) {
+				if (arena.phase == Arena.Phase.LIVE && arena.endsAt > 0 && arena.closesAt == 0) {
+					line.append(" ").append(Say.button("+10m", "/pvp time add 10 " + arena.id)).append(" ").append(Say.button("No end", "/pvp time forever " + arena.id));
+				}
+				line.append(" ").append(Say.button("End", "/pvp end " + arena.id));
+			}
 			Say.to(player, line);
 		}
 		return true;

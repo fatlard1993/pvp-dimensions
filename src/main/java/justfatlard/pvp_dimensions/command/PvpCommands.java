@@ -134,6 +134,19 @@ public final class PvpCommands {
 			.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(TeamColors.ALL.stream().map(c -> c.name().toLowerCase(Locale.ROOT)), builder)))
 			.executes(context -> run(context, player -> team(player, StringArgument.getString(context, "colour"))))));
 
+		// More time for a fight under way, or none at all: the host's or an admin's.
+		root.then(Commands.literal("time")
+			.then(Commands.literal("add").then(Commands.argument("minutes", IntegerArgument.integer(1, 600))
+				.executes(context -> run(context, player -> moreTime(player, Arenas.of(player), IntegerArgument.getInteger(context, "minutes"))))
+				.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
+					.executes(context -> run(context, player -> moreTime(player,
+						Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena")), IntegerArgument.getInteger(context, "minutes")))))))
+			.then(Commands.literal("forever")
+				.executes(context -> run(context, player -> moreTime(player, Arenas.of(player), 0)))
+				.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
+					.executes(context -> run(context, player -> moreTime(player,
+						Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena")), 0))))));
+
 		root.then(Commands.literal("end")
 			.executes(context -> run(context, player -> end(player, Arenas.of(player))))
 			.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
@@ -290,6 +303,20 @@ public final class PvpCommands {
 		}
 		Teams.put(player, arena, member, team);
 		Say.to(player, "You're on " + TeamColors.of(team).name());
+	}
+
+	/** Minutes onto an arena's clock, or none for no time limit at all. */
+	private static void moreTime(ServerPlayer player, @Nullable Arena arena, int minutes) {
+		if (arena == null) {
+			Say.to(player, "No arena for that");
+			return;
+		}
+		if (!arena.host.equals(player.getUUID()) && !Access.admin(player)) {
+			Say.to(player, "Only " + arena.hostName + " or an admin can change " + arena.title() + "'s time");
+			return;
+		}
+		String refused = Arenas.moreTime(player.level().getServer(), arena, minutes, player.getGameProfile().name());
+		if (refused != null) Say.to(player, refused);
 	}
 
 	private static void end(ServerPlayer player, @Nullable Arena arena) {

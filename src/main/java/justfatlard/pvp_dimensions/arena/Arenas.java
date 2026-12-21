@@ -950,6 +950,30 @@ public final class Arenas {
 		if (bar != null) bar.removePlayer(player);
 	}
 
+	/**
+	 * More time for a fight under way: the clock pushed back by so many minutes, or taken off
+	 * altogether with none, so it runs until it is won or ended. A shrinking border is fitted to
+	 * the new end, or stops shrinking. Null if done, else why not.
+	 */
+	public static @Nullable String moreTime(MinecraftServer server, Arena arena, int minutes, String by) {
+		if (arena.phase != Arena.Phase.LIVE || arena.closesAt != 0) return arena.title() + " isn't being played just now";
+		if (arena.endsAt <= 0) return arena.title() + " has no time limit already";
+		long now = System.currentTimeMillis();
+		if (minutes <= 0) {
+			arena.endsAt = 0;
+			tellInside(server, arena, by + " took the time limit off: " + arena.title() + " runs until it's won or ended");
+		} else {
+			arena.endsAt = Math.max(arena.endsAt, now) + minutes * 60_000L;
+			tellInside(server, arena, by + " added " + minutes + (minutes == 1 ? " minute" : " minutes") + ": " + clock(arena.endsAt - now) + " left");
+		}
+		for (Arena.Member member : arena.inside()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(member.id);
+			if (player != null) Borders.send(player, arena);
+		}
+		vault(server).touch();
+		return null;
+	}
+
 	public static String clock(long millis) {
 		long seconds = millis / 1000;
 		if (seconds >= 3600) return seconds / 3600 + "h " + (seconds % 3600) / 60 + "m";

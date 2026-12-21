@@ -12,6 +12,7 @@
 | `/pvp light <arena>` | host | Light another frame |
 | `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |
 | `/pvp end [arena]`, `/pvp list` | host, anyone | End one; list them |
+| `/pvp time add <minutes> [arena]`, `/pvp time forever [arena]` | host | More time for a fight under way, or no time limit at all; also +10m and No end beside End in the menu. A shrinking border fits the new end, or stops shrinking |
 | `/pvp demos`, `/pvp demo <mod>` | anyone | Every mod's demo, played or not; play one, from home or from inside another |
 | `/pvp play <game> [level \| levels]` | anyone | Another mod's game, alone, at the next level you haven't solved or one you pick; `levels` lists the ones open to you |
 | `/pvp preset list \| show \| new \| copy \| delete` | admins | Presets; `new` on its own asks what kind of match, `new kind <KIND>` makes one straight off, `new game <id>` one of another mod's games |
