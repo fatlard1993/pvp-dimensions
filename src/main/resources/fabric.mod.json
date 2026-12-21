@@ -30,7 +30,7 @@
     "fabric-api": "${fabricApiVersion}",
     "minecraft": "${minecraftDependency}",
     "java": ">=25",
-    "pandorical": ">=15.48.0"
+    "pandorical": ">=15.53.0"
   },
   "suggests": {
     "pinata": "*",

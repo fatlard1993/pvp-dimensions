@@ -140,9 +140,9 @@ public final class Travel {
 		Powers.give(player, arena);
 
 		Vec3 destination;
-		if (arena.phase == Arena.Phase.LOBBY && arena.lobbyStanding) destination = Lobby.arrival(arena);
+		if (arena.phase == Arena.Phase.LOBBY && arena.lobbyStanding) destination = Lobby.arrivalFor(level, arena, player);
 		else if (watching) destination = Vec3.atBottomCenterOf(arena.footprint().center(arena.highestY + 8));
-		else destination = Spawns.forPlayer(level, arena, member);
+		else destination = spread(player, level, Spawns.forPlayer(level, arena, member));
 
 		boolean equip = arena.phase == Arena.Phase.LIVE && !watching;
 		boolean zombie = member.zombie && preset.hordeOn() && arena.phase == Arena.Phase.LIVE;
@@ -191,7 +191,7 @@ public final class Travel {
 		if (level == null) return;
 		player.setGameMode(playMode(arena));
 		Powers.give(player, arena);
-		Vec3 spot = Spawns.forPlayer(level, arena, member);
+		Vec3 spot = spread(player, level, Spawns.forPlayer(level, arena, member));
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
@@ -212,11 +212,21 @@ public final class Travel {
 		if (level == null) return "The arena isn't there";
 		Teams.put(player, arena, member, team);
 		Teams.dress(player, arena, member);
-		Vec3 spot = Spawns.forPlayer(level, arena, team);
+		Vec3 spot = spread(player, level, Spawns.forPlayer(level, arena, team));
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		GoalCompass.give(player, arena, member);
 		Say.to(player, "You're on " + justfatlard.pvp_dimensions.preset.TeamColors.of(team).name());
 		return null;
+	}
+
+	/**
+	 * Beside anyone already standing at this spot rather than inside them, the way every teleport
+	 * of Pandorical's landing puts people down: a whole waiting room or team sent to one spot ends
+	 * up shoulder to shoulder. The spot itself where nothing near it will do.
+	 */
+	public static Vec3 spread(ServerPlayer player, ServerLevel level, Vec3 spot) {
+		justfatlard.pandorical.api.LandingApi.Spot landed = PandoricalApi.landing().near(player, level, spot.x, spot.y, spot.z);
+		return landed.found() ? landed.at() : spot;
 	}
 
 	/** Adventure only where the goal needs no digging or building; custom is survival, its powers given by {@link Powers}. */
@@ -436,7 +446,7 @@ public final class Travel {
 				Powers.give(player, arena);
 				if (!dead && !arena.footprint().containsBlock(player.getX(), player.getZ())) {
 					ServerLevel level = player.level();
-					Vec3 back = arena.lobbyStanding ? Lobby.arrival(arena) : Spawns.forPlayer(level, arena, member);
+					Vec3 back = arena.lobbyStanding ? Lobby.arrivalFor(level, arena, player) : spread(player, level, Spawns.forPlayer(level, arena, member));
 					player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), 0, true);
 				}
 				Borders.send(player, arena);

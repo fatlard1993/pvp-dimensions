@@ -763,7 +763,7 @@ public final class Arenas {
 			ServerPlayer player = server.getPlayerList().getPlayer(member.id);
 			if (player == null || player.level() != level) continue;
 			if (!Lobby.inside(arena, player.position())) {
-				Vec3 back = Lobby.arrival(arena);
+				Vec3 back = Lobby.arrivalFor(level, arena, player);
 				player.teleportTo(level, back.x, back.y, back.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
 				continue;
 			}

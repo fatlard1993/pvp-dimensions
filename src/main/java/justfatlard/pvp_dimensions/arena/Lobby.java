@@ -6,6 +6,9 @@ import justfatlard.pvp_dimensions.preset.TeamColors;
 import justfatlard.pvp_dimensions.world.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +36,25 @@ public final class Lobby {
 	public static Vec3 arrival(Arena arena) {
 		BlockPos center = floorCenter(arena);
 		return new Vec3(center.getX() + 0.5, center.getY() + 1, center.getZ() + 0.5);
+	}
+
+	/**
+	 * Where this player comes into the waiting room: beside whoever is in it already rather than in
+	 * them. With teams, along the white column down the middle, which belongs to no team, so an
+	 * arrival is never put on a colour it did not choose; the middle itself once that is full.
+	 */
+	public static Vec3 arrivalFor(ServerLevel level, Arena arena, ServerPlayer player) {
+		Vec3 middle = arrival(arena);
+		if (!arena.preset.teamsOn()) return Travel.spread(player, level, middle);
+		List<ServerPlayer> others = level.players().stream().filter(other -> other != player && other.isAlive()).toList();
+		for (int step = 0; step <= INSIDE / 2; step++) {
+			for (int sign = 1; sign >= (step == 0 ? 1 : -1); sign -= 2) {
+				Vec3 at = middle.add(0, 0, step * sign);
+				AABB room = player.getDimensions(Pose.STANDING).makeBoundingBox(at).deflate(0.15);
+				if (others.stream().noneMatch(other -> other.getBoundingBox().intersects(room))) return at;
+			}
+		}
+		return middle;
 	}
 
 	/** Every block of the box, with what goes there: floor, walls and roof. */

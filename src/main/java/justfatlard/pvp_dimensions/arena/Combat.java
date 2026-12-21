@@ -82,7 +82,7 @@ public final class Combat {
 		ServerLevel level = player.level();
 		Arena.Member member = arena.member(player.getUUID());
 		boolean zombie = member != null && member.out && arena.preset.hordeOn();
-		Vec3 spot = inLobby ? Lobby.arrival(arena)
+		Vec3 spot = inLobby ? Lobby.arrivalFor(level, arena, player)
 			: zombie ? Spawns.random(level, arena) : Spawns.forPlayer(level, arena, member);
 		// Nowhere to put them is the one answer that must never be given to somebody who is dead:
 		// vanilla would be left to place them, in a dimension it knows nothing about.
@@ -90,7 +90,7 @@ public final class Combat {
 			return visit != null ? Travel.homeTrip(player.level().getServer(), visit.home())
 				: Travel.spawnTrip(player.level().getServer());
 		}
-		return new TeleportTransition(level, spot, Vec3.ZERO, player.getYRot(), 0, Set.of(), after);
+		return new TeleportTransition(level, inLobby ? spot : Travel.spread(player, level, spot), Vec3.ZERO, player.getYRot(), 0, Set.of(), after);
 	}
 
 	/**
