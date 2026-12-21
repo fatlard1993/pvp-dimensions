@@ -54,7 +54,7 @@ public final class Spawns {
 			return near(level, arena, heart.getX(), heart.getZ(), 3);
 		}
 		return switch (preset.spawn) {
-			case CENTER -> near(level, arena, footprint.minX() + footprint.width() / 2, footprint.minZ() + footprint.width() / 2, 6);
+			case CENTER -> near(level, arena, middleX(arena), middleZ(arena), 6);
 			case TEAM -> team >= 0 && preset.teamsOn() ? teamSpot(level, arena, team) : random(level, arena);
 			case RANDOM -> random(level, arena);
 		};
@@ -80,8 +80,8 @@ public final class Spawns {
 			z = middle[1];
 		} else if (team >= 0) {
 			double angle = arena.preset.ringAngle(team);
-			x = (int) (footprint.centerX() + Math.cos(angle) * footprint.width() * 0.32);
-			z = (int) (footprint.centerZ() + Math.sin(angle) * footprint.width() * 0.32);
+			x = (int) (middleX(arena) + Math.cos(angle) * groundWidth(arena) * 0.32);
+			z = (int) (middleZ(arena) + Math.sin(angle) * groundWidth(arena) * 0.32);
 		}
 		return new BlockPos(x, Builds.ground(level, arena, x, z), z);
 	}
@@ -108,18 +108,34 @@ public final class Spawns {
 			}
 		}
 		double angle = arena.preset.ringAngle(team);
-		double radius = width * 0.32;
-		int x = (int) (footprint.centerX() + Math.cos(angle) * radius);
-		int z = (int) (footprint.centerZ() + Math.sin(angle) * radius);
+		double radius = groundWidth(arena) * 0.32;
+		int x = (int) (middleX(arena) + Math.cos(angle) * radius);
+		int z = (int) (middleZ(arena) + Math.sin(angle) * radius);
 		return near(level, arena, x, z, 5);
+	}
+
+	/** How wide the ground is: the patch it is kept to, or the whole arena. */
+	static int groundWidth(Arena arena) {
+		Terrain.Patch patch = arena.terrain().patch();
+		return patch != null ? patch.width() : arena.footprint().width();
+	}
+
+	/** The middle of the ground, which on a patch is the patch's. */
+	static int middleX(Arena arena) {
+		Terrain.Patch patch = arena.terrain().patch();
+		return patch != null ? patch.minX() + patch.width() / 2 : (int) Math.floor(arena.footprint().centerX());
+	}
+
+	static int middleZ(Arena arena) {
+		Terrain.Patch patch = arena.terrain().patch();
+		return patch != null ? patch.minZ() + patch.width() / 2 : (int) Math.floor(arena.footprint().centerZ());
 	}
 
 	/** Anywhere inside the border, as it stands now: a closing border keeps drawing the spawns in with it. */
 	public static Vec3 random(ServerLevel level, Arena arena) {
-		Footprint footprint = arena.footprint();
-		int across = (int) Borders.size(arena, System.currentTimeMillis()) - MARGIN * 2;
-		int fromX = (int) Math.floor(footprint.centerX() - across / 2.0);
-		int fromZ = (int) Math.floor(footprint.centerZ() - across / 2.0);
+		int across = Math.min((int) Borders.size(arena, System.currentTimeMillis()), groundWidth(arena)) - MARGIN * 2;
+		int fromX = (int) Math.floor(middleX(arena) - across / 2.0);
+		int fromZ = (int) Math.floor(middleZ(arena) - across / 2.0);
 		for (int attempt = 0; attempt < 40; attempt++) {
 			int x = fromX + RANDOM.nextInt(Math.max(1, across));
 			int z = fromZ + RANDOM.nextInt(Math.max(1, across));

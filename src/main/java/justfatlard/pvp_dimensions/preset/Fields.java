@@ -32,6 +32,7 @@ public final class Fields {
 
 	private static final int[] LIFE_MINUTES = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 720, 1440, 2880, 4320, 10080};
 	private static final int[] DEPTH = {0, 4, 8, 12, 16, 24, 32, 48, 64, 96};
+	private static final int[] GROUND_CHUNKS = {0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16};
 	private static final int[] DIVISIONS = Field.Number.range(1, Preset.MAX_DIVISIONS, 1);
 	private static final int[] WALLS_FALL = {0, 1, 2, 3, 5, 10, 15, 20, 30};
 	private static final int[] PINATA_MINUTES = {1, 2, 3, 5, 10, 15, 20, 30, 45, 60};
@@ -303,6 +304,10 @@ public final class Fields {
 			.help("Made with /pvp terrain save, standing in an arena").when(p -> p.source == Preset.Source.SAVED));
 		fields.add(new Field.Number(ARENA, "size", "Size", Field.Number.range(2, MAX_SIZE, 1), Fields::size, p -> p.size, (p, v) -> p.size = v)
 			.help("Chunks across, sixteen blocks each. Small arenas find a fight fast").when(Fields::generated));
+		fields.add(new Field.Number(ARENA, "ground_chunks", "Ground across", GROUND_CHUNKS, v -> v == 0 ? "The whole arena" : v == 1 ? "One chunk" : v + " by " + v + " chunks",
+			p -> p.groundChunks, (p, v) -> p.groundChunks = v)
+			.help("Ground only in the middle, whole chunks of it as the world made them, and the void round it out to the border. Smaller than the arena, or it is right across")
+			.when(p -> generated(p) && !islands(p)));
 		fields.add(Field.Choice.ofEnum(ARENA, "world", "World", Preset.World.class,
 			new String[] {"Overworld", "Nether", "The End"}, p -> p.world, (p, v) -> {
 				p.world = v;
@@ -397,10 +402,10 @@ public final class Fields {
 		fields.add(Field.Choice.ofEnum(ARENA, "divide_by", "Divided", Preset.DivideBy.class,
 			new String[] {"Into a set number", "A part a side"}, p -> p.divideBy, (p, v) -> p.divideBy = v)
 			.help("Walls two blocks thick splitting the arena. A part a side follows the teams, or without teams gives each player one, counted when the arena starts")
-			.when(Fields::generated));
+			.when(p -> generated(p) && !p.patched()));
 		fields.add(new Field.Number(ARENA, "divisions", "Divisions", DIVISIONS, v -> v <= 1 ? "None" : v + " parts",
 			p -> p.divisions, (p, v) -> p.divisions = v).help("Walls two blocks thick splitting the arena")
-			.when(p -> generated(p) && p.divideBy == Preset.DivideBy.COUNT));
+			.when(p -> generated(p) && !p.patched() && p.divideBy == Preset.DivideBy.COUNT));
 		fields.add(Field.Choice.ofEnum(ARENA, "division_shape", "Divided as", Preset.DivisionShape.class,
 			new String[] {"Pie slices", "A grid"}, p -> p.divisionShape, (p, v) -> p.divisionShape = v)
 			.help("Slices all meet in the middle, so every part has two neighbours; a grid boxes the middle ones in")

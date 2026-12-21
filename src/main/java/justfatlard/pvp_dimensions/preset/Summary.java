@@ -212,6 +212,8 @@ public final class Summary {
 		};
 		String ground = shape + laid
 			+ " (" + Fields.biomeName(p.biome) + "), " + p.size + " chunks across";
+		if (p.patched()) ground += ", only " + (p.groundChunks == 1 ? "one chunk" : p.groundChunks + " by " + p.groundChunks + " chunks")
+			+ " of it in the middle" + (p.depth == 0 && !p.roofed() ? " all the way down" : "") + ", the void round it out to the border";
 		if (p.divided()) {
 			String cut = p.divisionShape == Preset.DivisionShape.PIE && p.dividedPastTwo() ? " slices" : " parts";
 			ground += p.divideBy == Preset.DivideBy.SIDES ? ", cut into" + cut + ", one " + (p.teamsOn() ? "a team" : "a player")

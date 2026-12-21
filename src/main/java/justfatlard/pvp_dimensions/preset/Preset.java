@@ -352,6 +352,8 @@ public final class Preset {
 	public String biome = "minecraft:plains";
 	public Ground ground = Ground.OWN;
 	public int depth = 24;
+	/** Chunks across of ground kept in the middle, the void round it out to the border; 0 for ground right across. */
+	public int groundChunks = 0;
 	public Material material = Material.NATURAL;
 	public String single = "minecraft:stone";
 	public Map<String, String> swaps = new LinkedHashMap<>();
@@ -488,8 +490,14 @@ public final class Preset {
 		return teamsOn() && teamSize > 0 && !twoSided();
 	}
 
+	/** Whether generated ground stands only in the middle, as a patch of whole chunks over the void. */
+	public boolean patched() {
+		return source == Source.GENERATE && shape != Shape.ISLANDS && groundChunks > 0 && groundChunks < size;
+	}
+
 	/** Whether the ground is cut at all, a part a side always being two or more once settled. */
 	public boolean divided() {
+		if (patched()) return false;
 		return divideBy == DivideBy.SIDES || divisions > 1;
 	}
 

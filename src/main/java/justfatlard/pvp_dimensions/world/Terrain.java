@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
  * @param structures which of worldgen's structures stand on it, and whether scattered or placed
  * @param maze      the walls stood on flat ground, or null for no maze
  * @param islands   the islands the flat ground is cut down to, or null for ground right across
+ * @param patch     the square of whole chunks the ground is kept to, the void round it, or null for ground right across
  */
 public record Terrain(
 	Kind kind,
@@ -50,9 +51,26 @@ public record Terrain(
 	Structures structures,
 	boolean cutsDepth,
 	@Nullable Maze maze,
-	@Nullable Islands islands
+	@Nullable Islands islands,
+	@Nullable Patch patch
 ) {
 	public enum Kind { NOISE, FLAT, EMPTY }
+
+	/** A square of ground in block columns, from its low corner up to but not including its high one. */
+	public record Patch(int minX, int minZ, int maxX, int maxZ) {
+		public boolean holds(int x, int z) {
+			return x >= minX && x < maxX && z >= minZ && z < maxZ;
+		}
+
+		public int width() {
+			return maxX - minX;
+		}
+	}
+
+	/** Whether this column is left empty: outside the patch, where there is one. */
+	public boolean voidAt(int x, int z) {
+		return patch != null && !patch.holds(x, z);
+	}
 
 	public static final BlockState BEDROCK = Blocks.BEDROCK.defaultBlockState();
 	public static final int WORLD_BOTTOM = Integer.MIN_VALUE;

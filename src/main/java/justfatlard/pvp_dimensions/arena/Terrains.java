@@ -38,8 +38,9 @@ public final class Terrains {
 		String biomeId = saved ? SavedTerrains.biomeOf(preset.saved) : preset.biome;
 		Holder<Biome> biome = biome(arena, biomeId);
 
-		boolean pie = !saved && preset.divisionShape == Preset.DivisionShape.PIE && preset.divisions > 1;
-		int[] grid = saved || pie ? new int[] {1, 1} : Divisions.grid(Math.max(1, preset.divisions));
+		boolean patched = preset.patched();
+		boolean pie = !patched && !saved && preset.divisionShape == Preset.DivisionShape.PIE && preset.divisions > 1;
+		int[] grid = saved || pie || patched ? new int[] {1, 1} : Divisions.grid(Math.max(1, preset.divisions));
 		int slices = pie ? preset.divisions : 0;
 		BlockState plain = Terrain.block(preset.divisionBlock, Blocks.GLASS.defaultBlockState());
 		List<BlockState> cellWalls = new ArrayList<>();
@@ -71,7 +72,20 @@ public final class Terrains {
 				: new justfatlard.pvp_dimensions.world.Structures(preset.structures, preset.structureList, arena.createdAt * 31L + arena.plot),
 			!preset.roofed(),
 			saved || preset.shape != Preset.Shape.MAZE ? null : maze(arena, preset),
-			islands ? islands(arena, preset) : null);
+			islands ? islands(arena, preset) : null,
+			patched ? patch(arena, preset) : null);
+	}
+
+	/**
+	 * The middle chunks the ground is kept to, as many across as the preset says, lined up with the
+	 * arena's own and always holding its middle block, which the lobby and the goals stand over.
+	 */
+	private static Terrain.Patch patch(Arena arena, Preset preset) {
+		int across = Math.min(preset.groundChunks, arena.chunks);
+		int offset = (arena.chunks - across + 1) / 2;
+		int minX = (arena.minChunkX + offset) * 16;
+		int minZ = (arena.minChunkZ + offset) * 16;
+		return new Terrain.Patch(minX, minZ, minX + across * 16, minZ + across * 16);
 	}
 
 	/** The arena's islands, the same every time they are asked for, as the maze is. */

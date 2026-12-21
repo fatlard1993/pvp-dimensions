@@ -43,7 +43,7 @@ public final class Pictures {
 			case NETHER -> GROUND_NETHER;
 			case END -> GROUND_END;
 		});
-		Divisions divisions = p.source == Preset.Source.SAVED ? Divisions.NONE : Divisions.of(p.divisions, p.divisionShape == Preset.DivisionShape.PIE);
+		Divisions divisions = p.source == Preset.Source.SAVED || p.patched() ? Divisions.NONE : Divisions.of(p.divisions, p.divisionShape == Preset.DivisionShape.PIE);
 		boolean teamWalls = p.teamsOn() && p.teamWalls;
 		int[] partGround = new int[divisions.parts()];
 		int[] partWall = new int[divisions.parts()];
@@ -73,6 +73,15 @@ public final class Pictures {
 			islands = Islands.of(0, 0, MAP, count, radius, angles, p.islandMiddle, 0, 1);
 			open = palette.add(VOID);
 		}
+		// The ground kept to the middle chunks, drawn at the map's scale.
+		int patchFrom = 0;
+		int patchTo = MAP;
+		if (p.patched()) {
+			int offset = (p.size - p.groundChunks + 1) / 2;
+			patchFrom = Math.round(offset * MAP / (float) p.size);
+			patchTo = Math.round((offset + p.groundChunks) * MAP / (float) p.size);
+			open = palette.add(VOID);
+		}
 		boolean bedrockWalls = islands == null && (p.bedrock == Preset.Bedrock.BOTTOM_WALLS || p.bedrock == Preset.Bedrock.SHELL);
 		int bedrock = palette.add(BEDROCK);
 		for (int z = 0; z < MAP; z++) {
@@ -80,6 +89,7 @@ public final class Pictures {
 				int part = divisions.part(MAP, x, z);
 				int colour = divisions.wall(MAP, x, z) ? partWall[part] : maze != null && maze.get(z * MAP + x) ? mazeWall : partGround[part];
 				if (islands != null && !islands.land(x, z)) colour = open;
+				if (x < patchFrom || x >= patchTo || z < patchFrom || z >= patchTo) colour = open;
 				if (bedrockWalls && (x == 0 || z == 0 || x == MAP - 1 || z == MAP - 1)) colour = bedrock;
 				cells[z * MAP + x] = (byte) colour;
 			}

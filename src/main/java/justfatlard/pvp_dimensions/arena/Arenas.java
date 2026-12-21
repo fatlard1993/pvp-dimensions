@@ -530,10 +530,12 @@ public final class Arenas {
 					List<Integer> floors = new ArrayList<>();
 					int land = 0;
 					int highest = level.getMinY();
+					// Ground kept to the middle chunks is all that needs to be land.
+					int sampled = preset.patched() ? preset.groundChunks * 16 : width;
 					for (int i = 0; i < samples; i++) {
 						for (int j = 0; j < samples; j++) {
-							int sx = x - width / 2 + (int) ((i + 0.5) * width / samples);
-							int sz = z - width / 2 + (int) ((j + 0.5) * width / samples);
+							int sx = x - sampled / 2 + (int) ((i + 0.5) * sampled / samples);
+							int sz = z - sampled / 2 + (int) ((j + 0.5) * sampled / samples);
 							int[] heights = heights(level, generator.getBaseColumn(sx, sz, level, random));
 							int floor = heights[0];
 							int top = heights[1];

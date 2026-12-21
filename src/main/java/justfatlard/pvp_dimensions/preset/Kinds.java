@@ -318,6 +318,16 @@ public enum Kinds {
 		p.islandChest.add("minecraft:cactus", 1);
 		p.lifeMinutes = 45;
 	}),
+	ONE_CHUNK(Family.OTHER, "One chunk", "minecraft:grass_block", "A single chunk all the way down, alone in the void", p -> {
+		p.pvp = false;
+		p.size = 8;
+		p.groundChunks = 1;
+		p.depth = 0;
+		p.bedrock = Preset.Bedrock.BOTTOM;
+		p.spawn = Preset.Spawn.CENTER;
+		p.mobs = Preset.MobTime.NIGHT;
+		p.lifeMinutes = 0;
+	}),
 	BUILD(Family.OTHER, "Build", "minecraft:bricks", "Creative, no harm, no clock", p -> {
 		p.pvp = false;
 		p.gameMode = Preset.GameRule.CREATIVE;

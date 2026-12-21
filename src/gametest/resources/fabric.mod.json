@@ -55,7 +55,8 @@
 			"justfatlard.pvp_dimensions.gametest.ArenaSounds",
 			"justfatlard.pvp_dimensions.gametest.GamesPlay",
 			"justfatlard.pvp_dimensions.gametest.FloorRises",
-			"justfatlard.pvp_dimensions.gametest.IslandsStand"
+			"justfatlard.pvp_dimensions.gametest.IslandsStand",
+			"justfatlard.pvp_dimensions.gametest.OneChunkStands"
 		],
 		"pvp-dimensions-demo": [
 			"justfatlard.pvp_dimensions.gametest.TestDemoHook"

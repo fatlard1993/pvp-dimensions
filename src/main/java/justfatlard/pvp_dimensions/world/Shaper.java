@@ -33,6 +33,10 @@ public final class Shaper {
 			for (int localZ = 0; localZ < 16; localZ++) {
 				int x = chunk.getPos().getMinBlockX() + localX;
 				int z = chunk.getPos().getMinBlockZ() + localZ;
+				if (terrain.voidAt(x, z)) {
+					clear(chunk, x, z, pos);
+					continue;
+				}
 				int surface = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, localX, localZ) - 1;
 				int hangs = terrain.islands() != null ? terrain.islands().depthAt(x, z) : 0;
 				if (hangs < 0) {
@@ -165,6 +169,11 @@ public final class Shaper {
 			for (int localZ = 0; localZ < 16; localZ++) {
 				int x = chunk.getPos().getMinBlockX() + localX;
 				int z = chunk.getPos().getMinBlockZ() + localZ;
+				// A tree at the patch's edge leans out over the void: cut it off clean at the chunk's edge.
+				if (terrain.voidAt(x, z)) {
+					clear(chunk, x, z, pos);
+					continue;
+				}
 				// Again after trees, which grow across a maze's paths and into its walls.
 				if (terrain.maze() != null) maze(chunk, terrain.maze(), x, z, pos);
 				if (terrain.wallAt(footprint, x, z) == null) continue;
@@ -182,6 +191,14 @@ public final class Shaper {
 			for (int y = bottom; y <= top; y++) set(chunk, pos.set(x, y, z), wall);
 		}
 		if (terrain.bedrock() == Preset.Bedrock.SHELL) set(chunk, pos.set(x, top, z), Terrain.BEDROCK);
+	}
+
+	private static void clear(ChunkAccess chunk, int x, int z, BlockPos.MutableBlockPos pos) {
+		for (int index = 0; index < chunk.getSectionsCount(); index++) {
+			if (chunk.getSection(index).hasOnlyAir()) continue;
+			int baseY = chunk.getSectionYFromSectionIndex(index) << 4;
+			for (int y = baseY; y < baseY + 16; y++) set(chunk, pos.set(x, y, z), AIR);
+		}
 	}
 
 	private static int lowestSolid(ChunkAccess chunk, int x, int z) {

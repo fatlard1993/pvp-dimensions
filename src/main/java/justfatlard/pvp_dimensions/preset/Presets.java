@@ -559,6 +559,7 @@ public final class Presets {
 		}
 		json.addProperty("flat_features", p.flatFeatures);
 		json.addProperty("divisions", p.divisions);
+		json.addProperty("ground_chunks", p.groundChunks);
 		json.addProperty("divide_by", name(p.divideBy));
 		json.addProperty("division_shape", name(p.divisionShape));
 		json.addProperty("division_block", p.divisionBlock);
@@ -835,6 +836,7 @@ public final class Presets {
 			for (JsonElement element : json.getAsJsonArray("structure_list")) if (!p.structureList.contains(element.getAsString())) p.structureList.add(element.getAsString());
 		}
 		bool(json, "flat_features", v -> p.flatFeatures = v);
+		integer(json, "ground_chunks", v -> p.groundChunks = Math.max(0, Math.min(Fields.MAX_SIZE, v)));
 		integer(json, "divisions", v -> p.divisions = Math.max(1, Math.min(Preset.MAX_DIVISIONS, v)));
 		p.divideBy = choice(json, "divide_by", Preset.DivideBy.class, p.divideBy);
 		// Presets from before slices were divided into a grid, and an arena running from one was built so.
