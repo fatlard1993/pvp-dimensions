@@ -43,6 +43,8 @@ public final class Landing {
 	private static final long WATCH_MILLIS = 10_000L;
 	/** How far up a spot with something in the way may move to find room. */
 	private static final int ROOM_ABOVE = 8;
+	/** Farther than anyone walks in the watch: a move this big just after landing was a teleport. */
+	private static final double JUMPED = 64;
 
 	private record Watch(ResourceKey<Level> level, Vec3 spot, long until) {}
 
@@ -116,7 +118,10 @@ public final class Landing {
 		Vec3 spot = safe(level, wanted);
 		if (spot == null) return null;
 		return new TeleportTransition(level, spot, Vec3.ZERO, yaw, pitch, Set.of(), after.then(entity -> {
-			if (entity instanceof ServerPlayer player) watched.put(player.getUUID(), new Watch(level.dimension(), spot, System.currentTimeMillis() + WATCH_MILLIS));
+			if (entity instanceof ServerPlayer player) {
+				PvpDimensions.LOGGER.info("{} set down at {} {}", player.getGameProfile().name(), level.dimension().identifier(), BlockPos.containing(spot).toShortString());
+				watched.put(player.getUUID(), new Watch(level.dimension(), spot, System.currentTimeMillis() + WATCH_MILLIS));
+			}
 		}));
 	}
 
@@ -158,8 +163,13 @@ public final class Landing {
 		watched.entrySet().removeIf(entry -> {
 			Watch watch = entry.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			if (now > watch.until() || player == null || !player.isAlive() || !player.level().dimension().equals(watch.level())) return true;
+			if (now > watch.until() || player == null || !player.isAlive()) return true;
 			ServerLevel level = player.level();
+			if (!level.dimension().equals(watch.level()) || player.position().distanceTo(watch.spot()) > JUMPED) {
+				PvpDimensions.LOGGER.warn("{} was moved from where they were set down, {}, to {} {} within seconds", player.getGameProfile().name(),
+					BlockPos.containing(watch.spot()).toShortString(), level.dimension().identifier(), player.blockPosition().toShortString());
+				return true;
+			}
 			if (player.getY() >= level.getMinY()) return false;
 			PvpDimensions.LOGGER.warn("{} fell out of the world just after coming home; put back at {}", player.getGameProfile().name(), watch.spot());
 			player.resetFallDistance();
