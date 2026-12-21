@@ -57,7 +57,8 @@
 			"justfatlard.pvp_dimensions.gametest.FloorRises",
 			"justfatlard.pvp_dimensions.gametest.IslandsStand",
 			"justfatlard.pvp_dimensions.gametest.OneChunkStands",
-			"justfatlard.pvp_dimensions.gametest.WorldSpawnsMobs"
+			"justfatlard.pvp_dimensions.gametest.WorldSpawnsMobs",
+			"justfatlard.pvp_dimensions.gametest.DaysGrow"
 		],
 		"pvp-dimensions-demo": [
 			"justfatlard.pvp_dimensions.gametest.TestDemoHook"

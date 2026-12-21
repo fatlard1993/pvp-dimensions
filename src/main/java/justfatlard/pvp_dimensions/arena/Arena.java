@@ -209,6 +209,10 @@ public final class Arena {
 	public int waveIndex = -1;
 	/** Waves sent so far, counting repeats: what the players are told this one is. */
 	public int waveNumber;
+	/** The dawns seen since the fight went live. */
+	public int daysSurvived;
+	/** Whether it was dark at the last look, so a dawn is seen once. */
+	public boolean dark;
 	/** When the next wave comes; 0 while one is on. */
 	public long nextWaveAt;
 	public long waveStartedAt;
@@ -357,6 +361,8 @@ public final class Arena {
 		tag.putLong("pinata_moves_at", pinataMovesAt);
 		tag.putInt("wave_index", waveIndex);
 		tag.putInt("wave_number", waveNumber);
+		tag.putInt("days_survived", daysSurvived);
+		tag.putBoolean("dark", dark);
 		tag.putLong("next_wave_at", nextWaveAt);
 		tag.putLong("wave_started_at", waveStartedAt);
 		tag.putBoolean("waves_over", wavesOver);
@@ -439,6 +445,8 @@ public final class Arena {
 		arena.pinataMovesAt = tag.getLongOr("pinata_moves_at", 0);
 		arena.waveIndex = tag.getIntOr("wave_index", -1);
 		arena.waveNumber = tag.getIntOr("wave_number", 0);
+		arena.daysSurvived = tag.getIntOr("days_survived", 0);
+		arena.dark = tag.getBooleanOr("dark", false);
 		arena.nextWaveAt = tag.getLongOr("next_wave_at", 0);
 		arena.waveStartedAt = tag.getLongOr("wave_started_at", 0);
 		arena.wavesOver = tag.getBooleanOr("waves_over", false);

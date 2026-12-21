@@ -460,6 +460,7 @@ public final class Presets {
 		json.addProperty("lives_count", p.livesCount);
 		json.addProperty("mob_goal_kind", p.mobGoalKind);
 		json.addProperty("mob_goal_count", p.mobGoalCount);
+		json.addProperty("day_goal", p.dayGoal);
 		json.addProperty("mob_goal_scope", name(p.mobGoalScope));
 		json.addProperty("captures", p.captures);
 		json.addProperty("takeover_percent", p.takeoverPercent);
@@ -483,6 +484,7 @@ public final class Presets {
 
 		json.addProperty("mobs", name(p.mobs));
 		json.addProperty("mob_rarity", name(p.mobRarity));
+		json.addProperty("difficulty_grows", name(p.difficultyGrows));
 		json.addProperty("mob_style", name(p.mobStyle));
 		json.addProperty("zombies_break", p.zombiesBreak);
 		JsonArray waves = new JsonArray();
@@ -710,6 +712,7 @@ public final class Presets {
 		integer(json, "lives_count", v -> p.livesCount = Math.max(1, v));
 		string(json, "mob_goal_kind", v -> p.mobGoalKind = v);
 		integer(json, "mob_goal_count", v -> p.mobGoalCount = Math.max(1, v));
+		integer(json, "day_goal", v -> p.dayGoal = Math.max(1, v));
 		p.mobGoalScope = choice(json, "mob_goal_scope", Preset.Scope.class, p.mobGoalScope);
 		integer(json, "captures", v -> p.captures = Math.max(1, v));
 		integer(json, "takeover_percent", v -> p.takeoverPercent = Math.max(0, Math.min(100, v)));
@@ -738,6 +741,7 @@ public final class Presets {
 
 		p.mobs = choice(json, "mobs", Preset.MobTime.class, p.mobs);
 		p.mobRarity = choice(json, "mob_rarity", Preset.Rarity.class, p.mobRarity);
+		p.difficultyGrows = choice(json, "difficulty_grows", Preset.Grows.class, p.difficultyGrows);
 		p.mobStyle = choice(json, "mob_style", Preset.MobStyle.class, p.mobStyle);
 		bool(json, "zombies_break", v -> p.zombiesBreak = v);
 		if (json.has("waves") && json.get("waves").isJsonArray()) {

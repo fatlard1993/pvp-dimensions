@@ -665,6 +665,8 @@ public final class Arenas {
 		long now = System.currentTimeMillis();
 		arena.phase = Arena.Phase.LIVE;
 		arena.liveAt = now;
+		arena.daysSurvived = 0;
+		arena.dark = level.isDarkOutside();
 		if (arena.preset.lateJoin == Preset.LateJoin.DENY) Asks.closed(server, arena);
 		arena.endsAt = arena.preset.lifeMinutes > 0 ? now + arena.preset.lifeMinutes * 60_000L : 0;
 		if (arena.lobbyStanding) Lobby.remove(level, arena);
@@ -809,6 +811,8 @@ public final class Arenas {
 		Pinatas.tick(server, level, arena, now);
 		ModeChanges.tick(server, arena, now);
 		if (ticks % 20 == 0) Moments.tick(server, arena, now);
+		Days.tick(server, level, arena);
+		if (arena.phase != Arena.Phase.LIVE) return;
 		Mobs.tick(server, level, arena, now, lastMobs);
 		Waves.tick(server, level, arena, now, ticks);
 		if (ticks % 40 == 0) Mobs.turnOnPlayers(server, level, arena);

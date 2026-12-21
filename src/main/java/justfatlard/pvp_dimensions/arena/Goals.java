@@ -186,6 +186,7 @@ public final class Goals {
 				+ " a mine starts your field again";
 			case POOL -> "Take turns at the white ball, crouching for a soft shot. Clear your colour, then sink the 8-ball;"
 				+ " sink it any sooner and you lose";
+			case DAYS -> "Live through " + preset.dayGoal + (preset.dayGoal == 1 ? " day" : " days") + ", together: whoever is still in it at the last dawn wins";
 			case COPS_AND_ROBBERS -> "Robbers: steal " + CopsRobbers.lootWord(preset) + " from the cops' vault, " + CopsRobbers.CARRY
 				+ " at a time, and bank " + preset.heistTarget + " in your hideout. Cops: hit a robber to jail them; jail them all at once to win."
 				+ " A free robber springs the jail with its door or the lever beside it";
@@ -695,6 +696,7 @@ public final class Goals {
 			case MEMORY -> Memory.status(arena);
 			case MINESWEEPER -> Minesweeper.status(arena, member);
 			case COPS_AND_ROBBERS -> CopsRobbers.status(arena, member);
+			case DAYS -> Days.status(arena) + livesLeft;
 			case GAME -> Games.status(arena, viewer);
 			case POOL -> justfatlard.pvp_dimensions.PvpDimensions.server() == null ? null
 				: Pool.status(justfatlard.pvp_dimensions.PvpDimensions.server(), arena);
@@ -780,6 +782,11 @@ public final class Goals {
 			case MEMORY -> Memory.tick(server, level, arena, now);
 			case MINESWEEPER -> Minesweeper.tick(server, level, arena, now);
 			case COPS_AND_ROBBERS -> CopsRobbers.tick(server, level, arena, now);
+			case DAYS -> {
+				if (outable(arena.preset) && now - arena.liveAt >= 5_000L && arena.fighting().isEmpty() && !arena.members.isEmpty()) {
+					Arenas.end(server, arena, arena.preset.hordeOn() ? "the horde took everyone" : "everyone fell before the last dawn");
+				}
+			}
 			case GAME -> outOfLives(server, arena, now);
 			case HITS -> {
 				Dodgeball.tick(server, level, arena, now);

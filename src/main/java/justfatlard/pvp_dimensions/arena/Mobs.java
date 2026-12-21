@@ -101,6 +101,9 @@ public final class Mobs {
 		Arena here = Arenas.at(level, entity.getX(), entity.getZ());
 		// Spawned the game's own way, which the arena asked for: one of its mobs like any it sends.
 		if (here != null && here.preset.mobStyle == Preset.MobStyle.VANILLA) {
+			String kind = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+			if (here.phase == Arena.Phase.LIVE && Days.withheld(here, kind)) return false;
+			if (entity instanceof Mob mob && !entity.entityTags().contains(OURS)) Days.toughen(mob, here);
 			entity.addTag(OURS);
 			return true;
 		}
@@ -118,8 +121,8 @@ public final class Mobs {
 		Preset preset = arena.preset;
 		Preset.MobTime when = preset.activeMobs();
 		if (when == Preset.MobTime.OFF) return;
-		if (when == Preset.MobTime.NIGHT && !level.isDarkOutside()) return;
-		Pace pace = pace(preset.mobRarity);
+		if (when == Preset.MobTime.NIGHT && !level.isDarkOutside() && !Days.byDay(arena)) return;
+		Pace pace = pace(Days.rarity(arena));
 		long previous = last.getOrDefault(arena.id, 0L);
 		if (now - previous < pace.everyMillis()) return;
 		last.put(arena.id, now);
@@ -142,6 +145,7 @@ public final class Mobs {
 				case NORMAL -> 3;
 				case COMMON -> 6;
 			};
+			if (Days.withheld(arena, id)) weight = 0;
 			for (int i = 0; i < weight; i++) kinds.add(id);
 		}
 		// The kind a hunt is for spawns whatever its level says, and makes up half of what spawns.
@@ -153,7 +157,7 @@ public final class Mobs {
 		Footprint footprint = arena.footprint();
 		AABB area = new AABB(footprint.minX(), level.getMinY(), footprint.minZ(), footprint.maxX(), level.getMaxY(), footprint.maxZ());
 		int ours = level.getEntitiesOfClass(Mob.class, area, mob -> mob.entityTags().contains(OURS)).size();
-		int room = Math.min(60, pace.perPlayer() * players.size()) - ours;
+		int room = Math.min(60, (pace.perPlayer() + Days.extraPerPlayer(arena)) * players.size()) - ours;
 		for (int spawned = 0; spawned < Math.min(room, 1 + players.size() / 2); spawned++) {
 			ServerPlayer near = players.get(RANDOM.nextInt(players.size()));
 			String kind = hunted != null && (kinds.isEmpty() || RANDOM.nextBoolean()) ? hunted : kinds.get(RANDOM.nextInt(kinds.size()));
@@ -175,7 +179,9 @@ public final class Mobs {
 				if (player.position().distanceToSqr(spot) < NEAREST * NEAREST) crowded = true;
 			}
 			if (crowded) continue;
-			spawnAt(level, kind, spot, stays, near);
+			Entity spawned = spawnAt(level, kind, spot, stays, near);
+			// A fresh mob is toughened as the days have made it; tied to the dawns, so a fight that does not grow is untouched.
+			if (spawned instanceof Mob mob) Days.toughen(mob, arena);
 			return true;
 		}
 		return false;
@@ -186,10 +192,10 @@ public final class Mobs {
 	 * {@code foe} if it only fights back. One that {@code stays} never wanders off and despawns,
 	 * which a wave's must not, or the wave could never be cleared.
 	 */
-	static void spawnAt(ServerLevel level, String kind, Vec3 spot, boolean stays, @Nullable ServerPlayer foe) {
+	static @Nullable Entity spawnAt(ServerLevel level, String kind, Vec3 spot, boolean stays, @Nullable ServerPlayer foe) {
 		MobKinds.Variant variant = MobKinds.variant(kind);
 		Entity rider = create(level, variant != null ? variant.rider() : kind, spot);
-		if (rider == null) return;
+		if (rider == null) return null;
 		rider.addTag(OURS);
 		rider.addTag(KIND + kind);
 		if (rider instanceof Mob mob) {
@@ -215,6 +221,7 @@ public final class Mobs {
 		level.addFreshEntityWithPassengers(root);
 		// Only the arena kinds come angry; a creature a demo brings along behaves as itself.
 		if (foe != null && MobKinds.listed(kind)) anger(rider, foe);
+		return rider;
 	}
 
 	private static @Nullable Entity create(ServerLevel level, String id, Vec3 spot) {

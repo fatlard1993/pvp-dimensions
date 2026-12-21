@@ -316,6 +316,7 @@ public enum Kinds {
 		p.islandChest.add("minecraft:melon_seeds", 2);
 		p.islandChest.add("minecraft:sugar_cane", 2);
 		p.islandChest.add("minecraft:cactus", 1);
+		p.difficultyGrows = Preset.Grows.SLOWLY;
 		p.lifeMinutes = 45;
 	}),
 	ONE_CHUNK(Family.OTHER, "One chunk", "minecraft:grass_block", "A single chunk all the way down, alone in the void", p -> {
@@ -326,6 +327,7 @@ public enum Kinds {
 		p.bedrock = Preset.Bedrock.BOTTOM;
 		p.spawn = Preset.Spawn.CENTER;
 		p.mobs = Preset.MobTime.NIGHT;
+		p.difficultyGrows = Preset.Grows.SLOWLY;
 		p.lifeMinutes = 0;
 	}),
 	BUILD(Family.OTHER, "Build", "minecraft:bricks", "Creative, no harm, no clock", p -> {

@@ -171,6 +171,7 @@ public final class Summary {
 			case MASTERMIND -> "to crack " + justfatlard.pvp_dimensions.arena.Mastermind.TO_WIN + " codes of four colours first";
 			case MEMORY -> "to find the most pairs among thirty-six cards";
 			case MINESWEEPER -> "to clear their minefield first";
+			case DAYS -> "to live through " + p.dayGoal + (p.dayGoal == 1 ? " day" : " days") + " together";
 			case COPS_AND_ROBBERS -> "for the robbers to bank " + p.heistTarget + " " + justfatlard.pvp_dimensions.arena.CopsRobbers.lootWord(p)
 				+ " from the cops' vault, and the cops to have every robber in jail at once";
 			case POOL -> "to clear their colour off the pool table, then sink the 8-ball";

@@ -7,6 +7,7 @@ What the arena is won by, how long it lasts, what winning is worth, and what the
 What the arena is won by before its time runs out. Whoever gets there first wins: a title for everyone inside, and ten seconds to take it in before everyone goes home. If time runs out first, whoever leads the goal wins it.
 
 - **Lasting till time's up**: no goal, just the fight.
+- **Surviving days**: live through a number of days, from one to a hundred, together. Each dawn after the fight starts counts one, a day being the world's own twenty minutes; at the dawn that ends the last, whoever is still in it wins. With lives on, everyone falling first loses it. Pair it with **Difficulty grows**, on Timeline, for nights that get worse.
 - **Kill count** (with players fighting): the first player to a number of kills wins, or with teams the first team between them.
 - **Mob kills**: take down a number of mobs, any hostile ones or one chosen kind, counted for **each player**, **each team**, or **everyone together**, where you all win or none of you do. The chosen kind makes up half of what spawns, even if its own level is off, and a mob-kill goal brings mobs day and night even when **Hostile mobs** is none.
 - **Survive the waves** (with mobs in waves): clear every wave, together, and you all win.

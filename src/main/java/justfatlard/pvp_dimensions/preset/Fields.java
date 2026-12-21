@@ -44,6 +44,7 @@ public final class Fields {
 	private static final int[] GOLF_HOLES = {1, 3, 5, 7, 9};
 	/** Odd numbers past one, so a series has a winner without needing a decider. */
 	private static final int[] ROUNDS = {1, 2, 3, 5, 7, 9};
+	private static final int[] DAY_TARGETS = {1, 2, 3, 5, 7, 10, 14, 21, 30, 50, 100};
 	private static final int[] MOB_TARGETS = {5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200};
 	private static final int[] HILL_MOVES = {0, 1, 2, 3, 5, 10, 15};
 	private static final int[] HILL_TARGETS = {0, 1, 2, 3, 5, 10, 15, 20, 30};
@@ -127,6 +128,10 @@ public final class Fields {
 		fields.add(new Field.Choice(GAME, "mob_goal_kind", "Which mobs", Fields::mobGoalOptions, p -> p.mobGoalKind, (p, v) -> p.mobGoalKind = v)
 			.help("The kind that counts; half of what spawns, even if its own level is off")
 			.when(p -> p.activeGoal() == Preset.Goal.MOBS));
+		fields.add(new Field.Number(GAME, "day_goal", "Days to survive", DAY_TARGETS, v -> v + (v == 1 ? " day" : " days"),
+			p -> p.dayGoal, (p, v) -> p.dayGoal = v)
+			.help("Won together at the dawn that ends the last, by whoever is still in it. A day is the world's own, twenty minutes")
+			.when(p -> p.activeGoal() == Preset.Goal.DAYS));
 		fields.add(new Field.Number(GAME, "mob_goal_count", "How many", MOB_TARGETS, v -> v + " kills",
 			p -> p.mobGoalCount, (p, v) -> p.mobGoalCount = v)
 			.when(p -> p.activeGoal() == Preset.Goal.MOBS));
@@ -458,6 +463,10 @@ public final class Fields {
 		fields.add(Field.Choice.ofEnum(TIMELINE, "mob_rarity", "How many", Preset.Rarity.class,
 			new String[] {"A few", "Some", "Lots", "A swarm"}, p -> p.mobRarity, (p, v) -> p.mobRarity = v)
 			.when(p -> p.activeMobs() != Preset.MobTime.OFF));
+		fields.add(Field.Choice.ofEnum(TIMELINE, "difficulty_grows", "Difficulty grows", Preset.Grows.class,
+			new String[] {"No", "Slowly", "Quickly"}, p -> p.difficultyGrows, (p, v) -> p.difficultyGrows = v)
+			.help("Each dawn, every other one when slowly: more mobs, tougher kinds let in, mobs by day as well, then armour and more health. Each change is told at dawn")
+			.when(p -> p.mobStyle != Preset.MobStyle.WAVES && (p.mobsCome() || p.mobStyle == Preset.MobStyle.VANILLA)));
 		fields.add(new Field.Toggle(TIMELINE, "zombies_break", "Zombies break through", p -> p.zombiesBreak, (p, v) -> p.zombiesBreak = v)
 			.help("A zombie that can't get to a player bangs on what's in the way till it breaks, doors and trapdoors first. Never chests, a wall still standing, or what a creeper couldn't break")
 			.when(Preset::mobsCome));
@@ -1108,6 +1117,7 @@ public final class Fields {
 			case MEMORY -> "Memory";
 			case MINESWEEPER -> "Minesweeper";
 			case COPS_AND_ROBBERS -> "Cops and robbers";
+			case DAYS -> "Surviving days";
 			case GAME -> java.util.Objects.requireNonNull(justfatlard.pvp_dimensions.arena.Games.game(preset.game)).name();
 		};
 	}
@@ -1135,6 +1145,7 @@ public final class Fields {
 		options.add(new Field.Choice.Option("time", "Lasting till time's up"));
 		if (preset.pvp) options.add(new Field.Choice.Option("kills", "Kill count"));
 		options.add(new Field.Choice.Option("mobs", "Mob kills"));
+		options.add(new Field.Choice.Option("days", "Surviving days"));
 		if (preset.mobStyle == Preset.MobStyle.WAVES) options.add(new Field.Choice.Option("waves", "Survive the waves"));
 		options.add(new Field.Choice.Option("hill", "King of the hill"));
 		options.add(new Field.Choice.Option("race", "Race"));

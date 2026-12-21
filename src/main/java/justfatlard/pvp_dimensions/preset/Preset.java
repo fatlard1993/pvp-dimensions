@@ -43,6 +43,8 @@ public final class Preset {
 	public enum MobLevel { OFF, RARE, NORMAL, COMMON }
 	public enum Goal { TIME, KILLS, MOBS, CTF, TAKEOVER, DESTRUCTION, WAVES, HILL, BANK, RACE, SPY, HITS, SOCCER, KEEPAWAY, POTATO, GOLF, POOL, BATTLESHIP, GUESS_WHO,
 		BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER, COPS_AND_ROBBERS,
+		/** Live through so many days, together: won at the dawn that ends the last. */
+		DAYS,
 		/** Another mod's game, the one {@link #game} names. */
 		GAME }
 	/**
@@ -58,6 +60,8 @@ public final class Preset {
 	public enum GoalShape { NET, LINE }
 	/** Vanilla leaves it to the game: monsters spawn by darkness as anywhere else, and the arena sends none of its own. */
 	public enum MobStyle { STEADY, WAVES, VANILLA }
+	/** How fast the mobs grow harder as the days go by, for the fights that last for days. */
+	public enum Grows { OFF, SLOWLY, QUICKLY }
 	public enum AfterWaves { REPEAT_LAST, START_OVER, STOP }
 	public enum Scope { PLAYER, TEAM, EVERYONE }
 	public enum Lives { OFF, PLAYER, TEAM_POOL }
@@ -225,6 +229,8 @@ public final class Preset {
 	/** "any" for any hostile mob, or the id of the one kind that counts. */
 	public String mobGoalKind = "any";
 	public int mobGoalCount = 20;
+	/** How many days are to be lived through, for a goal of days. */
+	public int dayGoal = 7;
 	public Scope mobGoalScope = Scope.EVERYONE;
 	public int captures = 1;
 	public int takeoverPercent = 0;
@@ -292,6 +298,7 @@ public final class Preset {
 	// --- Mobs ---
 	public MobTime mobs = MobTime.OFF;
 	public Rarity mobRarity = Rarity.NORMAL;
+	public Grows difficultyGrows = Grows.OFF;
 	/** Steadily, by time of day and how many, or in waves, one after another. */
 	public MobStyle mobStyle = MobStyle.STEADY;
 	public List<Wave> waves = new ArrayList<>(List.of(
