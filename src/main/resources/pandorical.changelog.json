@@ -5,6 +5,11 @@
   ],
   "group": "Together",
   "versions": {
+    "1.18.0": [
+      "Teams can be made by size: a team each, pairs, threes and on, counted from who is coming when the arena starts.",
+      "Divisions can be a part a side, one a team or one a player without teams, and the team kinds start that way.",
+      "Two players in the same arena can trade with each other; trading with anyone outside it is still refused."
+    ],
     "1.17.1": [
       "The floor is lava is one of the arena's own rules, there to switch on with or without Lava Walker.",
       "Islands stand in the void, not on a sheet of grass over it."
