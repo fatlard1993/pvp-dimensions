@@ -32,7 +32,7 @@ public final class Fields {
 
 	private static final int[] LIFE_MINUTES = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 720, 1440, 2880, 4320, 10080};
 	private static final int[] DEPTH = {0, 4, 8, 12, 16, 24, 32, 48, 64, 96};
-	private static final int[] DIVISIONS = Field.Number.range(1, 9, 1);
+	private static final int[] DIVISIONS = Field.Number.range(1, Preset.MAX_DIVISIONS, 1);
 	private static final int[] WALLS_FALL = {0, 1, 2, 3, 5, 10, 15, 20, 30};
 	private static final int[] PINATA_MINUTES = {1, 2, 3, 5, 10, 15, 20, 30, 45, 60};
 	private static final int[] HITS = {1, 3, 5, 10, 15, 20, 30, 50, 100};
@@ -246,8 +246,12 @@ public final class Fields {
 				p.mode = v;
 				if (!p.teamsOn() && p.teamGoal()) p.goal = Preset.Goal.TIME;
 			}));
+		fields.add(new Field.Number(PLAYERS, "team_size", "Team size", Field.Number.range(0, TeamColors.MAX, 1), Fields::teamSizeWords,
+			p -> p.teamSize, (p, v) -> p.teamSize = v)
+			.help("Counts the teams from who is invited when the arena starts: a team each, pairs, threes and on, up to " + TeamColors.MAX + " teams. Anyone more joins the smallest")
+			.when(p -> p.teamsOn() && !p.twoSided()));
 		fields.add(new Field.Number(PLAYERS, "teams", "Teams", Field.Number.range(2, TeamColors.MAX, 1), v -> v + " teams",
-			p -> p.teams, (p, v) -> p.teams = v).when(Preset::teamsOn));
+			p -> p.teams, (p, v) -> p.teams = v).when(p -> p.teamsOn() && !p.teamsBySize()));
 		fields.add(new Field.Toggle(PLAYERS, "pvp", "Players fight", p -> p.pvp, (p, v) -> {
 				p.pvp = v;
 				if (!v && p.goal == Preset.Goal.KILLS) p.goal = Preset.Goal.MOBS;
@@ -390,18 +394,23 @@ public final class Fields {
 			.help("Birds, insects, frogs and bells go quiet, as near a sculk shrieker"));
 		fields.add(new Field.Grid(ARENA, "ambience_strands", "Each sound", Sounds::cells, Sounds::press, Sounds::summary)
 			.help("Click a sound to step it from as the place would have it, to silent, to played. One heard from something, a fox or a stream, still needs it there"));
+		fields.add(Field.Choice.ofEnum(ARENA, "divide_by", "Divided", Preset.DivideBy.class,
+			new String[] {"Into a set number", "A part a side"}, p -> p.divideBy, (p, v) -> p.divideBy = v)
+			.help("Walls two blocks thick splitting the arena. A part a side follows the teams, or without teams gives each player one, counted when the arena starts")
+			.when(Fields::generated));
 		fields.add(new Field.Number(ARENA, "divisions", "Divisions", DIVISIONS, v -> v <= 1 ? "None" : v + " parts",
-			p -> p.divisions, (p, v) -> p.divisions = v).help("Walls two blocks thick splitting the arena").when(Fields::generated));
+			p -> p.divisions, (p, v) -> p.divisions = v).help("Walls two blocks thick splitting the arena")
+			.when(p -> generated(p) && p.divideBy == Preset.DivideBy.COUNT));
 		fields.add(Field.Choice.ofEnum(ARENA, "division_shape", "Divided as", Preset.DivisionShape.class,
 			new String[] {"Pie slices", "A grid"}, p -> p.divisionShape, (p, v) -> p.divisionShape = v)
 			.help("Slices all meet in the middle, so every part has two neighbours; a grid boxes the middle ones in")
-			.when(p -> generated(p) && p.divisions > 2));
+			.when(p -> generated(p) && p.dividedPastTwo()));
 		fields.add(new Field.BlockRef(ARENA, "division_block", "Wall block", false, p -> p.divisionBlock, (p, v) -> p.divisionBlock = v)
-			.when(p -> generated(p) && p.divisions > 1 && !(p.teamsOn() && p.teamWalls)));
+			.when(p -> generated(p) && p.divided() && !(p.teamsOn() && p.teamWalls)));
 		fields.add(new Field.Toggle(ARENA, "team_walls", "Walls in team colours", p -> p.teamWalls, (p, v) -> p.teamWalls = v)
-			.help("Each side of a wall wears the colour of the team it faces").when(p -> generated(p) && p.divisions > 1 && p.teamsOn()));
-		if (generated(preset) && preset.divisions > 1 && preset.teamsOn() && preset.teamWalls) {
-			for (int i = 0; i < preset.teams; i++) {
+			.help("Each side of a wall wears the colour of the team it faces").when(p -> generated(p) && p.divided() && p.teamsOn()));
+		if (generated(preset) && preset.divided() && preset.teamsOn() && preset.teamWalls) {
+			for (int i = 0; i < preset.mostTeams(); i++) {
 				int team = i;
 				fields.add(new Field.BlockRef(ARENA, "wall." + i, TeamColors.of(i).name() + " side", true,
 					p -> p.teamWallBlock(team), (p, v) -> {
@@ -411,9 +420,9 @@ public final class Fields {
 			}
 		}
 		fields.add(new Field.Number(ARENA, "walls_fall", "Walls fall after", WALLS_FALL, v -> v == 0 ? "Never" : duration(v),
-			p -> p.wallsFall, (p, v) -> p.wallsFall = v).help("From the top down, like a curtain").when(p -> generated(p) && p.divisions > 1));
+			p -> p.wallsFall, (p, v) -> p.wallsFall = v).help("From the top down, like a curtain").when(p -> generated(p) && p.divided()));
 		fields.add(new Field.Toggle(ARENA, "walls_hold", "Walls hold till then", p -> p.wallsHold, (p, v) -> p.wallsHold = v)
-			.help("Nobody can break or blow through a wall before it falls").when(p -> generated(p) && p.divisions > 1));
+			.help("Nobody can break or blow through a wall before it falls").when(p -> generated(p) && p.divided()));
 		modeFields(fields, preset);
 
 		// --- Timeline: what happens along the way ---
@@ -832,6 +841,7 @@ public final class Fields {
 	private static final String[][] ADJUSTABLE = {
 		{"life", "minecraft:clock", "How long it lasts"},
 		{"size", "minecraft:map", "How big it is"},
+		{"team_size", "minecraft:player_head", "How big the teams are"},
 		{"teams", "minecraft:white_banner", "How many teams"},
 		{"lives_count", "minecraft:totem_of_undying", "How many lives"},
 		{"kill_target", "minecraft:iron_sword", "Kills to win"},
@@ -1038,6 +1048,22 @@ public final class Fields {
 		String path = id.substring(id.indexOf(':') + 1);
 		for (String[] look : looks) if (path.contains(look[0])) return look[1];
 		return "minecraft:filled_map";
+	}
+
+	private static final String[] NUMBER_WORDS = {"none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
+
+	public static String numberWord(int n) {
+		return n >= 0 && n < NUMBER_WORDS.length ? NUMBER_WORDS[n] : Integer.toString(n);
+	}
+
+	static String teamSizeWords(int size) {
+		return switch (size) {
+			case 0 -> "Set number of teams";
+			case 1 -> "A team each";
+			case 2 -> "Pairs";
+			case 3 -> "Threes";
+			default -> size + " a team";
+		};
 	}
 
 	/** Capture the flag and the rest are there to pick only once the preset has teams. */

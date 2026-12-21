@@ -87,7 +87,7 @@ public enum Kinds {
 		teams(p);
 		p.goal = Preset.Goal.KILLS;
 		p.killTarget = 20;
-		p.divisions = 2;
+		p.divideBy = Preset.DivideBy.SIDES;
 		p.wallsFall = 1;
 		p.wallsHold = true;
 		loadouts(p);
@@ -96,7 +96,7 @@ public enum Kinds {
 		teams(p);
 		p.goal = Preset.Goal.CTF;
 		p.captures = 3;
-		p.divisions = 2;
+		p.divideBy = Preset.DivideBy.SIDES;
 		p.wallsFall = 2;
 		p.size = 6;
 		p.lifeMinutes = 20;
@@ -106,7 +106,7 @@ public enum Kinds {
 	BASE_RAID(Family.TEAMS, "Base raid", "minecraft:tnt", "Break their base, keep yours", p -> {
 		teams(p);
 		p.goal = Preset.Goal.DESTRUCTION;
-		p.divisions = 2;
+		p.divideBy = Preset.DivideBy.SIDES;
 		p.wallsFall = 3;
 		p.lifeMinutes = 20;
 	}),
@@ -237,7 +237,7 @@ public enum Kinds {
 		p.killTarget = 15;
 		p.gameMode = Preset.GameRule.CREATIVE;
 		p.modeChanges.add(change(5, Preset.GameRule.SURVIVAL));
-		p.divisions = 2;
+		p.divideBy = Preset.DivideBy.SIDES;
 		p.wallsFall = 5;
 		p.wallsHold = true;
 		p.lifeMinutes = 25;

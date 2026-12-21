@@ -44,5 +44,5 @@ Colour takeover, destroying bases, banking, and a race up into the sky or down u
 **The preset itself**: its **Name** and **Picture** head the tab, and at the bottom are:
 
 - Whether **users can start it**.
-- **Users may change**: settings a user can set for their own game when they start this preset: how long it lasts, how big it is, teams, lives, kills to win, mobs to take down, divisions, how many mobs. They appear under the preset when a user picks it, and change that game only.
+- **Users may change**: settings a user can set for their own game when they start this preset: how long it lasts, how big it is, team size, teams, lives, kills to win, mobs to take down, divisions, how many mobs. They appear under the preset when a user picks it, and change that game only.
 - **This match**: the preset written out in plain sentences, made from it each time, so it can't drift from what the arena does.

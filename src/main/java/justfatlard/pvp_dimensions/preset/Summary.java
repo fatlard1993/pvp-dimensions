@@ -129,6 +129,7 @@ public final class Summary {
 	}
 
 	private static String teamNames(Preset p) {
+		if (p.teamsBySize()) return p.teamSize == 1 ? "One-player teams" : "Teams of " + Fields.numberWord(p.teamSize);
 		if (p.teams > 3) return p.teams + " teams";
 		List<String> names = new ArrayList<>();
 		for (int i = 0; i < p.teams; i++) names.add(TeamColors.of(i).name());
@@ -211,8 +212,10 @@ public final class Summary {
 		};
 		String ground = shape + laid
 			+ " (" + Fields.biomeName(p.biome) + "), " + p.size + " chunks across";
-		if (p.divisions > 1) {
-			ground += ", cut into " + p.divisions + (p.divisionShape == Preset.DivisionShape.PIE && p.divisions > 2 ? " slices" : " parts");
+		if (p.divided()) {
+			String cut = p.divisionShape == Preset.DivisionShape.PIE && p.dividedPastTwo() ? " slices" : " parts";
+			ground += p.divideBy == Preset.DivideBy.SIDES ? ", cut into" + cut + ", one " + (p.teamsOn() ? "a team" : "a player")
+				: ", cut into " + p.divisions + cut;
 			if (p.wallsFall > 0) ground += " whose walls fall after " + Fields.duration(p.wallsFall).toLowerCase(Locale.ROOT)
 				+ (p.wallsHold ? " and hold till then" : "");
 		}

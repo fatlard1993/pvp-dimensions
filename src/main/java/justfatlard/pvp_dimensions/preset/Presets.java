@@ -413,6 +413,7 @@ public final class Presets {
 
 		json.addProperty("mode", name(p.mode));
 		json.addProperty("teams", p.teams);
+		json.addProperty("team_size", p.teamSize);
 		json.addProperty("friendly_fire", p.friendlyFire);
 		json.addProperty("pvp", p.pvp);
 		json.addProperty("waiting_room", p.waitingRoom);
@@ -558,6 +559,7 @@ public final class Presets {
 		}
 		json.addProperty("flat_features", p.flatFeatures);
 		json.addProperty("divisions", p.divisions);
+		json.addProperty("divide_by", name(p.divideBy));
 		json.addProperty("division_shape", name(p.divisionShape));
 		json.addProperty("division_block", p.divisionBlock);
 		json.addProperty("team_walls", p.teamWalls);
@@ -659,6 +661,7 @@ public final class Presets {
 
 		p.mode = choice(json, "mode", Preset.Mode.class, p.mode);
 		integer(json, "teams", v -> p.teams = Math.max(2, Math.min(TeamColors.MAX, v)));
+		integer(json, "team_size", v -> p.teamSize = Math.max(0, Math.min(TeamColors.MAX, v)));
 		bool(json, "friendly_fire", v -> p.friendlyFire = v);
 		bool(json, "pvp", v -> p.pvp = v);
 		bool(json, "waiting_room", v -> p.waitingRoom = v);
@@ -832,7 +835,8 @@ public final class Presets {
 			for (JsonElement element : json.getAsJsonArray("structure_list")) if (!p.structureList.contains(element.getAsString())) p.structureList.add(element.getAsString());
 		}
 		bool(json, "flat_features", v -> p.flatFeatures = v);
-		integer(json, "divisions", v -> p.divisions = Math.max(1, Math.min(9, v)));
+		integer(json, "divisions", v -> p.divisions = Math.max(1, Math.min(Preset.MAX_DIVISIONS, v)));
+		p.divideBy = choice(json, "divide_by", Preset.DivideBy.class, p.divideBy);
 		// Presets from before slices were divided into a grid, and an arena running from one was built so.
 		p.divisionShape = choice(json, "division_shape", Preset.DivisionShape.class, Preset.DivisionShape.GRID);
 		string(json, "division_block", v -> p.divisionBlock = v);

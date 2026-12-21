@@ -3,6 +3,7 @@
 ### Players
 
 - **Free for all** or **Teams**, two to eight, in red, blue, green, yellow, purple, orange, aqua and pink. Teams are the game's own scoreboard teams, so names are coloured on every client and **friendly fire** is off unless the preset turns it on.
+- **Team size**, for teams: left at a set number, the count above is the count played; set, the teams are counted when the arena starts from who is coming (its starter, whoever is invited, or everyone online and free for an open invitation): a team each, pairs, threes and on, between two and eight teams. Anyone past the count joins the smallest team. The two-sided games (battleship, guess who, connect four, cops and robbers) are always two teams.
 - **Other teams' chests**, where teams have bases or banks: open to anyone, shut to them, or, with [Loot Ender](https://github.com/fatlard1993/loot-ender) installed and its lockpicking on, opened with a lockpick, Loot Ender's own picking at the lock of a player's claim. With [Chest Utils](https://github.com/fatlard1993/chest-utils), a team's chests are painted its colour, and nobody can lock any chest inside an arena: taking from the other team's is half of some games.
 - **Players fight**: on for PvP; off for PvE, where nobody can hurt anybody else and it is everyone against the arena's mobs.
 - **Names over heads**: shown, teammates only, or hidden, so nobody can tell who is who from across the arena. The player list and death messages still name people.

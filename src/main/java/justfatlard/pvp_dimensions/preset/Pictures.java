@@ -34,7 +34,9 @@ public final class Pictures {
 	private static final int BALL = 0xFFD9D04A;
 	private static final int VOID = 0xFF15151C;
 
-	public static Field.Picture.Canvas map(Preset p) {
+	public static Field.Picture.Canvas map(Preset preset) {
+		Preset p = Presets.copy(preset);
+		p.settle(Preset.PREVIEW_PLAYERS);
 		Palette palette = new Palette();
 		int ground = palette.add(switch (p.groundWorld()) {
 			case OVERWORLD -> GROUND_OVERWORLD;
@@ -242,7 +244,7 @@ public final class Pictures {
 		Palette palette = new Palette();
 		int track = palette.add(TRACK);
 
-		if (p.divisions > 1 && p.wallsFall > 0 && p.source == Preset.Source.GENERATE) {
+		if (p.divided() && p.wallsFall > 0 && p.source == Preset.Source.GENERATE) {
 			int colour = palette.add(WALLS);
 			int[] lane = blank(track);
 			fill(lane, 0, at(p.wallsFall, minutes), colour);

@@ -32,6 +32,8 @@ public final class Preset {
 	public enum Ground { OWN, OVERWORLD, NETHER, END }
 	/** Divisions as slices of a pie, all meeting in the middle, or as a grid of cells. */
 	public enum DivisionShape { PIE, GRID }
+	/** A set number of parts, or a part for each side: each team, or each player without teams. */
+	public enum DivideBy { COUNT, SIDES }
 	public enum Bedrock { OFF, BOTTOM, BOTTOM_WALLS, SHELL }
 	public enum PinataMode { OFF, ONCE, EVERY, AFTER_BREAK }
 	public enum PinataPlace { CENTER, RANDOM, ROAMING }
@@ -185,6 +187,8 @@ public final class Preset {
 	// --- Rules ---
 	public Mode mode = Mode.FFA;
 	public int teams = 2;
+	/** Players a team, the teams counted from who is expected when an arena starts; 0 for {@link #teams} as set. */
+	public int teamSize = 0;
 	public boolean friendlyFire = false;
 	/** Off makes it players against the arena's mobs: nobody can hurt anybody else. */
 	public boolean pvp = true;
@@ -362,6 +366,7 @@ public final class Preset {
 	public List<String> structureList = new ArrayList<>();
 	public boolean flatFeatures = true;
 	public int divisions = 1;
+	public DivideBy divideBy = DivideBy.COUNT;
 	public DivisionShape divisionShape = DivisionShape.PIE;
 	public String divisionBlock = "minecraft:glass";
 	public boolean teamWalls = true;
@@ -473,12 +478,56 @@ public final class Preset {
 			|| active == Goal.COPS_AND_ROBBERS ? 0 : Math.PI / 4);
 	}
 
+	/** The goals played between exactly two sides, whose team count no team size can change. */
+	public boolean twoSided() {
+		return goal == Goal.BATTLESHIP || goal == Goal.GUESS_WHO || goal == Goal.CONNECT_FOUR || goal == Goal.COPS_AND_ROBBERS;
+	}
+
+	/** Whether the teams are counted from the players when an arena starts rather than set. */
+	public boolean teamsBySize() {
+		return teamsOn() && teamSize > 0 && !twoSided();
+	}
+
+	/** Whether the ground is cut at all, a part a side always being two or more once settled. */
+	public boolean divided() {
+		return divideBy == DivideBy.SIDES || divisions > 1;
+	}
+
+	/** Whether the cut may come to more than two parts, where slices and a grid differ. */
+	public boolean dividedPastTwo() {
+		if (divideBy == DivideBy.COUNT) return divisions > 2;
+		return !teamsOn() || teamsBySize() || teams > 2;
+	}
+
+	/** The most teams it can be played by, which a team size leaves to the players. */
+	public int mostTeams() {
+		return teamsBySize() ? TeamColors.MAX : teams;
+	}
+
+	/** Players a preview counts on where the arena would count who is invited. */
+	public static final int PREVIEW_PLAYERS = 8;
+
+	/** The most parts the ground can be cut into. */
+	public static final int MAX_DIVISIONS = 9;
+
+	/**
+	 * The counts that hang on how many play, fixed for one arena from the players it expects: the
+	 * ground is cut and the teams made before anybody is inside, so this is a forecast, and anyone
+	 * past it joins the smallest team.
+	 */
+	public void settle(int players) {
+		if (teamsBySize()) teams = Math.clamp((players + teamSize - 1) / teamSize, 2, TeamColors.MAX);
+		teamSize = 0;
+		if (divideBy == DivideBy.SIDES) divisions = teamsOn() ? teams : Math.clamp(players, 1, MAX_DIVISIONS);
+		divideBy = DivideBy.COUNT;
+	}
+
 	/** What the arena is actually played for: a team goal only counts with teams, a kill count only with fighting. */
 	public Goal activeGoal() {
 		if (teamGoal() && !teamsOn()) return Goal.TIME;
 		// Two fleets, each firing at the other, and two suspects, each hunted by the other side:
 		// there is no third side to aim at. Cops and robbers are two sides by name.
-		if ((goal == Goal.BATTLESHIP || goal == Goal.GUESS_WHO || goal == Goal.CONNECT_FOUR || goal == Goal.COPS_AND_ROBBERS) && teams != 2) return Goal.TIME;
+		if (twoSided() && teams != 2) return Goal.TIME;
 		if (goal == Goal.KILLS && !pvp) return Goal.TIME;
 		if (goal == Goal.WAVES && mobStyle != MobStyle.WAVES) return Goal.TIME;
 		if (goal == Goal.GAME && justfatlard.pvp_dimensions.arena.Games.game(game) == null) return Goal.TIME;

@@ -347,6 +347,7 @@ public final class Arenas {
 			}
 		}
 		Preset preset = Presets.copy(source);
+		preset.settle(expected(server, starter, options));
 		SavedTerrains.Meta meta = preset.source == Preset.Source.SAVED ? SavedTerrains.meta(preset.saved) : null;
 		if (preset.source == Preset.Source.SAVED && meta == null) {
 			complain.accept("The saved terrain \"" + preset.saved + "\" is gone");
@@ -378,6 +379,19 @@ public final class Arenas {
 		preparing.put(pending.id, pending);
 		pending.survey(plot);
 		return pending;
+	}
+
+	/** Who an arena can count on as it starts: its starter going in, whoever is invited, or everyone free to come. */
+	private static int expected(MinecraftServer server, @Nullable ServerPlayer starter, Start options) {
+		Set<UUID> coming = new HashSet<>();
+		if (starter != null && options.join()) coming.add(starter.getUUID());
+		coming.addAll(options.chosen());
+		if (options.invite() == Invite.EVERYONE) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (Visit.of(player) == null) coming.add(player.getUUID());
+			}
+		}
+		return coming.size();
 	}
 
 	/** Every tick: a survey that has finished is weighed, and its arena made or the next plot tried. */

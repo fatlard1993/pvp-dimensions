@@ -189,7 +189,7 @@ public final class MainScreen {
 				for (String key : Fields.adjustableKeys()) {
 					if (!preset.adjustable.contains(key)) continue;
 					Field field = Fields.find(choice.draft(), key);
-					if (!(field instanceof Field.Number) && !(field instanceof Field.Choice)) continue;
+					if (!(field instanceof Field.Number) && !(field instanceof Field.Choice) || !field.shown(choice.draft())) continue;
 					int x = inner - 6 - ADJUST_CONTROL;
 					adjustRows.add(text("adj_l:" + key, 2, adjY + 6, clip(field.label, 16)));
 					adjustRows.add(button("adj_prev:" + key, x, adjY, 20, BUTTON, "<", field.help()));
@@ -285,7 +285,7 @@ public final class MainScreen {
 
 	/** A preset in a line: what it is played for, with how many sides and how long it lasts. */
 	private static String describe(Preset preset) {
-		String mode = preset.teamsOn() ? preset.teams + " teams" : "solo";
+		String mode = !preset.teamsOn() ? "solo" : preset.teamsBySize() ? (preset.teamSize == 1 ? "a team each" : "teams of " + preset.teamSize) : preset.teams + " teams";
 		return Fields.goalWord(preset) + " · " + mode + " · " + Fields.shortDuration(preset.lifeMinutes);
 	}
 
