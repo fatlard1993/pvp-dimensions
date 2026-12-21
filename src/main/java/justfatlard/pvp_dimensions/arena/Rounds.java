@@ -296,6 +296,12 @@ public final class Rounds {
 		// The pieces come up first, the ground under them as it was, for this round's to go down afresh.
 		Layout.clear(level, arena);
 		Goals.forget(arena);
+		// What a game kept on the arena was the last round's: its pens, its boards, its tallies,
+		// whose pieces Layout.clear has just taken up. Left, the next round reads them back and
+		// plays on ground that is no longer there. Which level it opened on stays the series'.
+		int firstLevel = arena.gameData.getIntOr(Games.Run.FIRST_LEVEL, -1);
+		arena.gameData = new net.minecraft.nbt.CompoundTag();
+		if (firstLevel >= 0) arena.gameData.putInt(Games.Run.FIRST_LEVEL, firstLevel);
 		Weather.forget(arena);
 		Traps.forget(arena);
 		Waves.forget(arena);

@@ -549,7 +549,7 @@ public final class Games {
 
 	// --- The run ---
 
-	private static final class Run implements GameRun {
+	static final class Run implements GameRun {
 		static final String FIRST_LEVEL = "pvp-dimensions-justfatlard:first_level";
 		private static final Map<Npc, GuideAt> GUIDES = new HashMap<>();
 		private static final Map<UUID, ChatAnswer> ANSWERS = new HashMap<>();
