@@ -56,7 +56,8 @@ public final class Preset {
 	public enum HitKind { THROWN, MELEE, ANY, BALL }
 	/** What a team's goal is: a net on the ground, or a line to push the ball over. */
 	public enum GoalShape { NET, LINE }
-	public enum MobStyle { STEADY, WAVES }
+	/** Vanilla leaves it to the game: monsters spawn by darkness as anywhere else, and the arena sends none of its own. */
+	public enum MobStyle { STEADY, WAVES, VANILLA }
 	public enum AfterWaves { REPEAT_LAST, START_OVER, STOP }
 	public enum Scope { PLAYER, TEAM, EVERYONE }
 	public enum Lives { OFF, PLAYER, TEAM_POOL }
@@ -572,7 +573,7 @@ public final class Preset {
 	 * kills even if the preset left them off, since there must be something to hunt.
 	 */
 	public MobTime activeMobs() {
-		if (mobStyle == MobStyle.WAVES) return MobTime.OFF;
+		if (mobStyle != MobStyle.STEADY) return MobTime.OFF;
 		return mobs == MobTime.OFF && activeGoal() == Goal.MOBS ? MobTime.ALWAYS : mobs;
 	}
 
@@ -687,7 +688,7 @@ public final class Preset {
 
 	/** Whether any mobs come at all: steadily, for a hunt, or in waves. */
 	public boolean mobsCome() {
-		return activeMobs() != MobTime.OFF || mobStyle == MobStyle.WAVES;
+		return activeMobs() != MobTime.OFF || mobStyle != MobStyle.STEADY;
 	}
 
 	/** Whether it is creative at any point: anything could be made then, so nothing may be carried out. */

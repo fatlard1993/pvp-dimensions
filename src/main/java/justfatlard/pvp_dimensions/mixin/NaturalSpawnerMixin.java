@@ -12,12 +12,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * No hostile mob spawns by darkness in an arena: the arena sends its own. Were the game to try,
- * one landing beside the arena's own mobs would pass for something they brought with them.
+ * one landing beside the arena's own mobs would pass for something they brought with them. A live
+ * arena whose preset leaves its mobs to the world is the exception.
  */
 @Mixin(NaturalSpawner.class)
 public class NaturalSpawnerMixin {
 	@Inject(method = "spawnCategoryForChunk", at = @At("HEAD"), cancellable = true)
 	private static void pvpDimensions$noDarkSpawns(MobCategory category, ServerLevel level, LevelChunk chunk, NaturalSpawner.SpawnPredicate predicate, NaturalSpawner.AfterSpawnCallback callback, CallbackInfo ci) {
-		if (category == MobCategory.MONSTER && Places.isArena(level.dimension())) ci.cancel();
+		if (category != MobCategory.MONSTER || !Places.isArena(level.dimension())) return;
+		justfatlard.pvp_dimensions.arena.Arena arena = justfatlard.pvp_dimensions.arena.Arenas.at(level,
+			chunk.getPos().getMiddleBlockX(), chunk.getPos().getMiddleBlockZ());
+		if (arena != null && arena.phase == justfatlard.pvp_dimensions.arena.Arena.Phase.LIVE
+			&& arena.preset.mobStyle == justfatlard.pvp_dimensions.preset.Preset.MobStyle.VANILLA) return;
+		ci.cancel();
 	}
 }

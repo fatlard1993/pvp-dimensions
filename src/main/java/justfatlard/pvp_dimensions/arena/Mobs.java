@@ -47,6 +47,9 @@ import net.minecraft.world.phys.Vec3;
  * its rarity allows for the players inside, of the kinds left switched on, somewhere near a
  * player but not in their face.
  *
+ * <p>A preset can hand spawning back to the game instead, and then darkness spawns monsters in its
+ * arena as anywhere else, each taken for one of the arena's own as it loads.
+ *
  * <p>Day and night means undead that would burn in daylight are spawned in a leather cap, which
  * they do not drop. Anything hostile the arena did not spawn itself, by darkness or by egg, is
  * sent away as it loads.
@@ -96,6 +99,11 @@ public final class Mobs {
 		if (entity.entityTags().contains(Balls.TAG)) return Balls.keeps(entity, level);
 		if (entity.entityTags().contains(OURS) || entity.entityTags().contains(MOUNT)) return true;
 		Arena here = Arenas.at(level, entity.getX(), entity.getZ());
+		// Spawned the game's own way, which the arena asked for: one of its mobs like any it sends.
+		if (here != null && here.preset.mobStyle == Preset.MobStyle.VANILLA) {
+			entity.addTag(OURS);
+			return true;
+		}
 		if (here != null && (!here.solo.isEmpty() || ModeChanges.current(here) == Preset.GameRule.CREATIVE)) return true;
 		AABB beside = entity.getBoundingBox().inflate(OFFSPRING_REACH);
 		if (level.getEntitiesOfClass(Mob.class, beside, mob -> mob != entity && mob.entityTags().contains(OURS)).isEmpty()) return false;

@@ -446,10 +446,10 @@ public final class Fields {
 			.when(p -> p.world == Preset.World.OVERWORLD && p.weatherLater != Preset.Weather.OUTSIDE));
 		fields.add(new Field.Note(TIMELINE, "weather.note", true, Summary::noSkyForWeather));
 		fields.add(Field.Choice.ofEnum(TIMELINE, "mob_style", "Mobs come", Preset.MobStyle.class,
-			new String[] {"Steadily", "In waves"}, p -> p.mobStyle, (p, v) -> {
+			new String[] {"Steadily", "In waves", "As the world spawns them"}, p -> p.mobStyle, (p, v) -> {
 				p.mobStyle = v;
 				if (v != Preset.MobStyle.WAVES && p.goal == Preset.Goal.WAVES) p.goal = Preset.Goal.TIME;
-			}).help("In waves: each one sent at the players, the next when it is cleared"));
+			}).help("In waves: each one sent at the players, the next when it is cleared. As the world spawns them: by darkness, the game's own way, and from spawners and eggs"));
 		fields.add(Field.Choice.ofEnum(TIMELINE, "mobs", "Hostile mobs", Preset.MobTime.class,
 			new String[] {"None (peaceful)", "At night", "Day and night"}, p -> p.mobs, (p, v) -> p.mobs = v)
 			.help("The arena spawns its own, around its players; none arrive any other way")
