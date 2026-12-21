@@ -397,6 +397,17 @@ public final class Games {
 		for (ArenaRule part : partsOf(arena)) call(part, "tick", () -> part.tick(run(server, arena)));
 	}
 
+	/** Where the arena's game sets this player down, beside their own piece of it; null for the preset's spawn. */
+	public static @Nullable BlockPos home(ServerPlayer player, Arena arena) {
+		if (arena.preset.activeGoal() != Preset.Goal.GAME) return null;
+		ArenaGame game = game(arena.preset.game);
+		if (game == null) return null;
+		MinecraftServer server = player.level().getServer();
+		BlockPos[] home = {null};
+		call(game, "home", () -> home[0] = game.home(run(server, arena), player));
+		return home[0];
+	}
+
 	public static void joined(ServerPlayer player, Arena arena) {
 		MinecraftServer server = player.level().getServer();
 		for (ArenaRule part : partsOf(arena)) call(part, "joined", () -> part.joined(run(server, arena), player));

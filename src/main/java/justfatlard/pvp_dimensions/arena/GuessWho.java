@@ -354,10 +354,10 @@ public final class GuessWho {
 
 	// --- The galleries ---
 
-	private static final int GALLERY_WIDE = COLUMNS * ACROSS;
-	private static final int GALLERY_DEEP = ROWS * DOWN;
+	static final int GALLERY_WIDE = COLUMNS * ACROSS;
+	static final int GALLERY_DEEP = ROWS * DOWN;
 	/** How far a gallery's yard reaches from its middle. */
-	private static final int GALLERY_REACH = Math.max(GALLERY_WIDE, GALLERY_DEEP) / 2 + 3;
+	static final int GALLERY_REACH = Math.max(GALLERY_WIDE, GALLERY_DEEP) / 2 + 3;
 
 	static void begin(MinecraftServer server, ServerLevel level, Arena arena) {
 		arena.bases.clear();

@@ -160,6 +160,7 @@ public final class Travel {
 			if (paid != null) Say.to(arrived, "You paid " + paid.describe(6) + " to come in"
 				+ (preset.feesToWinners ? "; the winners share everyone's" : ""));
 			if (!watching && !zombie) Loadouts.offer(arrived, arena);
+			if (!watching && !zombie && arena.phase == Arena.Phase.LIVE) showSide(arrived, arena, member);
 			if (!watching && arena.phase == Arena.Phase.LIVE) Games.joined(arrived, arena);
 		});
 	}
@@ -195,7 +196,28 @@ public final class Travel {
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
+		showSide(player, arena, member);
 		Games.joined(player, arena);
+	}
+
+	/**
+	 * Which side this player is on, across the middle of their screen in its colour, as they are
+	 * set down in a fight with teams, and where their side's own piece of it is where it has one.
+	 */
+	static void showSide(ServerPlayer player, Arena arena, Arena.Member member) {
+		if (!arena.preset.teamsOn() || member.team < 0) return;
+		String side = CopsRobbers.side(arena, member.team);
+		String where = switch (arena.preset.activeGoal()) {
+			case BOWLING -> "Your lane is the " + side.toLowerCase(java.util.Locale.ROOT) + " one, right in front of you";
+			case BATTLESHIP, MINESWEEPER, MASTERMIND, GUESS_WHO -> "Your board is the one right in front of you";
+			default -> "";
+		};
+		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 50, 15));
+		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+			net.minecraft.network.chat.Component.literal(where).withStyle(net.minecraft.ChatFormatting.YELLOW)));
+		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+			net.minecraft.network.chat.Component.literal(arena.preset.activeGoal() == Preset.Goal.COPS_AND_ROBBERS ? side : side + " team")
+				.withStyle(style -> style.withColor(justfatlard.pvp_dimensions.preset.TeamColors.of(member.team).team().textColor()))));
 	}
 
 	/**
@@ -216,6 +238,7 @@ public final class Travel {
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		GoalCompass.give(player, arena, member);
 		Say.to(player, "You're on " + justfatlard.pvp_dimensions.preset.TeamColors.of(team).name());
+		showSide(player, arena, member);
 		return null;
 	}
 

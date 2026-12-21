@@ -47,7 +47,7 @@ public final class Mastermind {
 	private static final int UNSET = -1;
 	/** Where a row's pegs start: past its four squares and a gap. */
 	private static final int PEGS = PLACES + 1;
-	private static final int WIDE = PEGS + PLACES;
+	static final int WIDE = PEGS + PLACES;
 	private static final int BEHIND = 6;
 	/** How long a cracked or lost code is left showing before the board clears. */
 	private static final long SHOW_MILLIS = 4_000L;

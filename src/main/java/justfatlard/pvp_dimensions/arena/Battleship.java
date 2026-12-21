@@ -57,7 +57,7 @@ public final class Battleship {
 	/** Blocks kept between the back of a station and the arena's edge. */
 	private static final int BEHIND = 6;
 	/** Between the two grids of a station, rims and all. */
-	private static final int APART = 6;
+	static final int APART = 6;
 
 	private static final Random DRAW = new Random();
 

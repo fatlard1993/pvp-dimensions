@@ -7,6 +7,7 @@ import justfatlard.pvp_dimensions.world.Maze;
 import justfatlard.pvp_dimensions.world.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +28,9 @@ public final class Spawns {
 	 * the one their turn among the arena's players gives them, the same every time.
 	 */
 	public static Vec3 forPlayer(ServerLevel level, Arena arena, Arena.@org.jspecify.annotations.Nullable Member member) {
+		ServerPlayer player = member != null ? level.getServer().getPlayerList().getPlayer(member.id) : null;
+		BlockPos game = player != null && arena.phase == Arena.Phase.LIVE ? Games.home(player, arena) : null;
+		if (game != null) return near(level, arena, game.getX(), game.getZ(), 3);
 		Islands islands = arena.terrain().islands();
 		boolean racing = arena.preset.activeGoal() == Preset.Goal.RACE && arena.phase == Arena.Phase.LIVE;
 		if (member != null && islands != null && !islands.ring().isEmpty() && !arena.preset.teamsOn()
@@ -44,6 +48,10 @@ public final class Spawns {
 	/** Where somebody on this team starts or comes back: by the preset's rule, their team, and luck. */
 	public static Vec3 forPlayer(ServerLevel level, Arena arena, int team) {
 		Preset preset = arena.preset;
+		Vec3 lane = preset.activeGoal() == Preset.Goal.BOWLING && arena.phase == Arena.Phase.LIVE ? Bowling.home(arena, team) : null;
+		if (lane != null) return near(level, arena, (int) Math.floor(lane.x), (int) Math.floor(lane.z), 1);
+		BlockPos board = arena.phase == Arena.Phase.LIVE ? Boards.home(arena, team) : null;
+		if (board != null) return near(level, arena, board.getX(), board.getZ(), 1);
 		Footprint footprint = arena.footprint();
 		if (preset.activeGoal() == Preset.Goal.RACE && arena.phase == Arena.Phase.LIVE) {
 			Vec3 start = Markers.raceStart(level, arena, team);

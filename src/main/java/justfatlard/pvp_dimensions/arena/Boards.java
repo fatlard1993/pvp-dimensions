@@ -42,6 +42,33 @@ final class Boards {
 		return new BlockPos(x - size / 2, y, z - size / 2);
 	}
 
+	/**
+	 * Where a side starts in a game with a board of its own: just off its board's edge on the side
+	 * facing the middle, the board the first thing in front of them. Null where the game gives each
+	 * side no board of its own, or before the boards are built.
+	 */
+	static @org.jspecify.annotations.Nullable BlockPos home(Arena arena, int team) {
+		if (team < 0 || team >= arena.bases.size()) return null;
+		BlockPos base = arena.bases.get(team);
+		return switch (arena.preset.activeGoal()) {
+			case BATTLESHIP -> base.offset(Battleship.SIZE / 2, 0, Battleship.SIZE + Battleship.APART / 2);
+			case MINESWEEPER -> beside(arena, base.offset(Minesweeper.SIZE / 2, 0, Minesweeper.SIZE / 2), Minesweeper.SIZE / 2 + 2);
+			case MASTERMIND -> beside(arena, base.offset(Mastermind.WIDE / 2, 0, Mastermind.ROWS / 2), Mastermind.ROWS / 2 + 3);
+			case GUESS_WHO -> beside(arena, base.offset(GuessWho.GALLERY_WIDE / 2, 0, GuessWho.GALLERY_DEEP / 2), GuessWho.GALLERY_REACH - 1);
+			default -> null;
+		};
+	}
+
+	/** This far from a board's middle toward the ground's middle. */
+	private static BlockPos beside(Arena arena, BlockPos middle, int out) {
+		Footprint footprint = arena.footprint();
+		double dx = footprint.centerX() - middle.getX();
+		double dz = footprint.centerZ() - middle.getZ();
+		double length = Math.sqrt(dx * dx + dz * dz);
+		if (length < 1) return middle.offset(0, 0, out);
+		return middle.offset((int) Math.round(dx / length * out), 0, (int) Math.round(dz / length * out));
+	}
+
 	/** The first corner of a board this wide and deep, set in the middle of the ground. */
 	static BlockPos inMiddle(ServerLevel level, Arena arena, int wide, int deep) {
 		Footprint footprint = arena.footprint();

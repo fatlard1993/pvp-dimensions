@@ -41,6 +41,10 @@ public final class BowlingPlays implements FabricClientGameTest {
 				Arena arena = arena(s);
 				team[0] = arena.member(connection.getServerPlayer().getUUID()).team;
 				foul[0] = arena.bases.get(team[0]);
+				// Set down on their own lane's approach, behind the foul line, not on another lane.
+				BlockPos at = connection.getServerPlayer().blockPosition();
+				check(Math.abs(at.getZ() - foul[0].getZ()) <= 3 && at.getX() < foul[0].getX() && at.getX() >= foul[0].getX() - 6,
+					"the bowler was set down at " + at + ", off their lane's approach behind " + foul[0]);
 				for (int pin = 0; pin < 10; pin++) check(!Bowling.pinDown(arena, team[0], pin), "pin " + pin + " is not on its spot at the start");
 				var level = justfatlard.pvp_dimensions.arena.Arenas.level(s, arena);
 				// A gutter each side, sunk: open over the pit, the lane's boards between.

@@ -1,5 +1,7 @@
 package justfatlard.pvp_dimensions.api;
 
+import net.minecraft.core.BlockPos;
+
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
@@ -62,5 +64,15 @@ public interface ArenaGame extends ArenaRule {
 	 */
 	default boolean timeUp(GameRun run) {
 		return false;
+	}
+
+	/**
+	 * Where this player starts and comes back to, beside their side's own piece of the game: a pen,
+	 * a board, a lane. Asked as they are set down when the fight starts, as they join it late and
+	 * as they respawn, after {@link ArenaRule#begin}; somewhere to stand is found near it. Null
+	 * leaves it to the preset's spawn.
+	 */
+	default @Nullable BlockPos home(GameRun run, ServerPlayer player) {
+		return null;
 	}
 }

@@ -192,6 +192,13 @@ public final class Bowling {
 		return false;
 	}
 
+	/** Where a bowler stands, on their own lane's approach behind the foul line. */
+	static @org.jspecify.annotations.Nullable Vec3 home(Arena arena, int team) {
+		if (team < 0 || team >= arena.bases.size()) return null;
+		BlockPos foul = arena.bases.get(team);
+		return new Vec3(foul.getX() - APPROACH / 2 + 0.5, foul.getY(), foul.getZ() + 0.5);
+	}
+
 	private static Vec3 start(BlockPos foul) {
 		return new Vec3(foul.getX() + 1.5, foul.getY(), foul.getZ() + 0.5);
 	}

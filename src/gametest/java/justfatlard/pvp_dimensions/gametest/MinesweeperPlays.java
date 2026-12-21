@@ -46,6 +46,11 @@ public final class MinesweeperPlays implements FabricClientGameTest {
 			server.waitFor(s -> arena(s).bases.size() == 2, 200);
 
 			BlockPos mine0 = server.computeOnServer(s -> arena(s).bases.get(arena(s).member(connection.getServerPlayer().getUUID()).team));
+			server.runOnServer(s -> {
+				BlockPos middle = mine0.offset(Minesweeper.SIZE / 2, 0, Minesweeper.SIZE / 2);
+				double away = Math.sqrt(connection.getServerPlayer().blockPosition().distSqr(middle));
+				check(away <= Minesweeper.SIZE, "set down " + (int) away + " blocks from their own field's middle");
+			});
 			Tables.look(context, server, connection, Vec3.atBottomCenterOf(mine0).add(6, 0, -4), Vec3.atCenterOf(mine0).add(6, -1, 6));
 			int[] team = new int[1];
 			int[] points = new int[1];

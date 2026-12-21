@@ -62,6 +62,7 @@ An `ArenaGame` is a rule that is also what the arena is played for. It is offere
 - `about`: said to everyone inside as it begins.
 - `status`: the player's line in the corner scoreboard, or above the hotbar without Pandorical.
 - `timeUp`: the time ran out with nobody having won. Crown somebody and say true, or say false to end with no clear winner.
+- `home`: where this player starts and comes back to, beside their side's own piece of the game: a pen, a board, a lane. Asked as they are set down, join late and respawn; somewhere to stand is found near it. Null leaves it to the preset's spawn.
 - `icon`, `name`: how the menus show it.
 - `hidesNames`: true for a game where who's who is the point. Names over heads are hidden in its arenas whatever the preset says.
 
