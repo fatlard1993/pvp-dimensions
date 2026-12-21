@@ -5,6 +5,13 @@
   ],
   "group": "Together",
   "versions": {
+    "1.20.0": [
+      "Mobs can grow harder by the day, slowly or quickly: more of them, tougher kinds let in, by day as well, then armour and more health, each change told at dawn; and surviving so many days is a goal.",
+      "/pvp unstuck takes you back to your start in a fight, for a hole you can't dig out of in adventure mode: stand still and unhurt for 5 seconds, once a minute.",
+      "A game's second round starts on fresh ground: what the game kept from the last round, a round-up's pens and their points, no longer comes back.",
+      "The host or an admin can give a fight under way more time, or take its time limit off so it runs until it's won or ended.",
+      "Editing a preset changes the games already running from it, for the settings a fight reads as it goes: what wins, how long it lasts, whether players fight, the mobs and more."
+    ],
     "1.19.0": [
       "An arena's ground can be only whole chunks in the middle, the void round them out to the border, and one chunk is a game of its own: a single chunk all the way down to bedrock, alone in the void.",
       "A waiting room, a team or anyone sent to the same spot is set down beside the others, never inside them, the way tp-me-plz lands you.",
