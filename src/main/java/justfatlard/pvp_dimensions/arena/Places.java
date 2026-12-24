@@ -1,5 +1,14 @@
 package justfatlard.pvp_dimensions.arena;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
 import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pvp_dimensions.preset.Preset;
 import net.minecraft.core.registries.Registries;
@@ -75,5 +84,35 @@ public final class Places {
 
 	public static int centerZ(int plot) {
 		return cellZ(plot) + SPACING / 2;
+	}
+
+	/** A rectangle of blocks, every edge inclusive. */
+	public record Ground(int minX, int minZ, int maxX, int maxZ) {
+		public boolean contains(int x, int z) {
+			return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
+		}
+	}
+
+	private static final int WORLD_EDGE = 30_000_000;
+
+	/** All of a dimension but these plots' whole cells: the world in strips west to east, each broken where a cell is. */
+	public static List<Ground> outsideCells(Collection<Integer> plots) {
+		SortedMap<Integer, SortedSet<Integer>> columns = new TreeMap<>();
+		for (int plot : plots) columns.computeIfAbsent(cellX(plot), x -> new TreeSet<>()).add(cellZ(plot));
+		List<Ground> outside = new ArrayList<>();
+		int west = -WORLD_EDGE;
+		for (Map.Entry<Integer, SortedSet<Integer>> column : columns.entrySet()) {
+			int x = column.getKey(), east = x + SPACING - 1;
+			if (west < x) outside.add(new Ground(west, -WORLD_EDGE, x - 1, WORLD_EDGE));
+			int north = -WORLD_EDGE;
+			for (int z : column.getValue()) {
+				if (north < z) outside.add(new Ground(x, north, east, z - 1));
+				north = z + SPACING;
+			}
+			outside.add(new Ground(x, north, east, WORLD_EDGE));
+			west = x + SPACING;
+		}
+		outside.add(new Ground(west, -WORLD_EDGE, WORLD_EDGE, WORLD_EDGE));
+		return outside;
 	}
 }

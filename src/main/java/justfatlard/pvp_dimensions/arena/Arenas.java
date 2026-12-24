@@ -180,21 +180,21 @@ public final class Arenas {
 	}
 
 	/**
-	 * Heads left on ground that is gone, from arenas that ended before their heads were forgotten:
-	 * every one in a dimension with no arena running, and every one on an ended arena's plot.
+	 * Heads left on ground that is gone: every one in an arena dimension that is not in the cell of a
+	 * running arena. Not by the ended arenas' plots, since an arena everyone has left is off the record.
 	 * After Dead Heads has read its save, or there is nothing yet to forget.
 	 */
 	public static void forgetStrayHeads(MinecraftServer server) {
 		List<Arena> running = unended(server).toList();
 		for (ResourceKey<Level> dimension : List.of(Places.OVERWORLD, Places.NETHER, Places.END)) {
-			if (running.stream().noneMatch(arena -> arena.dimension.equals(dimension))) {
+			List<Integer> plots = running.stream().filter(arena -> arena.dimension.equals(dimension)).map(arena -> arena.plot).toList();
+			if (plots.isEmpty()) {
 				justfatlard.pvp_dimensions.integration.DeadHeads.forgetDimension(dimension);
+				continue;
 			}
-		}
-		for (Arena arena : vault(server).arenas().values()) {
-			if (arena.phase != Arena.Phase.ENDED) continue;
-			Footprint plot = arena.footprint();
-			justfatlard.pvp_dimensions.integration.DeadHeads.forgetPlot(arena.dimension, plot.minX(), plot.minZ(), plot.maxX(), plot.maxZ());
+			for (Places.Ground ground : Places.outsideCells(plots)) {
+				justfatlard.pvp_dimensions.integration.DeadHeads.forgetPlot(dimension, ground.minX(), ground.minZ(), ground.maxX(), ground.maxZ());
+			}
 		}
 	}
 
