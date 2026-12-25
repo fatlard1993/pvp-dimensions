@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.20.1": [
+      "Heads left in finished arenas are cleared away when the server starts, where one long-running arena kept them all."
+    ],
     "1.20.0": [
       "Mobs can grow harder by the day, slowly or quickly: more of them, tougher kinds let in, by day as well, then armour and more health, each change told at dawn; and surviving so many days is a goal.",
       "/pvp unstuck takes you back to your start in a fight, for a hole you can't dig out of in adventure mode: stand still and unhurt for 5 seconds, once a minute.",
