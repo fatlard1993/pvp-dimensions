@@ -41,8 +41,8 @@ public final class MainScreen {
 	private static final int TOP = 20;
 	private static final int GAP = 4;
 	private static final int ROW = 22;
+	/** The most rows of each list shown before it scrolls; a window without the room shows fewer. */
 	private static final int ARENA_ROWS = 3;
-	/** Rows of presets shown before they scroll, so the menu fits the smallest window. */
 	private static final int PRESET_ROWS = 4;
 
 	/**
@@ -52,7 +52,6 @@ public final class MainScreen {
 	private record Choice(String preset, boolean everyone, boolean portal, Preset draft) {}
 
 	private static final Map<UUID, Choice> choosing = new ConcurrentHashMap<>();
-	/** Rows of settings a user may change shown before they scroll. */
 	private static final int ADJUST_ROWS = 2;
 	private static final int ADJUST_CONTROL = 134;
 	private static final Map<UUID, String> open = new ConcurrentHashMap<>();
@@ -87,6 +86,34 @@ public final class MainScreen {
 	}
 
 	public static void show(ServerPlayer player) {
+		int window = PandoricalApi.screens().viewport(player).height();
+		Rows most = new Rows(ARENA_ROWS, PRESET_ROWS, ADJUST_ROWS);
+		Laid laid = lay(player, most);
+		while (laid.height() > window) {
+			Rows fewer = laid.shown().fewer();
+			if (fewer.equals(laid.shown())) break;
+			laid = lay(player, fewer);
+		}
+		PandoricalApi.screens().open(player, laid.screen().build());
+		String screenId = PandoricalApi.getOpenScreenId(player.getUUID());
+		if (screenId != null) open.put(player.getUUID(), screenId);
+	}
+
+	/** Rows of each list shown before it scrolls. */
+	record Rows(int arenas, int presets, int adjust) {
+		/** One row less of the longest, and never the last of any: each still scrolls to all it holds. */
+		Rows fewer() {
+			int longest = Math.max(arenas, Math.max(presets, adjust));
+			if (longest <= 1) return this;
+			if (presets == longest) return new Rows(arenas, presets - 1, adjust);
+			return arenas == longest ? new Rows(arenas - 1, presets, adjust) : new Rows(arenas, presets, adjust - 1);
+		}
+	}
+
+	/** The menu laid out: how tall it came to, and how many rows of each list it shows. */
+	private record Laid(ScreenBuilder screen, int height, Rows shown) {}
+
+	private static Laid lay(ServerPlayer player, Rows most) {
 		MinecraftServer server = player.level().getServer();
 		Access.Tier tier = Access.of(player);
 		List<ComponentBuilder> under = new ArrayList<>();
@@ -144,7 +171,7 @@ public final class MainScreen {
 			}
 		}
 		int arenaListY = y;
-		int shownArenas = Math.min(running.size(), ARENA_ROWS);
+		int shownArenas = Math.min(running.size(), most.arenas());
 		y += shownArenas * ROW + (shownArenas > 0 ? 4 : 0);
 
 		List<ComponentBuilder> adjustRows = new ArrayList<>();
@@ -184,7 +211,7 @@ public final class MainScreen {
 			// One row at least: with nothing to list, the row says so.
 			rowCount = Math.max(presets.size(), 1);
 			rowsY = y;
-			y += Math.min(rowCount, PRESET_ROWS) * ROW + 2;
+			y += Math.min(rowCount, most.presets()) * ROW + 2;
 
 			if (choice != null && Presets.get(choice.preset()) != null) {
 				Preset preset = Presets.get(choice.preset());
@@ -205,7 +232,7 @@ public final class MainScreen {
 					adjustCount++;
 				}
 				adjustY = y;
-				y += Math.min(adjustCount, ADJUST_ROWS) * ROW + (adjustCount > 0 ? 2 : 0);
+				y += Math.min(adjustCount, most.adjust()) * ROW + (adjustCount > 0 ? 2 : 0);
 				int third = (inner - GAP * 2) / 3;
 				under.add(button("everyone", PAD, y, third, BUTTON, choice.everyone() ? "Invite all" : "Invite none",
 					choice.everyone() ? "Everyone online is invited" : "Only a lit frame, or /pvp invite, lets anyone in"));
@@ -235,34 +262,32 @@ public final class MainScreen {
 				ComponentType.PROP_ITEM_HEIGHT, String.valueOf(ROW),
 				ComponentType.PROP_VISIBLE_ITEMS, String.valueOf(shownArenas),
 				ComponentType.PROP_TOTAL_ITEMS, String.valueOf(running.size()),
-				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(running.size() > ARENA_ROWS),
+				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(running.size() > most.arenas()),
 				ComponentType.PROP_BACKGROUND, "#00000000"), defs);
 		}
 		if (adjustCount > 0) {
 			List<justfatlard.pandorical.protocol.ComponentDef> defs = new ArrayList<>();
 			for (ComponentBuilder row : adjustRows) defs.add(row.build());
-			int shownRows = Math.min(adjustCount, ADJUST_ROWS);
+			int shownRows = Math.min(adjustCount, most.adjust());
 			screen.scrollPanel("adjust", PAD, adjustY, inner, shownRows * ROW, Map.of(
 				ComponentType.PROP_ITEM_HEIGHT, String.valueOf(ROW),
 				ComponentType.PROP_VISIBLE_ITEMS, String.valueOf(shownRows),
 				ComponentType.PROP_TOTAL_ITEMS, String.valueOf(adjustCount),
-				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(adjustCount > ADJUST_ROWS),
+				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(adjustCount > most.adjust()),
 				ComponentType.PROP_BACKGROUND, "#00000000"), defs);
 		}
 		if (!rows.isEmpty()) {
 			List<justfatlard.pandorical.protocol.ComponentDef> defs = new ArrayList<>();
 			for (ComponentBuilder row : rows) defs.add(row.build());
-			int shownRows = Math.min(rowCount, PRESET_ROWS);
+			int shownRows = Math.min(rowCount, most.presets());
 			screen.scrollPanel("presets", PAD, rowsY, inner, shownRows * ROW, Map.of(
 				ComponentType.PROP_ITEM_HEIGHT, String.valueOf(ROW),
 				ComponentType.PROP_VISIBLE_ITEMS, String.valueOf(shownRows),
 				ComponentType.PROP_TOTAL_ITEMS, String.valueOf(Math.max(rowCount, shownRows)),
-				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(rowCount > PRESET_ROWS),
+				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(rowCount > most.presets()),
 				ComponentType.PROP_BACKGROUND, "#00000000"), defs);
 		}
-		PandoricalApi.screens().open(player, screen.build());
-		String screenId = PandoricalApi.getOpenScreenId(player.getUUID());
-		if (screenId != null) open.put(player.getUUID(), screenId);
+		return new Laid(screen, height, new Rows(shownArenas, Math.min(rowCount, most.presets()), Math.min(adjustCount, most.adjust())));
 	}
 
 	/** Rebuilt for everyone looking at it, when arenas start or end. */

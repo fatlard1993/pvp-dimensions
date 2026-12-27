@@ -33,6 +33,15 @@ public final class PickScreen {
 	private static final int WIDTH = 236;
 	private static final int ROW = 30;
 	private static final int SHOWN = 5;
+	/** What stands under the loadouts: Done, and the edge. */
+	private static final int BELOW = BUTTON + 2 + PAD;
+
+	/** The loadouts, scrolling where the window hasn't the room for them all. */
+	private record Rows(int y, int shown, int count, List<justfatlard.pandorical.protocol.ComponentDef> rows) {}
+
+	private static int rowsShown(int count, int room) {
+		return Math.clamp(room / ROW, 1, count);
+	}
 
 	static void register(ScreenApi screens) {
 		screens.onActionFallback(TYPE, PickScreen::pressed);
@@ -72,34 +81,41 @@ public final class PickScreen {
 			y += BUTTON + 6;
 		}
 
+		Rows listed = null;
 		if (loadouts) {
 			parts.add(faint("loadout_note", PAD, y, "Picked just after spawning, it swaps in"));
 			y += 12;
-			for (int i = 0; i < preset.loadoutCount(); i++) {
+			int count = preset.loadoutCount();
+			int shown = rowsShown(count, PandoricalApi.screens().viewport(player).height() - y - BELOW);
+			int wide = inner - (shown < count ? 6 : 0);
+			List<justfatlard.pandorical.protocol.ComponentDef> rows = new java.util.ArrayList<>();
+			for (int i = 0; i < count; i++) {
+				int rowY = i * ROW;
 				boolean mine = member.loadout == i;
 				boolean full = !mine && Loadouts.full(arena, i, member);
 				Kit kit = preset.loadoutKit(i);
 				List<Arena.Member> holders = Loadouts.holders(arena, i, member);
 				String who = holders.isEmpty() ? "" : "Taken by " + String.join(", ", holders.stream().map(holder -> holder.name).toList()) + ". ";
 				String cap = Loadouts.capWords(arena, i);
-				var row = button("pick:" + i, PAD, y, inner, ROW - 2, "", who + (cap.isEmpty() ? "" : cap.substring(0, 1).toUpperCase() + cap.substring(1) + ". ") + kit.describe(5))
+				var row = button("pick:" + i, 0, rowY, wide, ROW - 2, "", who + (cap.isEmpty() ? "" : cap.substring(0, 1).toUpperCase() + cap.substring(1) + ". ") + kit.describe(5))
 					.prop(ComponentType.PROP_ENABLED, String.valueOf(!full));
 				if (mine) row.prop(ComponentType.PROP_STYLE, "pressed");
-				parts.add(row);
-				parts.add(icon("icon:" + i, PAD + 5, y + 6, Loadouts.icon(preset, i), 1F));
+				rows.add(row.build());
+				rows.add(icon("icon:" + i, 5, rowY + 6, Loadouts.icon(preset, i), 1F).build());
 				int having = Loadouts.taken(arena, i, member) + (mine ? 1 : 0);
-				String count = preset.loadoutCap(i) > 0 ? "  " + having + "/" + preset.loadoutCap(i) : "";
-				parts.add(text("name:" + i, PAD + 26, y + 5, clip(preset.loadoutName(i), 14) + count + (mine ? "  ✔" : "")));
+				String of = preset.loadoutCap(i) > 0 ? "  " + having + "/" + preset.loadoutCap(i) : "";
+				rows.add(text("name:" + i, 26, rowY + 5, clip(preset.loadoutName(i), 14) + of + (mine ? "  ✔" : "")).build());
 				String under = full ? "Full" : Loadouts.respawnWords(preset, i);
-				if (!under.isEmpty()) parts.add(faint("respawn:" + i, PAD + 26, y + 16, clip(under, 22)));
+				if (!under.isEmpty()) rows.add(faint("respawn:" + i, 26, rowY + 16, clip(under, 22)).build());
 				List<ItemStack> stacks = kit.stacks();
 				for (int k = 1; k < stacks.size() && k <= SHOWN; k++) {
 					ItemStack stack = stacks.get(k);
-					int x = PAD + inner - 4 - (SHOWN - k + 1) * 17;
-					parts.add(icon("kit:" + i + ":" + k, x, y + 6, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount()));
+					int x = wide - 4 - (SHOWN - k + 1) * 17;
+					rows.add(icon("kit:" + i + ":" + k, x, rowY + 6, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount()).build());
 				}
-				y += ROW;
 			}
+			listed = new Rows(y, shown, count, rows);
+			y += shown * ROW;
 		}
 		parts.add(button("done", PAD + inner - 50, y + 2, 50, BUTTON, "Done", "Keep what you have"));
 		y += BUTTON + 2 + PAD;
@@ -107,6 +123,14 @@ public final class PickScreen {
 		screen.size(WIDTH, y);
 		screen.panel("dialog", 0, 0, WIDTH, y, panel());
 		for (var part : parts) screen.component(part);
+		if (listed != null) {
+			screen.scrollPanel("loadouts", PAD, listed.y(), inner, listed.shown() * ROW, Map.of(
+				ComponentType.PROP_ITEM_HEIGHT, String.valueOf(ROW),
+				ComponentType.PROP_VISIBLE_ITEMS, String.valueOf(listed.shown()),
+				ComponentType.PROP_TOTAL_ITEMS, String.valueOf(listed.count()),
+				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(listed.shown() < listed.count()),
+				ComponentType.PROP_BACKGROUND, "#00000000"), listed.rows());
+		}
 		PandoricalApi.screens().open(player, screen.build());
 	}
 
