@@ -86,7 +86,7 @@ public final class PickScreen {
 
 		Rows listed = null;
 		if (loadouts) {
-			parts.add(faint("loadout_note", PAD, y, "Picked just after spawning, it swaps in"));
+			parts.add(faint("loadout_note", PAD, y, member.picked ? "A new pick counts just after spawning" : "The first is yours unless you pick"));
 			y += 12;
 			int count = preset.loadoutCount();
 			int shown = rowsShown(count, PandoricalApi.screens().viewport(player).height() - y - BELOW);
@@ -102,14 +102,14 @@ public final class PickScreen {
 				String cap = Loadouts.capWords(arena, i);
 				var row = button("pick:" + i, 0, rowY, wide, ROW - 2, "", who + (cap.isEmpty() ? "" : cap.substring(0, 1).toUpperCase() + cap.substring(1) + ". ") + kit.describe(5))
 					.prop(ComponentType.PROP_ENABLED, String.valueOf(!full));
-				if (mine) row.prop(ComponentType.PROP_STYLE, "pressed");
+				if (mine && member.picked) row.prop(ComponentType.PROP_STYLE, "pressed");
 				rows.add(row.build());
 				rows.add(icon("icon:" + i, 5, rowY + 6, Loadouts.icon(preset, i), 1F).build());
 				int having = Loadouts.taken(arena, i, member) + (mine ? 1 : 0);
 				String of = preset.loadoutCap(i) > 0 ? "  " + having + "/" + preset.loadoutCap(i) : "";
-				rows.add(text("name:" + i, 26, rowY + 5, clip(preset.loadoutName(i), 14) + of + (mine ? "  ✔" : "")).build());
+				rows.add(lit("name:" + i, 26, rowY + 5, clip(preset.loadoutName(i), 14) + of + (mine && member.picked ? "  ✔" : "")).build());
 				String under = full ? "Full" : Loadouts.respawnWords(preset, i);
-				if (!under.isEmpty()) rows.add(faint("respawn:" + i, 26, rowY + 16, clip(under, 22)).build());
+				if (!under.isEmpty()) rows.add(litFaint("respawn:" + i, 26, rowY + 16, clip(under, 22)).build());
 				List<ItemStack> stacks = kit.stacks();
 				for (int k = 1; k < stacks.size() && k <= SHOWN; k++) {
 					ItemStack stack = stacks.get(k);

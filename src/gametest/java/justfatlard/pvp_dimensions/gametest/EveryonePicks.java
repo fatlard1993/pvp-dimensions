@@ -57,6 +57,7 @@ public final class EveryonePicks implements FabricClientGameTest {
 			server.waitFor(s -> arena(s) != null && arena(s).phase == Arena.Phase.LIVE, 2400);
 			server.runOnServer(s -> Travel.join(connection.getServerPlayer(), arena(s)));
 			choosing(context, "late, into the fight");
+			context.takeScreenshot("pick-before");
 			// Dropped and back again before picking.
 			context.runOnClient(c -> c.gui.setScreen(null));
 			server.runOnServer(s -> Travel.loggedIn(connection.getServerPlayer()));
@@ -72,6 +73,9 @@ public final class EveryonePicks implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keyUp);
 			server.runOnServer(s -> Loadouts.pick(connection.getServerPlayer(), arena(s), member(connection), 2));
 			holds(server, connection, Items.BONE);
+			server.runOnServer(s -> Loadouts.offer(connection.getServerPlayer(), arena(s)));
+			context.waitTicks(20);
+			context.takeScreenshot("pick-after");
 			context.runOnClient(c -> c.gui.setScreen(null));
 			context.getInput().holdKey(options -> options.keyShift);
 			context.getInput().holdKey(options -> options.keyUp);
