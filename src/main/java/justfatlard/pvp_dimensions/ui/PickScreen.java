@@ -31,6 +31,8 @@ public final class PickScreen {
 
 	public static final String TYPE = "pvp-dimensions:pick";
 	private static final int WIDTH = 236;
+	/** The last choice each player was shown, by its screen's id. */
+	private static final Map<java.util.UUID, String> sent = new java.util.concurrent.ConcurrentHashMap<>();
 	private static final int ROW = 30;
 	private static final int SHOWN = 5;
 	/** What stands under the loadouts: Done, and the edge. */
@@ -45,6 +47,7 @@ public final class PickScreen {
 
 	static void register(ScreenApi screens) {
 		screens.onActionFallback(TYPE, PickScreen::pressed);
+		screens.onClose(TYPE, PickScreen::closed);
 	}
 
 	/** Whether this arena has a team to pick now: a fight already on, with teams. */
@@ -131,7 +134,9 @@ public final class PickScreen {
 				ComponentType.PROP_SHOW_SCROLLBAR, String.valueOf(listed.shown() < listed.count()),
 				ComponentType.PROP_BACKGROUND, "#00000000"), listed.rows());
 		}
-		PandoricalApi.screens().open(player, screen.build());
+		var built = screen.build();
+		sent.put(player.getUUID(), built.screenId());
+		PandoricalApi.screens().open(player, built);
 	}
 
 	private static void pressed(ServerPlayer player, Map<String, String> data) {
@@ -139,7 +144,12 @@ public final class PickScreen {
 		if (id == null) return;
 		Arena arena = Arenas.of(player);
 		Arena.Member member = arena == null ? null : arena.member(player.getUUID());
-		if (member == null || id.equals("done")) {
+		if (member == null) {
+			close(player);
+			return;
+		}
+		if (id.equals("done")) {
+			member.picked = true;
 			close(player);
 			return;
 		}
@@ -155,6 +165,25 @@ public final class PickScreen {
 		} catch (NumberFormatException ignored) {
 			close(player);
 		}
+	}
+
+	/** Put away without a pick: they have the first loadout, and are told so, and that it can still be changed. */
+	private static void closed(ServerPlayer player) {
+		Arena arena = Arenas.of(player);
+		Arena.Member member = arena == null ? null : arena.member(player.getUUID());
+		if (member == null || member.picked || !arena.preset.picksLoadout()) return;
+		justfatlard.pvp_dimensions.PvpDimensions.LOGGER.info("{} put the choice away without picking in {}", player.getGameProfile().name(), arena.title());
+		Say.to(player, Say.line("You have " + arena.preset.loadoutName(member.loadout) + " until you pick. ").append(Say.button("Pick a loadout", "/pvp loadout")));
+	}
+
+	/** Whether the choice was sent and nothing has said it was put away. */
+	public static boolean supposedlyOpen(ServerPlayer player) {
+		String shown = sent.get(player.getUUID());
+		return shown != null && shown.equals(PandoricalApi.getOpenScreenId(player.getUUID()));
+	}
+
+	public static void forget(java.util.UUID player) {
+		sent.remove(player);
 	}
 
 	private static void close(ServerPlayer player) {

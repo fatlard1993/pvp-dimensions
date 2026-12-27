@@ -58,6 +58,8 @@ public final class Arena {
 		public boolean paid;
 		/** Which loadout they picked: 0, the entry kit, until they pick. */
 		public int loadout;
+		/** Whether that was their choice. Until it is, a pick is never too late. */
+		public boolean picked;
 		/** What this round has been worth to them, where the goal keeps a score of its own. */
 		public int points;
 		/** Rounds of the series they have won; kept while points and the rest are wiped between rounds. */
@@ -86,6 +88,7 @@ public final class Arena {
 			tag.putInt("held", held);
 			tag.putBoolean("paid", paid);
 			tag.putInt("loadout", loadout);
+			tag.putBoolean("picked", picked);
 			tag.putInt("points", points);
 			tag.putInt("rounds_won", roundsWon);
 			if (!fee.isEmpty()) tag.store("fee", Presets.ITEMS, fee);
@@ -109,6 +112,7 @@ public final class Arena {
 				member.held = tag.getIntOr("held", 0);
 				member.paid = tag.getBooleanOr("paid", false);
 				member.loadout = tag.getIntOr("loadout", 0);
+				member.picked = tag.getBooleanOr("picked", false);
 				member.points = tag.getIntOr("points", 0);
 				member.roundsWon = tag.getIntOr("rounds_won", 0);
 				member.fee = tag.read("fee", Presets.ITEMS).orElseGet(ItemList::new);

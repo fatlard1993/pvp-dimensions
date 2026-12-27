@@ -197,6 +197,7 @@ public final class Travel {
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
+		if (!member.picked && arena.preset.picksLoadout()) Loadouts.offer(player, arena);
 		showSide(player, arena, member);
 		Games.joined(player, arena);
 	}
@@ -474,6 +475,7 @@ public final class Travel {
 					player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), 0, true);
 				}
 				Borders.send(player, arena);
+				Loadouts.askWhenBack(player, arena, member);
 			}
 		} else if (!dead && Places.isArena(player.level().dimension())
 				&& (!Access.admin(player) || Arenas.at(player.level(), player.getX(), player.getZ()) == null)) {

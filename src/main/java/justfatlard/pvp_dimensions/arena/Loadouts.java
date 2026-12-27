@@ -3,6 +3,7 @@ package justfatlard.pvp_dimensions.arena;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import justfatlard.pvp_dimensions.PvpDimensions;
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.preset.Kit;
@@ -21,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The pick comes up on the way in, in the waiting room or on arrival, and after each death
  * where the preset says. Picked within a few seconds of spawning, the kit is swapped there and
- * then; later, it is the kit for the next spawn.
+ * then, and a first pick whenever it is made; a change of mind later is for the next spawn.
  */
 public final class Loadouts {
 	private Loadouts() {}
@@ -62,6 +63,7 @@ public final class Loadouts {
 	public static void offer(ServerPlayer player, Arena arena) {
 		boolean teams = PickScreen.teamsToPick(arena);
 		if (!arena.preset.picksLoadout() && !teams) return;
+		PvpDimensions.LOGGER.info("{} is asked to pick in {}", player.getGameProfile().name(), arena.title());
 		if (PandoricalApi.isAvailable(player)) {
 			PickScreen.show(player, arena);
 			return;
@@ -87,31 +89,82 @@ public final class Loadouts {
 	public static void pick(ServerPlayer player, Arena arena, Arena.Member member, int index) {
 		Preset preset = arena.preset;
 		if (index < 0 || index >= preset.loadoutCount()) return;
+		PvpDimensions.LOGGER.info("{} picks {} in {}", player.getGameProfile().name(), preset.loadoutName(index), arena.title());
 		if (full(arena, index, member)) {
 			Say.to(player, preset.loadoutName(index) + " is taken: " + capWords(arena, index));
 			return;
 		}
-		boolean changed = member.loadout != index;
-		member.loadout = index;
+		int had = member.loadout;
+		boolean first = !member.picked;
 		String name = preset.loadoutName(index);
 		if (arena.phase != Arena.Phase.LIVE) {
+			member.loadout = index;
+			member.picked = true;
 			Say.to(player, "You'll start with " + name);
 			return;
 		}
 		Handed last = handed.get(player.getUUID());
-		boolean fresh = last != null && System.currentTimeMillis() - last.at() <= SWAP_MILLIS && !member.zombie && !member.watching;
-		if (!changed) {
+		boolean playing = !member.zombie && !member.watching && !member.out && player.isAlive();
+		if (had == index) {
+			member.picked = true;
 			Say.to(player, "You have " + name);
-		} else if (fresh) {
-			takeBack(player, last.kit());
+		} else if (playing && (first || fresh(player))) {
+			member.loadout = index;
+			member.picked = true;
+			// Forgotten when they last went offline; what they were handed is still what their loadout says.
+			takeBack(player, last != null ? last.kit() : preset.loadoutKit(had));
 			Kit kit = preset.loadoutKit(index);
 			kit.give(player);
-			handed.put(player.getUUID(), new Handed(kit.copy(), last.at()));
+			handed.put(player.getUUID(), new Handed(kit.copy(), last != null ? last.at() : 0));
 			Teams.dress(player, arena, member);
 			player.containerMenu.broadcastChanges();
 			Say.to(player, "Swapped for " + name);
+		} else if (preset.loadoutRespawn(index) == Preset.RespawnKit.NONE && !Rounds.playing(arena)) {
+			Say.to(player, "Too late to change to " + name + ": nobody here is given a kit again after they start");
 		} else {
-			Say.to(player, "You'll have " + name + " next time you come back");
+			member.loadout = index;
+			member.picked = true;
+			Say.to(player, "You'll have " + name + (preset.loadoutRespawn(index) == Preset.RespawnKit.NONE ? " next round" : " next time you come back"));
+		}
+	}
+
+	/** Back in the game with the choice still to make: asked once their client can show it. */
+	private static final java.util.Set<UUID> due = ConcurrentHashMap.newKeySet();
+	/** Walking about, a look ago, with the choice supposedly in front of them. */
+	private static final java.util.Set<UUID> walking = ConcurrentHashMap.newKeySet();
+
+	public static void askWhenBack(ServerPlayer player, Arena arena, Arena.Member member) {
+		if (arena.preset.picksLoadout() && !member.picked) due.add(player.getUUID());
+	}
+
+	/**
+	 * Each second: nobody can walk with the choice open, so whoever does so for two looks running
+	 * has lost it to something else, and is shown it again.
+	 */
+	public static void tick(net.minecraft.server.MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			UUID id = player.getUUID();
+			Arena arena = Arenas.of(player);
+			Arena.Member member = arena == null ? null : arena.member(id);
+			if (member == null || member.picked || !arena.preset.picksLoadout() || member.watching || member.zombie || member.out || !player.isAlive()) {
+				due.remove(id);
+				walking.remove(id);
+				continue;
+			}
+			if (due.contains(id)) {
+				if (player.connection.hasClientLoaded()) {
+					due.remove(id);
+					offer(player, arena);
+				}
+				continue;
+			}
+			var input = player.getLastClientInput();
+			boolean moves = input.forward() || input.backward() || input.left() || input.right();
+			if (!moves || !PickScreen.supposedlyOpen(player)) walking.remove(id);
+			else if (!walking.add(id)) {
+				walking.remove(id);
+				offer(player, arena);
+			}
 		}
 	}
 
@@ -196,6 +249,10 @@ public final class Loadouts {
 	}
 
 	public static void forget(@Nullable UUID player) {
-		if (player != null) handed.remove(player);
+		if (player == null) return;
+		handed.remove(player);
+		due.remove(player);
+		walking.remove(player);
+		PickScreen.forget(player);
 	}
 }
