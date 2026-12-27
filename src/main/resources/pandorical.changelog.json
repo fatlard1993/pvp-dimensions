@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.20.2": [
+      "The menu and the loadout screen always fit the window: with too little room their lists show fewer rows and scroll, so Start and Done never fall off the bottom."
+    ],
     "1.20.1": [
       "Heads left in finished arenas are cleared away when the server starts, where one long-running arena kept them all."
     ],
