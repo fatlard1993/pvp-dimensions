@@ -39,6 +39,11 @@ public final class GameHud {
 	private static final Overlay SERIES = new Overlay("pvp-dimensions:series", "top_center", 0, 40, 170);
 	private static final int ROW = 14;
 	private static final int TOP = 16;
+	/** How wide a board is that carries a hint, a sentence rather than a number. */
+	private static final int HINT_WIDTH = 170;
+	/** Letters to a line of a hint at that width, on the safe side: the server cannot measure the client's font. */
+	private static final int HINT_LETTERS = 27;
+	private static final int TEXT_ROW = 10;
 	private static final String LIT = "#FFFFE066";
 	private static final String PLAIN = "#FFFFFFFF";
 
@@ -72,7 +77,7 @@ public final class GameHud {
 	private static void show(ServerPlayer player, Overlay overlay, Scoreboard.Board board) {
 		Key key = new Key(player.getUUID(), overlay.id());
 		String shape = shape(board);
-		List<ComponentUpdate> now = updates(board, overlay.width());
+		List<ComponentUpdate> now = updates(board, width(overlay, board));
 		Map<String, Map<String, String>> before = sent.computeIfAbsent(key, id -> new ConcurrentHashMap<>());
 		if (shape.equals(shapes.get(key))) {
 			List<ComponentUpdate> changed = new ArrayList<>();
@@ -109,15 +114,43 @@ public final class GameHud {
 	private static String shape(Scoreboard.Board board) {
 		StringBuilder shape = new StringBuilder();
 		for (Scoreboard.Line line : board.lines()) shape.append(line.key()).append(line.face() != null ? "@" + line.face() : "").append('|');
-		return shape.append(board.footer() != null).toString();
+		return shape.append(board.footer() != null).append(footerHeight(board)).append('|').append(hintRows(board)).toString();
+	}
+
+	private static int width(Overlay overlay, Scoreboard.Board board) {
+		return board.hint() == null ? overlay.width() : Math.max(overlay.width(), HINT_WIDTH);
+	}
+
+	private static int hintRows(Scoreboard.Board board) {
+		return rows(board.hint());
+	}
+
+	/** Lines this takes on a board as wide as a hint's, wrapped word by word as the client will. */
+	private static int rows(@Nullable String words) {
+		if (words == null) return 0;
+		int rows = 1;
+		int along = 0;
+		for (String word : words.split(" ")) {
+			if (along > 0 && along + 1 + word.length() > HINT_LETTERS) {
+				rows++;
+				along = 0;
+			}
+			along += (along > 0 ? 1 : 0) + word.length();
+		}
+		return rows;
+	}
+
+	/** A status over a hint takes only the lines it needs, so the two sit together; alone it has room for two. */
+	private static int footerHeight(Scoreboard.Board board) {
+		return board.footer() == null ? 0 : board.hint() == null ? 20 : rows(board.footer()) * TEXT_ROW + 2;
 	}
 
 	private static int height(Scoreboard.Board board) {
-		return TOP + board.lines().size() * ROW + (board.footer() != null ? 22 : 2);
+		return TOP + board.lines().size() * ROW + footerHeight(board) + hintRows(board) * TEXT_ROW + 2;
 	}
 
 	private static HudBuilder build(Overlay overlay, Scoreboard.Board board) {
-		int width = overlay.width();
+		int width = width(overlay, board);
 		HudBuilder hud = new HudBuilder(overlay.id()).anchor(overlay.anchor()).offset(overlay.x(), overlay.y());
 		hud.component(panel("back", 0, 0, width, height(board), "#A0101010").prop(ComponentType.PROP_BORDER, "flat")
 			.prop(ComponentType.PROP_BORDER_COLOR, "#50FFFFFF"));
@@ -143,8 +176,13 @@ public final class GameHud {
 		}
 		if (board.footer() != null) {
 			hud.component(text("footer", 4, TOP + lines.size() * ROW + 1, width - 8, board.footer())
-				.prop(ComponentType.PROP_WRAP_WIDTH, String.valueOf(width - 8)).prop(ComponentType.PROP_MAX_LINES, "2")
+				.prop(ComponentType.PROP_WRAP_WIDTH, String.valueOf(width - 8)).prop(ComponentType.PROP_MAX_LINES, board.hint() == null ? "2" : String.valueOf(rows(board.footer())))
 				.prop(ComponentType.PROP_COLOR, "#FFBFBFBF"));
+		}
+		if (board.hint() != null) {
+			hud.component(text("hint", 4, TOP + lines.size() * ROW + 1 + footerHeight(board), width - 8, board.hint())
+				.prop(ComponentType.PROP_WRAP_WIDTH, String.valueOf(width - 8)).prop(ComponentType.PROP_MAX_LINES, String.valueOf(hintRows(board)))
+				.prop(ComponentType.PROP_COLOR, PLAIN));
 		}
 		return hud;
 	}
@@ -165,6 +203,7 @@ public final class GameHud {
 				ComponentType.PROP_BACKGROUND, colour(line.colour()))));
 		}
 		if (board.footer() != null) updates.add(new ComponentUpdate("footer", Map.of(ComponentType.PROP_TEXT, board.footer())));
+		if (board.hint() != null) updates.add(new ComponentUpdate("hint", Map.of(ComponentType.PROP_TEXT, board.hint())));
 		return updates;
 	}
 

@@ -506,6 +506,17 @@ public final class Games {
 		return status[0];
 	}
 
+	/** What the game wants of this player now, in a line, or null for nothing. */
+	static @Nullable String hint(Arena arena, UUID viewer) {
+		ArenaGame game = gameOf(arena);
+		MinecraftServer server = PvpDimensions.server();
+		ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(viewer);
+		if (game == null || player == null) return null;
+		String[] hint = {null};
+		call(game, "hint", () -> hint[0] = game.hint(run(server, arena), player));
+		return hint[0];
+	}
+
 	static boolean timeUp(MinecraftServer server, Arena arena) {
 		ArenaGame game = gameOf(arena);
 		if (game == null) return false;

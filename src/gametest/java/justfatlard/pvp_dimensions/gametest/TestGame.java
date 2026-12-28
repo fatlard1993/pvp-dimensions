@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 /** The test mod's game: two levels, each solved by arriving, a guide, and a gold block nobody may use. */
 public final class TestGame implements ArenaGame {
+	/** As long as a hint is asked to be, to fill the board as far as one should. */
+	static final String HINT = "Join the lever to the lamp and keep it lit. Tamsin can help";
 	static final String ID = "pvp-dimensions-gametest:test_game";
 	static int begun;
 	static int firstLevel;
@@ -142,6 +144,11 @@ public final class TestGame implements ArenaGame {
 	@Override
 	public String status(GameRun run, ServerPlayer player) {
 		return "Testing level " + run.firstLevel();
+	}
+
+	@Override
+	public String hint(GameRun run, ServerPlayer player) {
+		return HINT;
 	}
 
 	@Override

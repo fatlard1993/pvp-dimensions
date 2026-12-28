@@ -848,6 +848,9 @@ public final class Arenas {
 		} else if (ticks % 40 == 0) {
 			for (Arena.Member member : arena.inside()) {
 				String status = Goals.status(arena, member.id);
+				// Turn about above the hotbar, which has room for one line.
+				String hint = Games.hint(arena, member.id);
+				if (hint != null && (status == null || ticks % 160 >= 80)) status = hint;
 				ServerPlayer player = server.getPlayerList().getPlayer(member.id);
 				// The drawn scoreboard says it already, and better.
 				if (status != null && player != null && !justfatlard.pvp_dimensions.ui.GameHud.showing(player)) Say.bar(player, status);

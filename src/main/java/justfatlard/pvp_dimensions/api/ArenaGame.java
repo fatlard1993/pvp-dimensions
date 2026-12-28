@@ -59,6 +59,15 @@ public interface ArenaGame extends ArenaRule {
 	}
 
 	/**
+	 * What this player is to do now, in one short line of about sixty characters, kept in the corner
+	 * scoreboard the whole time; null for none. This is how a game says what it wants: a guide's
+	 * dialog is for a player who clicks the guide, and is never opened on one who did not.
+	 */
+	default @Nullable String hint(GameRun run, ServerPlayer player) {
+		return null;
+	}
+
+	/**
 	 * The arena's time ran out with nobody having won: crown somebody through {@link GameRun} and
 	 * say true, or say false for it to end with no clear winner.
 	 */

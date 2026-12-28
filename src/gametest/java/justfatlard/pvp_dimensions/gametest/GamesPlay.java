@@ -1,5 +1,8 @@
 package justfatlard.pvp_dimensions.gametest;
 
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import justfatlard.pvp_dimensions.ui.GameHud;
+import justfatlard.pvp_dimensions.arena.Scoreboard;
 import static justfatlard.pvp_dimensions.gametest.Tables.check;
 
 import justfatlard.pandorical.gametest.Smoke;
@@ -83,6 +86,12 @@ public final class GamesPlay implements FabricClientGameTest {
 				Games.play(player, TestGame.ID, 0);
 			});
 			server.waitFor(s -> Visit.of(connection.getServerPlayer()) != null, 2400);
+			server.waitFor(s -> GameHud.showing(connection.getServerPlayer()), 100);
+			boolean hidden = context.computeOnClient(client -> client.gui.hud.isHidden());
+			if (hidden) context.runOnClient(client -> client.gui.hud.toggle());
+			context.waitTicks(10);
+			context.takeScreenshot(TestScreenshotOptions.of("game_hint").disableCounterPrefix());
+			if (hidden) context.runOnClient(client -> client.gui.hud.toggle());
 
 			server.runOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
@@ -94,6 +103,10 @@ public final class GamesPlay implements FabricClientGameTest {
 				check(TestGame.joined.getOrDefault(player.getUUID(), 0) == 1, "arriving was heard " + TestGame.joined + " times");
 				check(TestGame.guide != null && TestGame.guide.here(), "the game's guide is not standing");
 				check("Testing level 1".equals(Goals.status(arena, player.getUUID())), "the scoreboard line is " + Goals.status(arena, player.getUUID()));
+				var board = Scoreboard.of(s, arena, arena.member(player.getUUID()));
+				check(board != null && TestGame.HINT.equals(board.hint()) && "Testing level 1".equals(board.footer()),
+					"the corner board does not carry the game's line and its hint: " + board);
+				check(GameHud.showing(player), "a game another mod brings has no board on the screen");
 				check(Games.useBlock(player, player.level(), TestGame.gold, InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
 					"the game's refusal of a click was not passed on");
 				check(TestGame.pads[0] != null && TestGame.pads[1] != null, "no room was found for a test pad: " + java.util.Arrays.toString(TestGame.pads));

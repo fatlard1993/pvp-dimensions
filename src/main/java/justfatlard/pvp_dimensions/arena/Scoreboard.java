@@ -28,8 +28,11 @@ public final class Scoreboard {
 	/** One side on the board: a team's colour or a player's face, a name, a score and a bar. */
 	public record Line(String key, @Nullable UUID face, int colour, String label, String value, float fill, boolean lit) {}
 
-	/** @param goal what wins, in a word or two, beside the title; empty for nothing */
-	public record Board(String title, String goal, List<Line> lines, @Nullable String footer) {}
+	/**
+	 * @param goal what wins, in a word or two, beside the title; empty for nothing
+	 * @param hint what to do now, under everything else, from a game another mod brings
+	 */
+	public record Board(String title, String goal, List<Line> lines, @Nullable String footer, @Nullable String hint) {}
 
 	private static final int PLAYER_COLOUR = 0xFFE0E0E0;
 	/** Players shown by name, besides whoever is looking. */
@@ -41,6 +44,7 @@ public final class Scoreboard {
 		String title;
 		String goal = "";
 		String footer = null;
+		String hint = null;
 		switch (preset.activeGoal()) {
 			case HILL -> {
 				int target = preset.hillTarget * 60;
@@ -313,6 +317,12 @@ public final class Scoreboard {
 				goal = preset.waves.isEmpty() ? "" : "of " + preset.waves.size();
 				footer = Waves.status(arena, System.currentTimeMillis());
 			}
+			case GAME -> {
+				footer = Games.status(arena, viewer.id);
+				hint = Games.hint(arena, viewer.id);
+				if (footer == null && hint == null && !preset.livesOn()) return null;
+				title = arena.title();
+			}
 			default -> {
 				if (preset.mobStyle != Preset.MobStyle.WAVES && !preset.livesOn() && !preset.hordeOn()) return null;
 				if (preset.mobStyle == Preset.MobStyle.WAVES) {
@@ -334,7 +344,7 @@ public final class Scoreboard {
 			String series = Rounds.standing(arena) + " · " + Rounds.tally(arena);
 			footer = footer == null ? series : footer + " · " + series;
 		}
-		return new Board(title, goal, lines, footer);
+		return new Board(title, goal, lines, footer, hint);
 	}
 
 	/**
@@ -358,7 +368,7 @@ public final class Scoreboard {
 		String title = arena.roundTakenName == null ? "Round " + arena.round + " is level" : arena.roundTakenName + " took round " + arena.round;
 		// "Best of" rides in the footer, not beside the title, where a long name would run into it.
 		String footer = "Best of " + preset.rounds + " · round " + (arena.round + 1) + " in " + Rounds.secondsToNext(arena, now) + "s";
-		return new Board(title, "", lines, footer);
+		return new Board(title, "", lines, footer, null);
 	}
 
 	private static String rounds(int won) {
