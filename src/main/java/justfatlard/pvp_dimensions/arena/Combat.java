@@ -40,7 +40,7 @@ public final class Combat {
 		if (Spies.open(arena)) return arena.phase == Arena.Phase.LIVE;
 		// A cop's hit jails and does nothing else, and nothing a robber does hurts a cop: whatever
 		// the switch says, nobody here is hurt by anybody.
-		if (arena.preset.activeGoal() == Preset.Goal.COPS_AND_ROBBERS) return false;
+		if (arena.preset.activeGoal() == Preset.Goal.COPS_AND_ROBBERS || Chase.on(arena)) return false;
 		return arena.phase == Arena.Phase.LIVE && arena.preset.pvp;
 	}
 

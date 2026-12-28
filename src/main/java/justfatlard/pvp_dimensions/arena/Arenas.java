@@ -726,6 +726,7 @@ public final class Arenas {
 		Balls.physics(server);
 		ConnectFour.physics(server);
 		HotPotato.physics(server);
+		Chase.physics(server);
 		if (++ticks % 10 != 0) return;
 		long now = System.currentTimeMillis();
 		for (Arena arena : List.copyOf(vault(server).arenas().values())) {
@@ -923,9 +924,13 @@ public final class Arenas {
 				// The round is part of what this game is, so it rides with the title rather than
 				// waiting for somebody to open the board.
 				String head = Rounds.playing(arena) ? arena.title() + " · " + Rounds.standing(arena) : arena.title();
+				Chase.Bar turn = arena.closesAt > 0 ? null : Chase.bar(arena);
 				if (Rounds.between(arena)) {
 					words = arena.title() + ": round " + (arena.round + 1) + " in " + Rounds.secondsToNext(arena, now) + "s";
 					progress = (float) Math.max(0, arena.closesAt - now) / Rounds.BREAK_MILLIS;
+				} else if (turn != null) {
+					words = head + ": " + turn.words();
+					progress = turn.left();
 				} else if (arena.endsAt > 0) {
 					long left = Math.max(0, arena.endsAt - now);
 					words = head + ": " + clock(left) + " left";
@@ -1105,6 +1110,7 @@ public final class Arenas {
 			case MEMORY -> "Pairs: " + Banks.tally(arena);
 			case MINESWEEPER -> "Cleared: " + Banks.tally(arena);
 			case COPS_AND_ROBBERS -> CopsRobbers.tally(arena) + ".";
+			case TAG, HIDE_AND_SEEK -> Chase.tally(arena);
 			case KEEPAWAY -> arena.preset.teamsOn() ? "Kept: " + Banks.tally(arena) : "";
 			case HILL -> arena.preset.teamsOn() ? "Held: " + Banks.tally(arena) : "";
 			default -> "";

@@ -211,6 +211,7 @@ public final class Spawns {
 		for (int y = top; y > level.getMinY(); y--) {
 			pos.setY(y);
 			if (arena.lobbyStanding && y >= arena.lobbyY - 1 && y <= arena.lobbyY + Lobby.HEIGHT + 1) continue;
+			if (Blackout.at(arena, y)) continue;
 			BlockState feet = level.getBlockState(pos);
 			BlockState head = level.getBlockState(pos.above());
 			BlockState ground = level.getBlockState(pos.below());

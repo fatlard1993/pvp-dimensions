@@ -151,7 +151,7 @@ public class PvpDimensions implements ModInitializer {
 			else Combat.mobDied(entity);
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-			!justfatlard.pvp_dimensions.arena.Balls.sheltered(entity, source) && Combat.allowDamage(entity)
+			!justfatlard.pvp_dimensions.arena.Balls.sheltered(entity, source) && !justfatlard.pvp_dimensions.arena.Chase.sheltered(entity, source) && Combat.allowDamage(entity)
 				&& !(entity instanceof ServerPlayer hit && justfatlard.pvp_dimensions.arena.Hits.onlyLands(hit, source, amount)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0) justfatlard.pvp_dimensions.arena.Moments.hurt(entity, source);
@@ -251,6 +251,13 @@ public class PvpDimensions implements ModInitializer {
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
 			player instanceof ServerPlayer serverPlayer && justfatlard.pvp_dimensions.arena.CopsRobbers.tag(serverPlayer, entity)
 				? InteractionResult.FAIL : InteractionResult.PASS);
+		// In tag and hide and seek a hit catches or frees, and a right-click does the same.
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+			player instanceof ServerPlayer serverPlayer && justfatlard.pvp_dimensions.arena.Chase.hit(serverPlayer, entity)
+				? InteractionResult.FAIL : InteractionResult.PASS);
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+			hand == net.minecraft.world.InteractionHand.MAIN_HAND && player instanceof ServerPlayer serverPlayer
+				&& justfatlard.pvp_dimensions.arena.Chase.hit(serverPlayer, entity) ? InteractionResult.SUCCESS : InteractionResult.PASS);
 		// A suspect in a guessing game is never traded with, sheared or led off: only accused.
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
 			player instanceof ServerPlayer serverPlayer ? justfatlard.pvp_dimensions.arena.GuessWho.useEntity(serverPlayer, entity, hand)

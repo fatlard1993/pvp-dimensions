@@ -344,6 +344,7 @@ public final class Travel {
 		boolean winner = arena != null && arena.winners.remove(player.getUUID());
 		ItemList prize = winner ? arena.prizeItems() : null;
 		Horde.leave(player);
+		if (arena != null) Chase.left(player, arena);
 		GoalCompass.strip(player);
 		Arena.Member leaving = arena != null ? arena.member(player.getUUID()) : null;
 		if (leaving != null) Fees.leftEarly(arena, leaving);

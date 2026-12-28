@@ -38,7 +38,7 @@ public final class Summary {
 		List<String> all = new ArrayList<>();
 		for (String line : new String[] {huntBringsMobs(p), kindsAllOff(p), livesRespawnInside(p), playsInSurvival(p), creativeKeepsApart(p),
 				pooledLivesAlone(p), teammateNamesAlone(p), netherKeepsCavern(p), noWayOut(p), hordeNeverRises(p), basesNeedSides(p),
-				picksNeedLootEnder(p), noSkyForWeather(p), copsHurtNobody(p), copsDealt(p)}) {
+				picksNeedLootEnder(p), noSkyForWeather(p), copsHurtNobody(p), copsDealt(p), chaseHurtsNobody(p), hidersNameless(p), chaseKeepsApart(p)}) {
 			if (line != null) all.add(line);
 		}
 		return all;
@@ -118,12 +118,25 @@ public final class Summary {
 			? "The cops are made a third of everyone as it starts, whatever colours were stood on" : null;
 	}
 
+	public static @Nullable String chaseHurtsNobody(Preset p) {
+		return p.pvp && p.chases() ? "Nobody is hurt in this game: a hit is a catch" : null;
+	}
+
+	public static @Nullable String hidersNameless(Preset p) {
+		return p.activeGoal() == Preset.Goal.HIDE_AND_SEEK && p.nameTags != Preset.NameTags.HIDDEN ? "Names are hidden in hide and seek anyway" : null;
+	}
+
+	public static @Nullable String chaseKeepsApart(Preset p) {
+		return p.chases() && p.traversal == Preset.Traversal.FREE ? "What you carry waits outside anyway: a map would show where everyone is" : null;
+	}
+
 	// --- The sentences ---
 
 	private static String who(Preset p) {
 		if (p.activeGoal() == Preset.Goal.COPS_AND_ROBBERS) return "Robbers in red and cops in blue, a cop to every two robbers and nobody hurt, play";
 		String sides = p.teamsOn() ? teamNames(p) : "Everyone for themselves";
 		if (!p.pvp && p.activeGoal() == Preset.Goal.GAME) return p.teamsOn() ? sides + ", side by side," : "Everyone, side by side,";
+		if (p.chases()) return "Everyone for themselves, taking turns at being it and nobody hurt, plays";
 		if (!p.pvp) return (p.teamsOn() ? sides + ", side by side," : "Everyone, side by side,") + " against the mobs,";
 		return sides + (p.teamsOn() ? " fight" : ", fighting,");
 	}
@@ -174,6 +187,13 @@ public final class Summary {
 			case DAYS -> "to live through " + p.dayGoal + (p.dayGoal == 1 ? " day" : " days") + " together";
 			case COPS_AND_ROBBERS -> "for the robbers to bank " + p.heistTarget + " " + justfatlard.pvp_dimensions.arena.CopsRobbers.lootWord(p)
 				+ " from the cops' vault, and the cops to have every robber in jail at once";
+			case TAG -> "tag, " + switch (p.tagStyle) {
+				case SPREADING -> "the tagged joining in";
+				case FREEZE -> "the tagged frozen until somebody frees them";
+				case PLAIN -> "one of them it at a time";
+			} + ", for the most time free";
+			case HIDE_AND_SEEK -> "hide and seek, " + Fields.seconds(p.hideSeconds).toLowerCase(Locale.ROOT) + " to hide and "
+				+ Fields.seconds(p.seekSeconds).toLowerCase(Locale.ROOT) + " to be found, for the most time hidden";
 			case POOL -> "to clear their colour off the pool table, then sink the 8-ball";
 			case GOLF -> "to sink the ball in " + p.golfHoles + (p.golfHoles == 1 ? " hole" : " holes") + " in the fewest kicks";
 			case GAME -> "playing " + java.util.Objects.requireNonNull(justfatlard.pvp_dimensions.arena.Games.game(p.game)).name();
@@ -236,6 +256,7 @@ public final class Summary {
 		// Said first, because how long one round lasts means something different once there are
 		// several of them: an hour each is not an hour.
 		String series = p.rounds > 1 ? "Best of " + p.rounds + ". " : "";
+		if (p.chases() && p.lifeMinutes <= 0) return series + "Over when everyone has started a turn as it";
 		if (p.lifeMinutes <= 0) return series + (series.isEmpty() ? "No time limit" : "No time limit per round");
 		String line = series + (series.isEmpty() ? "Lasts " : "Each round lasts ")
 			+ Fields.duration(p.lifeMinutes).toLowerCase(Locale.ROOT);
@@ -312,7 +333,7 @@ public final class Summary {
 	}
 
 	private static String gear(Preset p) {
-		String carried = switch (p.makesItems() ? Preset.Traversal.ISOLATED : p.traversal) {
+		String carried = switch (p.makesItems() || p.chases() && p.traversal == Preset.Traversal.FREE ? Preset.Traversal.ISOLATED : p.traversal) {
 			case FREE -> "Everyone keeps their own things";
 			case ISOLATED -> "What you carry waits outside";
 			case REWARDS -> "What you carry waits outside; a shortlist comes home";

@@ -118,6 +118,14 @@ public final class Scoreboard {
 				title = "Guess who";
 				goal = GuessWho.whoseTurn(arena);
 			}
+			case TAG, HIDE_AND_SEEK -> {
+				int most = Math.max(1, arena.members.values().stream().mapToInt(member -> member.points).max().orElse(1));
+				players(arena, viewer, member -> member.points, member -> clock(member.points / 20), member -> fraction(member.points, most),
+					member -> Chase.isIt(arena, member.id), lines);
+				title = justfatlard.pvp_dimensions.preset.Fields.goalWord(preset);
+				goal = Chase.turn(arena);
+				footer = Chase.status(arena, viewer);
+			}
 			case COPS_AND_ROBBERS -> {
 				int banked = arena.scores.getOrDefault(CopsRobbers.ROBBERS, 0);
 				int jailed = CopsRobbers.jailedCount(arena);

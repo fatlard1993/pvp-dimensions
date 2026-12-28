@@ -128,6 +128,21 @@ public final class Rounds {
 		winner.roundsWon++;
 	}
 
+	/** A round several finished level at the top of: each of them has won it. */
+	public static void playersWon(Arena arena, List<Arena.Member> winners) {
+		if (!playing(arena)) return;
+		arena.roundTakenBy = null;
+		arena.roundTakenName = named(winners);
+		for (Arena.Member winner : winners) winner.roundsWon++;
+	}
+
+	/** "Alex and Sam", or past three, how many of them. */
+	static String named(List<Arena.Member> members) {
+		if (members.size() > 3) return members.size() + " players";
+		List<String> names = members.stream().map(member -> member.name).toList();
+		return names.size() == 1 ? names.getFirst() : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast();
+	}
+
 	/** A round won by everyone together, the way a co-op hunt is won. */
 	public static void everyoneWon(Arena arena) {
 		if (!playing(arena)) return;

@@ -457,6 +457,10 @@ public final class Presets {
 		json.addProperty("soccer_balls", p.soccerBalls);
 		json.addProperty("heist_item", p.heistItem);
 		json.addProperty("heist_target", p.heistTarget);
+		json.addProperty("tag_style", name(p.tagStyle));
+		json.addProperty("tag_seconds", p.tagSeconds);
+		json.addProperty("hide_seconds", p.hideSeconds);
+		json.addProperty("seek_seconds", p.seekSeconds);
 		json.addProperty("lives", name(p.lives));
 		json.addProperty("lives_count", p.livesCount);
 		json.addProperty("mob_goal_kind", p.mobGoalKind);
@@ -709,6 +713,10 @@ public final class Presets {
 		integer(json, "soccer_balls", v -> p.soccerBalls = Math.max(1, Math.min(3, v)));
 		string(json, "heist_item", v -> p.heistItem = v);
 		integer(json, "heist_target", v -> p.heistTarget = Math.max(1, v));
+		p.tagStyle = choice(json, "tag_style", Preset.TagStyle.class, p.tagStyle);
+		integer(json, "tag_seconds", v -> p.tagSeconds = Math.max(10, v));
+		integer(json, "hide_seconds", v -> p.hideSeconds = Math.max(5, v));
+		integer(json, "seek_seconds", v -> p.seekSeconds = Math.max(10, v));
 		p.lives = choice(json, "lives", Preset.Lives.class, p.lives);
 		integer(json, "lives_count", v -> p.livesCount = Math.max(1, v));
 		string(json, "mob_goal_kind", v -> p.mobGoalKind = v);

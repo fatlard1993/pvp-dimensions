@@ -51,6 +51,9 @@ public final class Fields {
 	private static final int[] BANK_TARGETS = {0, 50, 100, 200, 300, 500, 1000, 2000, 5000};
 	/** Loot the robbers bank to win; never nought, since the vault is filled from it. */
 	private static final int[] HEIST_TARGETS = {5, 10, 15, 20, 25, 30, 40, 50};
+	private static final int[] TAG_SECONDS = {30, 60, 90, 120, 180, 300};
+	private static final int[] HIDE_SECONDS = {10, 15, 20, 30, 45, 60, 90};
+	private static final int[] SEEK_SECONDS = {60, 90, 120, 180, 240, 300, 600};
 	private static final int[] HEAD_LOCKS = {-1, 0, 1, 2, 3, 5, 10, 15, 30, 60};
 	private static final int[] WEATHER_AFTER = {1, 2, 3, 5, 10, 15, 20, 30, 45, 60};
 	/** Chunks a player may see through the fog, thickest last; nought for no fog. */
@@ -180,6 +183,19 @@ public final class Fields {
 		fields.add(new Field.Note(GAME, "heist.note", false, p -> "The cops win by having every robber in jail at once;"
 			+ " a robber still free when time runs out wins it for the robbers")
 			.when(p -> p.activeGoal() == Preset.Goal.COPS_AND_ROBBERS));
+		fields.add(Field.Choice.ofEnum(GAME, "tag_style", "Being tagged", Preset.TagStyle.class,
+			new String[] {"You're it too", "You're frozen", "You're it instead"}, p -> p.tagStyle, (p, v) -> p.tagStyle = v)
+			.help("Frozen, somebody free can hit you to thaw you, so play it with three or more. It instead, there's no tagging straight back")
+			.when(p -> p.activeGoal() == Preset.Goal.TAG));
+		fields.add(new Field.Number(GAME, "tag_seconds", "A turn lasts", TAG_SECONDS, Fields::seconds, p -> p.tagSeconds, (p, v) -> p.tagSeconds = v)
+			.help("Everyone starts one turn as it; the most time free over all of them wins")
+			.when(p -> p.activeGoal() == Preset.Goal.TAG));
+		fields.add(new Field.Number(GAME, "hide_seconds", "Time to hide", HIDE_SECONDS, Fields::seconds, p -> p.hideSeconds, (p, v) -> p.hideSeconds = v)
+			.help("The seeker counts this long in a shut box, where nothing can be seen")
+			.when(p -> p.activeGoal() == Preset.Goal.HIDE_AND_SEEK));
+		fields.add(new Field.Number(GAME, "seek_seconds", "Time to seek", SEEK_SECONDS, Fields::seconds, p -> p.seekSeconds, (p, v) -> p.seekSeconds = v)
+			.help("The found seek too. In the last thirty seconds every hider chimes, three times")
+			.when(p -> p.activeGoal() == Preset.Goal.HIDE_AND_SEEK));
 		fields.add(Field.Choice.ofEnum(GAME, "finish_place", "The finish stands", Preset.MarkerPlace.class,
 			new String[] {"In the middle", "Anywhere"}, p -> p.finishPlace, (p, v) -> p.finishPlace = v)
 			.help("An emerald pad under a beacon's beam; everyone starts the same distance from it")
@@ -250,7 +266,7 @@ public final class Fields {
 		fields.add(Field.Choice.ofEnum(PLAYERS, "mode", "Mode", Preset.Mode.class,
 			new String[] {"Free for all", "Teams"}, p -> p.mode, (p, v) -> {
 				p.mode = v;
-				if (!p.teamsOn() && p.teamGoal()) p.goal = Preset.Goal.TIME;
+				if (p.teamsOn() ? p.soloGoal() : p.teamGoal()) p.goal = Preset.Goal.TIME;
 			}));
 		fields.add(new Field.Number(PLAYERS, "team_size", "Team size", Field.Number.range(0, TeamColors.MAX, 1), Fields::teamSizeWords,
 			p -> p.teamSize, (p, v) -> p.teamSize = v)
@@ -262,7 +278,7 @@ public final class Fields {
 				p.pvp = v;
 				if (!v && p.goal == Preset.Goal.KILLS) p.goal = Preset.Goal.MOBS;
 			}).help("Off makes it players against the mobs: nobody can hurt anybody else"));
-		fields.add(new Field.Note(PLAYERS, "pvp.note", true, Summary::copsHurtNobody));
+		fields.add(new Field.Note(PLAYERS, "pvp.note", true, p -> p.chases() ? Summary.chaseHurtsNobody(p) : Summary.copsHurtNobody(p)));
 		fields.add(new Field.Toggle(PLAYERS, "friendly_fire", "Friendly fire", p -> p.friendlyFire, (p, v) -> p.friendlyFire = v)
 			.when(p -> p.teamsOn() && p.pvp));
 		fields.add(new Field.Choice(PLAYERS, "chest_access", "Other teams' chests", Fields::chestAccessOptions,
@@ -273,7 +289,7 @@ public final class Fields {
 		fields.add(Field.Choice.ofEnum(PLAYERS, "name_tags", "Names over heads", Preset.NameTags.class,
 			new String[] {"Shown", "Teammates only", "Hidden"}, p -> p.nameTags, (p, v) -> p.nameTags = v)
 			.help("Hidden, nobody can pick out who is who from across the arena"));
-		fields.add(new Field.Note(PLAYERS, "name_tags.note", true, Summary::teammateNamesAlone));
+		fields.add(new Field.Note(PLAYERS, "name_tags.note", true, p -> p.activeGoal() == Preset.Goal.HIDE_AND_SEEK ? Summary.hidersNameless(p) : Summary.teammateNamesAlone(p)));
 		fields.add(Field.Choice.ofEnum(PLAYERS, "game_mode", "Game mode", Preset.GameRule.class,
 			new String[] {"Survival", "Adventure (no digging)", "Creative (building, no harm)", "Custom (survival, with powers)"}, p -> p.gameMode, (p, v) -> p.gameMode = v)
 			.help("Admins too, though they can change theirs after"));
@@ -859,6 +875,9 @@ public final class Fields {
 		{"teams", "minecraft:white_banner", "How many teams"},
 		{"lives_count", "minecraft:totem_of_undying", "How many lives"},
 		{"kill_target", "minecraft:iron_sword", "Kills to win"},
+		{"tag_style", "minecraft:leather_boots", "What being tagged does"},
+		{"tag_seconds", "minecraft:recovery_compass", "How long a turn of tag is"},
+		{"seek_seconds", "minecraft:spyglass", "How long a hunt for hiders is"},
 		{"mob_goal_count", "minecraft:zombie_head", "Mobs to take down"},
 		{"divisions", "minecraft:glass", "Divisions"},
 		{"mob_rarity", "minecraft:rotten_flesh", "How many mobs"},
@@ -1117,9 +1136,20 @@ public final class Fields {
 			case MEMORY -> "Memory";
 			case MINESWEEPER -> "Minesweeper";
 			case COPS_AND_ROBBERS -> "Cops and robbers";
+			case TAG -> switch (preset.tagStyle) {
+				case SPREADING, PLAIN -> "Tag";
+				case FREEZE -> "Freeze tag";
+			};
+			case HIDE_AND_SEEK -> "Hide and seek";
 			case DAYS -> "Surviving days";
 			case GAME -> java.util.Objects.requireNonNull(justfatlard.pvp_dimensions.arena.Games.game(preset.game)).name();
 		};
+	}
+
+	/** "45 seconds", "A minute and a half", "2 minutes": the length of a turn. */
+	public static String seconds(int seconds) {
+		if (seconds == 90) return "A minute and a half";
+		return seconds % 60 == 0 ? duration(seconds / 60) : seconds + " seconds";
 	}
 
 	/** How long it lasts, in as few letters as it takes. */
@@ -1158,6 +1188,10 @@ public final class Fields {
 		options.add(new Field.Choice.Option("keepaway", "Keep-away"));
 		options.add(new Field.Choice.Option("potato", "Hot potato"));
 		options.add(new Field.Choice.Option("golf", "Golf"));
+		if (!preset.teamsOn()) {
+			options.add(new Field.Choice.Option("tag", "Tag"));
+			options.add(new Field.Choice.Option("hide_and_seek", "Hide and seek"));
+		}
 		if (preset.teamsOn()) {
 			options.add(new Field.Choice.Option("ctf", "Capture the flag"));
 			options.add(new Field.Choice.Option("takeover", "Colour takeover"));

@@ -68,6 +68,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Hits.java` | Landing hits: a blow counted, not its harm |
 | `arena/Rounds.java` | Best of several: wiping a round, the series score, a takeover's paint taken up |
 | `arena/CopsRobbers.java` | Cops and robbers: the cops a third of the players, the jail and springing it, the vault, the hideout and the gold kept in play |
+| `arena/Chase.java`, `arena/Blackout.java` | Tag's three ways and hide and seek: turns, who is it, catching and thawing, coming and going mid-turn, the points and what each role wears; the box seekers count in |
 | `arena/Banks.java`, `arena/TeamChests.java` | Banking's scores; who may open a team's chest, lockpicks and all |
 | `arena/Fees.java` | What it costs to join, the pot, and handing it out or back |
 | `arena/Horde.java` | The fallen as zombies on the mobs' side |
@@ -195,12 +196,13 @@ build while the server runs replaces jars it is still reading classes from.
 `fabric.mod.json`: the ball and board games played through, the demos, saved ground, going home. The
 setup is Pandorical's shared `gametest.gradle`.
 
-Each table game's test leaves a frame of its board in the run folder (`Tables.shoot`). Six of
-them, guess who, connect four, minesweeper, memory, bowling's pins and cops and robbers' jail,
-are also the pictures on the games page (`Tables.picture`): with `-Ppictures -Ptest.level=full`
+Each table game's test leaves a frame of its board in the run folder (`Tables.shoot`). Eight of
+them, guess who, connect four, minesweeper, memory, bowling's pins, cops and robbers' jail, tag
+and hide and seek, are also the pictures on the games page (`Tables.picture`): with `-Ppictures -Ptest.level=full`
 they are written to `screenshots/` with no HUD, hand or toasts, then cut with `mc-shots`:
 guess-who `0,120,1920,1080`, connect-four `160,0,1760,960`, minesweeper `0,240,1920,1080`,
-memory `0,240,1920,1000`, bowling-pins `200,120,1920,1080`, cops-and-robbers `0,120,1920,1080`.
+memory `0,240,1920,1000`, bowling-pins `200,120,1920,1080`, cops-and-robbers `0,120,1920,1080`,
+tag `0,60,1920,1080`, hide-and-seek `0,330,1920,1080`.
 The README's `arena` is Showcase's.
 
 ## Art

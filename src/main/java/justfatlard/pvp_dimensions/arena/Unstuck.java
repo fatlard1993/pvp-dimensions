@@ -44,7 +44,8 @@ public final class Unstuck {
 			return;
 		}
 		asked.put(player.getUUID(), new Asked(now, player.position(), player.getHealth()));
-		Say.bar(player, "Stand still for " + WAIT_MILLIS / 1000 + " seconds to go back to your start");
+		String costs = Chase.unstuckCosts(arena, player.getUUID());
+		Say.bar(player, "Stand still for " + WAIT_MILLIS / 1000 + " seconds to go back to your start" + (costs == null ? "" : ": " + costs));
 	}
 
 	/** Each pass of a live arena's tick: whoever has waited long enough, unmoved and unhurt, goes back. */
@@ -72,6 +73,7 @@ public final class Unstuck {
 			Vec3 spot = Travel.spread(player, level, Spawns.forPlayer(level, arena, member));
 			player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
 			player.fallDistance = 0;
+			Chase.unstuck(arena, player);
 			Say.bar(player, "Back at your start");
 		}
 	}

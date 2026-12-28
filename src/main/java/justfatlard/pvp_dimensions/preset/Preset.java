@@ -42,7 +42,7 @@ public final class Preset {
 	/** How often one kind of mob turns up among the rest; any kind not given one is normal. */
 	public enum MobLevel { OFF, RARE, NORMAL, COMMON }
 	public enum Goal { TIME, KILLS, MOBS, CTF, TAKEOVER, DESTRUCTION, WAVES, HILL, BANK, RACE, SPY, HITS, SOCCER, KEEPAWAY, POTATO, GOLF, POOL, BATTLESHIP, GUESS_WHO,
-		BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER, COPS_AND_ROBBERS,
+		BOWLING, CONNECT_FOUR, MASTERMIND, MEMORY, MINESWEEPER, COPS_AND_ROBBERS, TAG, HIDE_AND_SEEK,
 		/** Live through so many days, together: won at the dawn that ends the last. */
 		DAYS,
 		/** Another mod's game, the one {@link #game} names. */
@@ -56,6 +56,8 @@ public final class Preset {
 	 * both count and what you bring is your own business.
 	 */
 	public enum HitKind { THROWN, MELEE, ANY, BALL }
+	/** What being tagged does: joins you in with whoever is it, freezes you until a friend hits you, or makes you it alone. */
+	public enum TagStyle { SPREADING, FREEZE, PLAIN }
 	/** What a team's goal is: a net on the ground, or a line to push the ball over. */
 	public enum GoalShape { NET, LINE }
 	/** Vanilla leaves it to the game: monsters spawn by darkness as anywhere else, and the arena sends none of its own. */
@@ -284,6 +286,11 @@ public final class Preset {
 	public String heistItem = "minecraft:gold_ingot";
 	/** How many of it the robbers must bank in their hideout to win. */
 	public int heistTarget = 15;
+	public TagStyle tagStyle = TagStyle.SPREADING;
+	/** How long a turn of tag goes on, and in hide and seek the hiding and then the seeking, in seconds. */
+	public int tagSeconds = 90;
+	public int hideSeconds = 30;
+	public int seekSeconds = 120;
 
 	public ItemList entryFee = new ItemList();
 	/** Whether everyone is handed a compass pointed at the goal: the hill, the finish, the other team's base. */
@@ -469,6 +476,17 @@ public final class Preset {
 			|| goal == Goal.MEMORY || goal == Goal.MINESWEEPER || goal == Goal.COPS_AND_ROBBERS;
 	}
 
+	/** The goals played by everyone for themselves, whose sides change with every catch. */
+	public boolean soloGoal() {
+		return goal == Goal.TAG || goal == Goal.HIDE_AND_SEEK;
+	}
+
+	/** Whether what is played is tag or hide and seek. */
+	public boolean chases() {
+		Goal active = activeGoal();
+		return active == Goal.TAG || active == Goal.HIDE_AND_SEEK;
+	}
+
 	/** Whether the arena is played with a sulfur cube ball whose block the preset picks; hot potato's is always TNT. */
 	public boolean playsBall() {
 		Goal active = activeGoal();
@@ -540,7 +558,7 @@ public final class Preset {
 
 	/** What the arena is actually played for: a team goal only counts with teams, a kill count only with fighting. */
 	public Goal activeGoal() {
-		if (teamGoal() && !teamsOn()) return Goal.TIME;
+		if (teamGoal() && !teamsOn() || soloGoal() && teamsOn()) return Goal.TIME;
 		// Two fleets, each firing at the other, and two suspects, each hunted by the other side:
 		// there is no third side to aim at. Cops and robbers are two sides by name.
 		if (twoSided() && teams != 2) return Goal.TIME;
@@ -598,10 +616,11 @@ public final class Preset {
 
 	/**
 	 * Whether what a player carries is put aside on the way in. Always, in an arena that makes
-	 * things, whatever the preset says, so nothing made there may be carried out.
+	 * things, whatever the preset says, so nothing made there may be carried out; and in tag and hide
+	 * and seek, where a map of your own shows where everyone is and an ender pearl outruns them.
 	 */
 	public boolean isolated() {
-		return traversal != Traversal.FREE || makesItems();
+		return traversal != Traversal.FREE || makesItems() || chases();
 	}
 
 	private static ItemList islandStarter() {

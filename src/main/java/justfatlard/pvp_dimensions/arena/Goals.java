@@ -125,6 +125,7 @@ public final class Goals {
 		if (goal == Preset.Goal.MEMORY) Memory.begin(server, level, arena);
 		if (goal == Preset.Goal.MINESWEEPER) Minesweeper.begin(server, level, arena);
 		if (goal == Preset.Goal.COPS_AND_ROBBERS) CopsRobbers.begin(server, level, arena);
+		if (preset.chases()) Chase.begin(level, arena);
 		Games.begin(server, level, arena);
 		if (preset.livesOn() && preset.pooledLives()) {
 			for (int team = 0; team < preset.teams; team++) arena.pools.put(team, preset.livesCount);
@@ -190,6 +191,13 @@ public final class Goals {
 			case COPS_AND_ROBBERS -> "Robbers: steal " + CopsRobbers.lootWord(preset) + " from the cops' vault, " + CopsRobbers.CARRY
 				+ " at a time, and bank " + preset.heistTarget + " in your hideout. Cops: hit a robber to jail them; jail them all at once to win."
 				+ " A free robber springs the jail with its door or the lever beside it";
+			case TAG -> switch (preset.tagStyle) {
+				case SPREADING -> "Get tagged and you're it too. ";
+				case FREEZE -> "Get tagged and you're frozen until somebody free hits you. ";
+				case PLAIN -> "Hit somebody to make them it; no tagging straight back. ";
+			} + "Everyone starts a turn as it, and the most time free wins";
+			case HIDE_AND_SEEK -> "Hide while the seeker counts. Found, you seek too. Sneak to be quiet; in the last half minute every hider chimes."
+				+ " Everyone starts a turn seeking, and the most time hidden wins";
 		};
 		if (how != null) Arenas.tellInside(server, arena, how);
 	}
@@ -696,6 +704,7 @@ public final class Goals {
 			case MEMORY -> Memory.status(arena);
 			case MINESWEEPER -> Minesweeper.status(arena, member);
 			case COPS_AND_ROBBERS -> CopsRobbers.status(arena, member);
+			case TAG, HIDE_AND_SEEK -> Chase.status(arena, member);
 			case DAYS -> Days.status(arena) + livesLeft;
 			case GAME -> Games.status(arena, viewer);
 			case POOL -> justfatlard.pvp_dimensions.PvpDimensions.server() == null ? null
@@ -782,6 +791,8 @@ public final class Goals {
 			case MEMORY -> Memory.tick(server, level, arena, now);
 			case MINESWEEPER -> Minesweeper.tick(server, level, arena, now);
 			case COPS_AND_ROBBERS -> CopsRobbers.tick(server, level, arena, now);
+			// Every tick, in Chase.physics: a turn is counted in ticks.
+			case TAG, HIDE_AND_SEEK -> { }
 			case DAYS -> {
 				if (outable(arena.preset) && now - arena.liveAt >= 5_000L && arena.fighting().isEmpty() && !arena.members.isEmpty()) {
 					Arenas.end(server, arena, arena.preset.hordeOn() ? "the horde took everyone" : "everyone fell before the last dawn");
@@ -901,6 +912,7 @@ public final class Goals {
 		if (preset.activeGoal() == Preset.Goal.HITS) return Hits.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.GOLF) return Golf.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.COPS_AND_ROBBERS) return CopsRobbers.timeUp(server, arena);
+		if (preset.chases()) return Chase.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.GAME) return Games.timeUp(server, arena);
 		if (preset.activeGoal() == Preset.Goal.KEEPAWAY && !preset.teamsOn()) return KeepAway.timeUp(server, arena);
 		switch (preset.activeGoal()) {
@@ -1027,6 +1039,19 @@ public final class Goals {
 		Arenas.vault(server).touch();
 	}
 
+	/** One player's win, or several who finished level and share it. */
+	public static void winPlayers(MinecraftServer server, Arena arena, List<Arena.Member> winners, String how) {
+		if (winners.size() == 1) {
+			winPlayer(server, arena, winners.getFirst(), how);
+			return;
+		}
+		if (arena.closesAt > 0) return;
+		Rounds.playersWon(arena, winners);
+		String names = Rounds.named(winners);
+		crown(server, arena, winners.stream().map(member -> member.id).toList(), names + " win!", how + " each", Rounds.over(arena));
+		Arenas.vault(server).touch();
+	}
+
 	private static List<UUID> teamMembers(Arena arena, int team) {
 		List<UUID> ids = new ArrayList<>();
 		for (Arena.Member member : arena.members.values()) if (member.team == team) ids.add(member.id);
@@ -1099,6 +1124,7 @@ public final class Goals {
 		Minesweeper.forget(arena);
 		GuessWho.forget(arena);
 		CopsRobbers.forget(arena);
+		Chase.forget(arena);
 		Games.end(arena);
 	}
 
@@ -1122,5 +1148,6 @@ public final class Goals {
 		Minesweeper.clear();
 		GuessWho.clear();
 		CopsRobbers.clear();
+		Chase.clear();
 	}
 }

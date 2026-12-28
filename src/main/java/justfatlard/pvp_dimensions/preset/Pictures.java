@@ -172,6 +172,10 @@ public final class Pictures {
 				dot(cells, spot(Divisions.NONE, p, team, Preset.GOAL_RING), palette.add(0xFF000000 | TeamColors.of(team).team().rgb()), 3);
 			}
 			key.add(new Field.Picture.Key("the jail and vault, and the robbers' hideout", darker(BALL)));
+		} else if (goal == Preset.Goal.TAG) {
+			key.add(new Field.Picture.Key("somebody is it, and everyone runs", darker(BALL)));
+		} else if (goal == Preset.Goal.HIDE_AND_SEEK) {
+			key.add(new Field.Picture.Key("the seeker starts in the middle", darker(BALL)));
 		} else if (goal == Preset.Goal.GOLF) {
 			key.add(new Field.Picture.Key(p.golfHoles + (p.golfHoles == 1 ? " hole" : " holes") + ", a new course every time", darker(BALL)));
 		}

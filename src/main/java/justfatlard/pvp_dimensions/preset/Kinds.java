@@ -64,6 +64,22 @@ public enum Kinds {
 		p.size = 3;
 		p.lifeMinutes = 15;
 	}),
+	TAG(Family.FREE_FOR_ALL, "Tag", "minecraft:leather_boots", "Get caught and you're it too", p -> {
+		chase(p);
+		p.goal = Preset.Goal.TAG;
+		p.shape = Preset.Shape.FLAT;
+		p.biome = "minecraft:forest";
+		p.size = 3;
+	}),
+	HIDE_AND_SEEK(Family.FREE_FOR_ALL, "Hide and seek", "minecraft:spyglass", "Hide in a village; the found come looking too", p -> {
+		chase(p);
+		p.goal = Preset.Goal.HIDE_AND_SEEK;
+		p.nameTags = Preset.NameTags.HIDDEN;
+		p.spawn = Preset.Spawn.CENTER;
+		p.structures = justfatlard.pvp_dimensions.world.Structures.Mode.PLACE;
+		p.structureList.add("minecraft:village_plains");
+		p.size = 6;
+	}),
 	GOLF(Family.FREE_FOR_ALL, "Golf", "minecraft:red_wool", "Five holes over the hills", p -> {
 		ballGame(p);
 		p.goal = Preset.Goal.GOLF;
@@ -410,6 +426,18 @@ public enum Kinds {
 		p.gameMode = Preset.GameRule.ADVENTURE;
 		p.shape = Preset.Shape.FLAT;
 		p.lifeMinutes = 10;
+	}
+
+	/**
+	 * Played on foot with nothing in hand: nobody hurts anybody, nobody digs, and the turns are the
+	 * clock. No exit portal, which somebody running or hiding would go through by mistake.
+	 */
+	private static void chase(Preset p) {
+		p.pvp = false;
+		p.gameMode = Preset.GameRule.ADVENTURE;
+		p.entryKit = new Kit();
+		p.lifeMinutes = 0;
+		p.exitPortal = false;
 	}
 
 	/** Three kits to pick between, picked again on every death. */

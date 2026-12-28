@@ -53,7 +53,8 @@ public final class Teams {
 	/** The preset's say over names over heads, unless the arena's game hides them whatever it says. */
 	private static Preset.NameTags nameTags(Arena arena) {
 		ArenaGame game = Games.gameOf(arena);
-		return game != null && game.hidesNames() ? Preset.NameTags.HIDDEN : arena.preset.nameTags;
+		boolean hidden = game != null && game.hidesNames() || arena.preset.activeGoal() == Preset.Goal.HIDE_AND_SEEK;
+		return hidden ? Preset.NameTags.HIDDEN : arena.preset.nameTags;
 	}
 
 	public static void create(MinecraftServer server, Arena arena) {
