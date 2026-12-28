@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.20.4": [
+      "A game another mod brings keeps what to do in the corner of your screen, with its score line."
+    ],
     "1.20.3": [
       "Everyone gets to choose their loadout: the choice comes back if it is lost, put away before the fight or cut off by a dropped connection, and a first pick is always handed over, however late.",
       "The loadout names can be read, and nothing is ticked as yours until you have picked it."
