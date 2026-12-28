@@ -1,6 +1,7 @@
 package justfatlard.pvp_dimensions.arena;
 
 import java.util.List;
+import justfatlard.pvp_dimensions.preset.Preset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,15 +17,20 @@ public final class Race {
 	private Race() {}
 
 	public static void begin(ServerLevel level, Arena arena) {
+		if (arena.preset.finishStyle == Preset.FinishStyle.CROSSING && Crossing.build(level, arena)) return;
 		Markers.placeFinish(level, arena);
 	}
 
 	public static void tick(MinecraftServer server, ServerLevel level, Arena arena, long now) {
 		if (arena.marker == null) return;
 		if (now % 1000 < 500) Markers.tick(level, arena, now);
+		if (Crossing.on(arena)) return;
 		List<Arena.Member> there = Markers.standing(server, arena);
 		if (there.isEmpty()) return;
-		Arena.Member first = there.get(0);
+		won(server, arena, there.get(0));
+	}
+
+	static void won(MinecraftServer server, Arena arena, Arena.Member first) {
 		if (arena.preset.teamsOn()) Goals.winTeam(server, arena, first.team, first.name + " reached the finish first");
 		else Goals.winPlayer(server, arena, first, "reached the finish first");
 	}

@@ -146,7 +146,7 @@ public final class Travel {
 
 		boolean equip = arena.phase == Arena.Phase.LIVE && !watching;
 		boolean zombie = member.zombie && preset.hordeOn() && arena.phase == Arena.Phase.LIVE;
-		return new TeleportTransition(level, destination, Vec3.ZERO, player.getYRot(), 0, Set.of(), entity -> {
+		return new TeleportTransition(level, destination, Vec3.ZERO, Crossing.facing(arena, player), 0, Set.of(), entity -> {
 			if (!(entity instanceof ServerPlayer arrived)) return;
 			// A demo's guide hands the kit over itself, where one will meet them.
 			boolean guided = !arena.solo.isEmpty()
@@ -194,7 +194,7 @@ public final class Travel {
 		player.setGameMode(playMode(arena));
 		Powers.give(player, arena);
 		Vec3 spot = spread(player, level, Spawns.forPlayer(level, arena, member));
-		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), 0, true);
+		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), Crossing.facing(arena, player), 0, true);
 		equip(player, arena, true);
 		Borders.send(player, arena);
 		if (!member.picked && arena.preset.picksLoadout()) Loadouts.offer(player, arena);

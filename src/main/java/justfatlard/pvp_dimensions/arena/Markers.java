@@ -68,7 +68,7 @@ public final class Markers {
 		int ground = Builds.ground(level, arena, at[0], at[1]);
 		BlockState emerald = Blocks.EMERALD_BLOCK.defaultBlockState();
 		BlockPos beacon = switch (preset.finishStyle) {
-			case GROUND -> new BlockPos(at[0], ground - 1, at[1]);
+			case GROUND, CROSSING -> new BlockPos(at[0], ground - 1, at[1]);
 			case TOWER -> TeamBases.raceTower(level, arena, preset.groundWorld(), new BlockPos(at[0], ground, at[1]), Builds.front(arena, at[0], at[1]), TOWER);
 			case SKY -> new BlockPos(at[0], Math.min(ground + SKY, arena.wallTop - 4), at[1]);
 			case BURIED -> new BlockPos(at[0], Math.max(ground - BURIED, level.getMinY() + 3), at[1]);
@@ -162,6 +162,7 @@ public final class Markers {
 	public static @Nullable Vec3 raceStart(ServerLevel level, Arena arena, int team) {
 		BlockPos finish = arena.marker;
 		if (finish == null) return null;
+		if (Crossing.on(arena)) return Crossing.start(level, arena);
 		Footprint footprint = arena.footprint();
 		double toEdge = Math.min(Math.min(finish.getX() - footprint.minX(), footprint.maxX() - finish.getX()),
 			Math.min(finish.getZ() - footprint.minZ(), footprint.maxZ() - finish.getZ())) - 6;

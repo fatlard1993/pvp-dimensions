@@ -167,6 +167,7 @@ public final class Summary {
 				case TOWER -> " atop a tower";
 				case SKY -> " up in the sky";
 				case BURIED -> " buried underground";
+				case CROSSING -> " across " + p.crossingLanes + " lanes of rails, minecarts dashing along them";
 			};
 			case SPY -> "to find the one who was not told where they are";
 			case HITS -> p.hitTarget > 0 ? "to land " + p.hitTarget + " hits" : "to land the most hits";

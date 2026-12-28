@@ -35,6 +35,7 @@
 			"justfatlard.pvp_dimensions.gametest.MastermindPlays",
 			"justfatlard.pvp_dimensions.gametest.MemoryPlays",
 			"justfatlard.pvp_dimensions.gametest.MinesweeperPlays",
+			"justfatlard.pvp_dimensions.gametest.CrossingPlays",
 			"justfatlard.pvp_dimensions.gametest.HotPotatoPlays",
 			"justfatlard.pvp_dimensions.gametest.GolfPlays",
 			"justfatlard.pvp_dimensions.gametest.CustomPlays",

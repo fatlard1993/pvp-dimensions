@@ -727,6 +727,7 @@ public final class Arenas {
 		ConnectFour.physics(server);
 		HotPotato.physics(server);
 		Chase.physics(server);
+		Crossing.physics(server);
 		if (++ticks % 10 != 0) return;
 		long now = System.currentTimeMillis();
 		for (Arena arena : List.copyOf(vault(server).arenas().values())) {

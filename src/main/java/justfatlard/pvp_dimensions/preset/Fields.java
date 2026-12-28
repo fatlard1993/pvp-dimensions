@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
 import justfatlard.pvp_dimensions.PvpDimensions;
+import justfatlard.pvp_dimensions.arena.CrossingLanes;
 import justfatlard.pvp_dimensions.world.Maze;
 import justfatlard.pvp_dimensions.world.SavedTerrains;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,6 +30,10 @@ public final class Fields {
 
 	public static final boolean PINATA_INSTALLED = FabricLoader.getInstance().isModLoaded("pinata");
 	public static final boolean DEAD_HEADS_INSTALLED = FabricLoader.getInstance().isModLoaded("dead-heads");
+
+	private static boolean crossing(Preset p) {
+		return p.activeGoal() == Preset.Goal.RACE && p.finishStyle == Preset.FinishStyle.CROSSING;
+	}
 
 	private static final int[] LIFE_MINUTES = {0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 720, 1440, 2880, 4320, 10080};
 	private static final int[] DEPTH = {0, 4, 8, 12, 16, 24, 32, 48, 64, 96};
@@ -199,11 +204,30 @@ public final class Fields {
 		fields.add(Field.Choice.ofEnum(GAME, "finish_place", "The finish stands", Preset.MarkerPlace.class,
 			new String[] {"In the middle", "Anywhere"}, p -> p.finishPlace, (p, v) -> p.finishPlace = v)
 			.help("An emerald pad under a beacon's beam; everyone starts the same distance from it")
-			.when(p -> p.activeGoal() == Preset.Goal.RACE));
+			.when(p -> p.activeGoal() == Preset.Goal.RACE && p.finishStyle != Preset.FinishStyle.CROSSING));
 		fields.add(Field.Choice.ofEnum(GAME, "finish_style", "Getting there", Preset.FinishStyle.class,
-			new String[] {"Across the ground", "Up a tower", "Up in the sky", "Dug down to"}, p -> p.finishStyle, (p, v) -> p.finishStyle = v)
-			.help("In the sky you build up to it, buried you dig down: both play in survival")
+			new String[] {"Across the ground", "Up a tower", "Up in the sky", "Dug down to", "Across the rails"}, p -> p.finishStyle, (p, v) -> p.finishStyle = v)
+			.help("In the sky you build up to it, buried you dig down: both play in survival. Across the rails, minecarts dash back and forth in the way")
 			.when(p -> p.activeGoal() == Preset.Goal.RACE));
+		fields.add(new Field.Number(GAME, "crossing_lanes", "Lanes of rails", Field.Number.range(CrossingLanes.FEWEST, CrossingLanes.MOST, 1), v -> v + " lanes",
+			p -> p.crossingLanes, (p, v) -> p.crossingLanes = v)
+			.help("Laid side by side in groups with a safe strip between, more to a group nearer the finish. Fewer where the ground has no room for them all")
+			.when(Fields::crossing));
+		fields.add(Field.Choice.ofEnum(GAME, "crossing_pace", "The carts go", Preset.CrossingPace.class,
+			new String[] {"Gently", "Briskly", "Wildly"}, p -> p.crossingPace, (p, v) -> p.crossingPace = v)
+			.help("Each lane is quicker than the one before it")
+			.when(Fields::crossing));
+		fields.add(Field.Choice.ofEnum(GAME, "crossing_hit", "Run over", Preset.CrossingHit.class,
+			new String[] {"Back to the last safe strip", "Thrown along the rails", "Thrown, and hurt"}, p -> p.crossingHit, (p, v) -> p.crossingHit = v)
+			.when(Fields::crossing));
+		fields.add(new Field.Number(GAME, "crossing_dispensers", "Dispenser carts", Field.Number.range(0, CrossingLanes.MOST, 1), v -> v == 0 ? "None" : String.valueOf(v),
+			p -> p.crossingDispensers, (p, v) -> p.crossingDispensers = v)
+			.help("Carts that throw potions at whoever is near, one to a lane at most")
+			.when(Fields::crossing));
+		fields.add(Field.Choice.ofEnum(GAME, "crossing_throws", "They throw", Preset.CrossingThrows.class,
+			new String[] {"Good and bad", "Only good", "Only bad"}, p -> p.crossingThrows, (p, v) -> p.crossingThrows = v)
+			.help("Good is speed and super jump, ringed in blue; bad is slowness and harming, ringed in red")
+			.when(p -> crossing(p) && p.crossingDispensers > 0));
 		fields.add(Field.Choice.ofEnum(GAME, "lives", "Lives", Preset.Lives.class,
 			new String[] {"Endless", "Each player's own", "One pool per team"}, p -> p.lives, (p, v) -> p.lives = v)
 			.help("Out of lives is out: watching. Fighting each other, the last one standing wins; side by side, everyone out ends it"));

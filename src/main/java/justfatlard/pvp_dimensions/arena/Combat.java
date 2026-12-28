@@ -90,7 +90,7 @@ public final class Combat {
 			return visit != null ? Travel.homeTrip(player.level().getServer(), visit.home())
 				: Travel.spawnTrip(player.level().getServer());
 		}
-		return new TeleportTransition(level, inLobby ? spot : Travel.spread(player, level, spot), Vec3.ZERO, player.getYRot(), 0, Set.of(), after);
+		return new TeleportTransition(level, inLobby ? spot : Travel.spread(player, level, spot), Vec3.ZERO, Crossing.facing(arena, player), 0, Set.of(), after);
 	}
 
 	/**

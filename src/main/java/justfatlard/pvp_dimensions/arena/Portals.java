@@ -152,7 +152,8 @@ public final class Portals {
 	/**
 	 * One way out in the middle, or one in each division when walls would cut the middle off. Near
 	 * the middle rather than on it, where there is room; right on it in a maze, whose middle is the
-	 * one open room, and anywhere else the frame would clear its space through the maze's walls.
+	 * one open room, and anywhere else the frame would clear its space through the maze's walls. A
+	 * race across rails wants the middle for itself, so its way out stands at the edge.
 	 */
 	public static void buildExits(ServerLevel level, Arena arena) {
 		Footprint footprint = arena.footprint();
@@ -161,7 +162,7 @@ public final class Portals {
 		if (terrain.divided()) {
 			for (int cell = 0; cell < terrain.parts(); cell++) spots.add(terrain.partCenter(footprint, cell));
 		} else {
-			int off = terrain.maze() != null ? 0 : 6;
+			int off = terrain.maze() != null ? 0 : Crossing.chosen(arena.preset) ? footprint.width() / 2 - 7 : 6;
 			spots.add(new int[] {footprint.minX() + footprint.width() / 2 + off, footprint.minZ() + footprint.width() / 2});
 		}
 		for (int[] spot : spots) {

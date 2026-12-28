@@ -155,6 +155,7 @@ public final class Goals {
 				case TOWER -> ", at the top of the tower";
 				case SKY -> ", up in the sky: build your way to it";
 				case BURIED -> ", buried: dig down to it";
+				case CROSSING -> ", across the rails: mind the carts. A bottle ringed in blue helps, one in red harms";
 			};
 			// Said out loud to the whole hall, so it names the game and nothing about the round:
 			// every word of what anybody holds is on their own card.
@@ -1122,6 +1123,7 @@ public final class Goals {
 		Mastermind.forget(arena);
 		Memory.forget(arena);
 		Minesweeper.forget(arena);
+		Crossing.forget(arena);
 		GuessWho.forget(arena);
 		CopsRobbers.forget(arena);
 		Chase.forget(arena);
@@ -1146,6 +1148,7 @@ public final class Goals {
 		Mastermind.clear();
 		Memory.clear();
 		Minesweeper.clear();
+		Crossing.clear();
 		GuessWho.clear();
 		CopsRobbers.clear();
 		Chase.clear();

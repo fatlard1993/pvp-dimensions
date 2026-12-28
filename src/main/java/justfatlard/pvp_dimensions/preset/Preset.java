@@ -75,8 +75,24 @@ public final class Preset {
 	public enum MarkerPlace { CENTER, RANDOM }
 	/** An arena's own weather, or the world outside's. */
 	public enum Weather { OUTSIDE, CLEAR, RAIN, THUNDER }
-	/** How a race's finish is got to: walked up to, climbed, built up to, or dug down to. */
-	public enum FinishStyle { GROUND, TOWER, SKY, BURIED }
+	/** How a race's finish is got to: walked up to, climbed, built up to, dug down to, or across rails with carts dashing along them. */
+	public enum FinishStyle { GROUND, TOWER, SKY, BURIED, CROSSING }
+	/** How fast a crossing's carts go, in blocks a tick: on its first lane, and on its last. */
+	public enum CrossingPace {
+		GENTLE(0.16, 0.30), BRISK(0.22, 0.45), WILD(0.30, 0.60);
+
+		public final double slowest;
+		public final double fastest;
+
+		CrossingPace(double slowest, double fastest) {
+			this.slowest = slowest;
+			this.fastest = fastest;
+		}
+	}
+	/** What being run over costs: back to the last safe strip, thrown along the rails, or thrown and hurt. */
+	public enum CrossingHit { BACK, KNOCKED, HURT }
+	/** Which potions the dispenser carts throw. */
+	public enum CrossingThrows { BOTH, HELPFUL, NASTY }
 
 	/** A kill that earns something on top of the plain kill reward. */
 	public enum KillType {
@@ -252,6 +268,12 @@ public final class Preset {
 	public int bankTarget = 0;
 	public MarkerPlace finishPlace = MarkerPlace.CENTER;
 	public FinishStyle finishStyle = FinishStyle.GROUND;
+	public int crossingLanes = 10;
+	public CrossingPace crossingPace = CrossingPace.BRISK;
+	public CrossingHit crossingHit = CrossingHit.BACK;
+	/** How many of a crossing's carts carry a dispenser. */
+	public int crossingDispensers = 4;
+	public CrossingThrows crossingThrows = CrossingThrows.BOTH;
 	/** Paid out of what each player brings, on the way in. */
 	/**
 	 * How many rounds the match is played over; 1 is a single game, the way it always was.

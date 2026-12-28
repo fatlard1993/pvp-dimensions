@@ -51,6 +51,18 @@ public enum Kinds {
 		p.size = 5;
 	}),
 
+	CART_CROSSING(Family.FREE_FOR_ALL, "Cart crossing", "minecraft:minecart", "Dodge the minecarts to the far side", p -> {
+		p.goal = Preset.Goal.RACE;
+		p.finishStyle = Preset.FinishStyle.CROSSING;
+		// It would stand outside the course's walls, where nobody racing can walk to it.
+		p.exitPortal = false;
+		p.gameMode = Preset.GameRule.ADVENTURE;
+		p.pvp = false;
+		p.shape = Preset.Shape.FLAT;
+		p.lifeMinutes = 10;
+		p.size = 4;
+	}),
+
 	KEEP_AWAY(Family.FREE_FOR_ALL, "Keep-away", "minecraft:white_wool", "The ball is yours till it's taken", p -> {
 		ballGame(p);
 		p.goal = Preset.Goal.KEEPAWAY;

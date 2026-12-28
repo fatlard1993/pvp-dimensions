@@ -2,7 +2,7 @@
 
 Every preset is one of these, in families, and no two are the same game with a setting flipped:
 
-- *Everyone for themselves*: **Deathmatch** (first to ten kills), **Last stand** (one life each, a closing border, the last one standing), **King of the hill**, **Race**, **Keep-away**, **Hot potato**, **Tag** (caught, you're it too; or frozen, or it alone), **Hide and seek** (in a village, and the found come looking), **Golf** (five holes over natural ground), **Sky islands** (an island each over the void, one life, the last one standing).
+- *Everyone for themselves*: **Deathmatch** (first to ten kills), **Last stand** (one life each, a closing border, the last one standing), **King of the hill**, **Race**, **Cart crossing** (a race over rails, dodging the minecarts), **Keep-away**, **Hot potato**, **Tag** (caught, you're it too; or frozen, or it alone), **Hide and seek** (in a village, and the found come looking), **Golf** (five holes over natural ground), **Sky islands** (an island each over the void, one life, the last one standing).
 - *Side against side*: **Team battle** (a kit each to pick from, a wall that falls), **Capture the flag**, **Base raid**, **Island wars** (an island a team, a pool of lives, bridge over and knock them off), **Colour war**, **Banking**, **Soccer** (adventure, no fighting, first to five goals), **Push the ball** (an iron ball over a line), **Pool** (a table, a rack, and the 8-ball), **Battleship** (two hidden fleets, a square at a time), **Guess who** (sixteen suspects, one question at a time), **Cops and robbers** (a cop to every two robbers: jail them all, or pull the heist), **Bowling** (a lane a team, ten frames), **Connect four** (first to three games), **Code breaking** (four colours in ten tries), **Memory** (eighteen pairs), **Minesweeper** (a field each, first to clear it), **Dodgeball** (three hay balls), **Fortify then fight** (five creative minutes to dig in, then survival and the walls come down).
 - *Together against the mobs*: **Hunt** (thirty of them), **Big game** (three giants), **Hold the line** (waves), **Infection** (waves, and the fallen rise as zombies).
 - *The rest*: **Pinata party** (with Pinata installed), **Castaways** (one island for everyone, no fighting, mobs at night, and the islands round it to reach), **One chunk** (a single chunk of ground all the way down to a bedrock floor, alone in the void, no fighting, mobs at night, no clock), **Build** (a creative sandbox), **Blank**.
@@ -38,5 +38,8 @@ Each starts with the settings that make that game work together, and several com
 <tr>
 <td><img src="../screenshots/tag.jpg" alt="Tag: whoever is it, in red leather from cap to boots, among the trees of a small wood"></td>
 <td><img src="../screenshots/hide-and-seek.jpg" alt="Hide and seek: a village from above, its houses, well, crop beds and hay bales among low grassy steps, inside the arena's walls"></td>
+</tr>
+<tr>
+<td><img src="../screenshots/cart-crossing.jpg" alt="Cart crossing: the last four lanes of rails before an emerald finish, minecarts along them, two carrying dispensers with a big potion bottle over each, one ringed in blue and one in red"></td>
 </tr>
 </table>
