@@ -2,7 +2,7 @@
 
 | Command | Who | What |
 |---|---|---|
-| `/pvp` | anyone | The menu, or the same choices as clickable chat on a client without Pandorical |
+| `/pvp` | anyone | The menu, or the same choices as clickable chat for a Bedrock player |
 | `/pvp start <preset> [private \| invite <names \| everyone>]` | users | Start an arena |
 | `/pvp join [arena]`, `/pvp leave` | anyone | In and out |
 | `/pvp begin`, `/pvp team <colour>` | host, players | Start the fight; pick a team in the waiting room, or just after arriving late |

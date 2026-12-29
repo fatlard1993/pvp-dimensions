@@ -2,7 +2,7 @@
 
 ## On screen
 
-Players with Pandorical see the fight in the top-left corner of their screen: each team's colour or each player's face, the score, and a bar filling toward the win that eases as it moves. Holding the hill or carrying a flag lights your line; underneath it says who is on the hill, who has whose flag, how far the finish is, how many mobs are left, how many lives you have. It is there for every goal, from kills and mob hunts to banks, races and takeovers. Players without Pandorical have the same in words above the hotbar.
+The fight is in the top-left corner of the screen: each team's colour or each player's face, the score, and a bar filling toward the win that eases as it moves. Holding the hill or carrying a flag lights your line; underneath it says who is on the hill, who has whose flag, how far the finish is, how many mobs are left, how many lives you have. It is there for every goal, from kills and mob hunts to banks, races and takeovers. Bedrock players have the same in words above the hotbar.
 
 **Moments are called out.** A double kill, a long shot, the hill taken, a flawless wave: whoever earned it gets it in big letters with a sound, everyone inside gets a line about it, and each moment pays whatever its reward list holds, which is empty until you fill it. Only the moments a game can have are in its editor: carriers and captures with flags, the hill ones with the hill, the wave ones with waves.
 

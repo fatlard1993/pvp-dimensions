@@ -60,7 +60,7 @@ Everything runs on the server thread. A rule or game that throws is logged and s
 An `ArenaGame` is a rule that is also what the arena is played for. It is offered under **Played for** in the editor beside capture the flag and the rest, and among the kinds of match under **From other mods**. Beyond a rule's moments it has:
 
 - `about`: said to everyone inside as it begins.
-- `status`: the player's line in the corner scoreboard, or above the hotbar without Pandorical.
+- `status`: the player's line in the corner scoreboard, or above the hotbar for a Bedrock player.
 - `hint`: what the player is to do now, in one short line of about sixty characters, kept under the status the whole time. Say what the game wants here, and leave a guide's dialog for players who click the guide: one that opens by itself is in the way of the game.
 - `timeUp`: the time ran out with nobody having won. Crown somebody and say true, or say false to end with no clear winner.
 - `home`: where this player starts and comes back to, beside their side's own piece of the game: a pen, a board, a lane. Asked as they are set down, join late and respawn; somewhere to stand is found near it. Null leaves it to the preset's spawn.

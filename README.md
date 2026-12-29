@@ -14,13 +14,13 @@ Every preset is one of these, in families: *everyone for themselves* (**Deathmat
 
 `/pvp` opens the menu. It shows the arena you are in, the arenas running (with **Join** and, for their host, **End**), and a tile for every preset you may start. Pick a tile and choose:
 
-- **Invite all** or **Invite none**. Everyone online is asked once the arena is ready: a notice with **Join** in Pandorical's tray, or a **[Join]** button in chat without Pandorical. The invitation is taken back once they are in, when the arena ends, or when it starts and takes no late arrivals. With none, the lit frame and `/pvp invite` are the only ways in.
+- **Invite all** or **Invite none**. Everyone online is asked once the arena is ready: a notice with **Join** in Pandorical's tray, or a **[Join]** button in chat for a Bedrock player. The invitation is taken back once they are in, when the arena ends, or when it starts and takes no late arrivals. With none, the lit frame and `/pvp invite` are the only ways in.
 - **Light frame**: the empty obsidian frame nearest you, within a dozen blocks, lights up and leads into the arena for as long as it runs. It goes dark again when the arena ends; the obsidian stays. Anyone who walks through it is in.
 - Any settings the preset's admin let users change, such as how long it lasts or how big it is: set them for this game; the preset itself stays as it was.
 
 The ground takes a few seconds to make, and you are taken in the moment it is ready.
 
-With Pandorical, the **Arena** action menu has the everyday ones as buttons: **All arenas** (the menu), **Join**, **Invite**, **Loadout**, **Begin** and **Leave**.
+Pandorical's **Arena** action menu has the everyday ones as buttons: **All arenas** (the menu), **Join**, **Invite**, **Loadout**, **Begin** and **Leave**.
 
 ## Who can
 
@@ -34,7 +34,7 @@ With Pandorical, the **Arena** action menu has the everyday ones as buttons: **A
 
 - **A preset is everything an arena is made from.** Admins make and edit them in an editor that asks five questions, a tab each: **Game**, **Players**, **Arena**, **Timeline**, **Gear**. Each arena keeps its own copy from the moment it starts.
 - **Every mod on the server that ships a demo has a small level of its own** showing what it does. `/pvp demos` lists every demo whenever you want it, each ticked once played.
-- **Players with Pandorical see the fight in the top-left corner of their screen**; players without it have the same in words above the hotbar.
+- **The fight is in the top-left corner of the screen**; Bedrock players have the same in words above the hotbar.
 
 ## Learn more
 
@@ -79,7 +79,7 @@ Presets live in `config/pvp-dimensions/presets/`, one file each, and sharing a g
 
 Everything this mod draws is drawn by Pandorical: the menu of games and arenas, the preset editor with its tabs and its map and clock, the pick-a-team-and-loadout screen, and the scoreboard in the corner of the screen while a fight is on. Pandorical is required on the server for those to exist at all.
 
-A player without Pandorical on their client plays the same game, told rather than drawn: the menu arrives as clickable chat, a preset is edited a section at a time the same way, teams and loadouts are picked from chat buttons or `/pvp team` and `/pvp loadout`, and the scoreboard's lines come as words above the hotbar. Nothing about the arena itself, the walls, the mobs, the flags or the prizes, needs anything on the client.
+Players need Pandorical on their own game as well: a server running it turns away a Java game without it. A Bedrock player, who plays without it, plays the same game, told rather than drawn: the menu arrives as clickable chat, a preset is edited a section at a time the same way, teams and loadouts are picked from chat buttons or `/pvp team` and `/pvp loadout`, and the scoreboard's lines come as words above the hotbar. Nothing about the arena itself, the walls, the mobs, the flags or the prizes, needs drawing by it.
 
 ### Development
 
