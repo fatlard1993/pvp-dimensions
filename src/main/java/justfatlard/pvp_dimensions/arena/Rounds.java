@@ -336,11 +336,7 @@ public final class Rounds {
 			// what you are holding - there is nothing to clear the first time. A second round is
 			// the first time that is wrong: without this, a best of seven hands out seven kits on
 			// top of each other, plus whatever was looted on the way.
-			//
-			// Only where the arena took their own things off them at the door. Where it did not,
-			// the inventory in their hands is their own, and emptying it between rounds would
-			// destroy it.
-			if (arena.preset.isolated()) player.getInventory().clearContent();
+			Travel.empty(player, arena);
 		}
 	}
 

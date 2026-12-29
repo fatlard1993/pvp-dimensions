@@ -147,6 +147,20 @@ public final class Kit {
 		player.containerMenu.broadcastChanges();
 	}
 
+	/**
+	 * As {@link #give}, each stack made over by {@code as} first, and into empty room only: what does
+	 * not fit is not given, rather than dropped.
+	 */
+	public void fit(ServerPlayer player, java.util.function.UnaryOperator<ItemStack> as) {
+		Inventory inventory = player.getInventory();
+		slots.forEach((slot, kept) -> {
+			ItemStack stack = as.apply(kept.copy());
+			if (slot >= 0 && slot < inventory.getContainerSize() && inventory.getItem(slot).isEmpty()) inventory.setItem(slot, stack);
+			else inventory.add(stack);
+		});
+		player.containerMenu.broadcastChanges();
+	}
+
 	public String describe(int limit) {
 		return ItemList.copyOf(stacks()).describe(limit);
 	}

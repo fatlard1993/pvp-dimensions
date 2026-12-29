@@ -151,7 +151,7 @@ public final class Travel {
 			// A demo's guide hands the kit over itself, where one will meet them.
 			boolean guided = !arena.solo.isEmpty()
 				&& justfatlard.pvp_dimensions.integration.Guides.meets(arrived, justfatlard.pvp_dimensions.onboarding.Demos.of(arena));
-			if (equip && !guided) equip(arrived, arena, true);
+			if (equip && !guided && !zombie) equip(arrived, arena, true);
 			if (zombie) Horde.rise(arrived, arena, member);
 			Borders.send(arrived, arena);
 			Fog.show(arrived, arena);
@@ -264,6 +264,15 @@ public final class Travel {
 		};
 	}
 
+	/**
+	 * What a player holds taken off them before a kit goes on, only where the arena took their own
+	 * things off them at the door. Where it did not, what is in their hands is their own, and the kit
+	 * goes on top of it.
+	 */
+	public static void empty(ServerPlayer player, Arena arena) {
+		if (arena.preset.isolated()) player.getInventory().clearContent();
+	}
+
 	/** The entry kit, or on a respawn whatever the preset says a respawn gets; healed and fed either way. */
 	public static void equip(ServerPlayer player, Arena arena, boolean entering) {
 		Preset preset = arena.preset;
@@ -273,7 +282,7 @@ public final class Travel {
 		} else if (entering) {
 			preset.entryKit.give(player);
 		} else if (preset.respawnKit != Preset.RespawnKit.NONE) {
-			player.getInventory().clearContent();
+			empty(player, arena);
 			(preset.respawnKit == Preset.RespawnKit.CUSTOM ? preset.respawnCustom : preset.entryKit).give(player);
 		}
 		if (member != null) {

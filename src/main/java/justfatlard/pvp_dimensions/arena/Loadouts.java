@@ -51,7 +51,7 @@ public final class Loadouts {
 				case ENTRY -> preset.loadoutKit(pick);
 				case CUSTOM -> preset.loadoutRespawnCustom(pick);
 			};
-			if (kit != null) player.getInventory().clearContent();
+			if (kit != null) Travel.empty(player, arena);
 		}
 		if (kit != null) {
 			kit.give(player);

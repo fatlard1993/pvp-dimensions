@@ -57,7 +57,7 @@ public final class ModeChanges {
 			player.setGameMode(Travel.playMode(arena));
 			Powers.give(player, arena);
 			if (change.kits) {
-				player.getInventory().clearContent();
+				Travel.empty(player, arena);
 				Travel.equip(player, arena, true);
 			} else {
 				Powers.handOut(player, arena);

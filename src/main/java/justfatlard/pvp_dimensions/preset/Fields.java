@@ -673,7 +673,7 @@ public final class Fields {
 				(p, v) -> { if (index < p.modeChanges.size()) p.modeChanges.get(index).warn = v; }));
 			fields.add(new Field.Toggle(TIMELINE, "mode." + i + ".kits", "Kits handed out afresh", p -> index < p.modeChanges.size() && p.modeChanges.get(index).kits,
 				(p, v) -> { if (index < p.modeChanges.size()) p.modeChanges.get(index).kits = v; })
-				.help("Everyone's pack emptied and their kit given again, so nothing made before is kept"));
+				.help("Everyone's pack emptied and their kit given again, so nothing made before is kept. Where inventories pass freely, nothing is emptied"));
 			fields.add(new Field.Action(TIMELINE, "mode." + i + ".remove", "", "Remove this change", p -> {
 				if (index < p.modeChanges.size()) p.modeChanges.remove(index);
 			}));

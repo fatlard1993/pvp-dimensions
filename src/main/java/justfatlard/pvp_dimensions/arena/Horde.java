@@ -61,7 +61,8 @@ public final class Horde {
 		member.watching = false;
 		player.addTag(TAG);
 		player.setGameMode(GameType.ADVENTURE);
-		player.getInventory().clearContent();
+		Travel.empty(player, arena);
+		takeBack(player);
 		kit(player, arena);
 		player.setHealth(player.getMaxHealth());
 		player.getFoodData().setFoodLevel(20);
@@ -79,21 +80,24 @@ public final class Horde {
 	/**
 	 * The preset's zombie kit, every piece of it marked as the horde's and gone when its zombie dies,
 	 * then the look: a zombie's
-	 * head whatever the kit wears, and rags wherever it wears nothing.
+	 * head whatever the kit wears, and rags wherever it wears nothing. What the player still has of
+	 * their own keeps its place: the kit takes only the room there is, and a helmet of theirs makes
+	 * way for the head only where the pack has a slot for it, since the horde picks nothing up.
 	 */
 	private static void kit(ServerPlayer player, Arena arena) {
 		var enchantments = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		Holder<Enchantment> binding = enchantments.getOrThrow(Enchantments.BINDING_CURSE);
 		Holder<Enchantment> vanishing = enchantments.getOrThrow(Enchantments.VANISHING_CURSE);
-		arena.preset.hordeKit.give(player);
-		Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty()) continue;
+		arena.preset.hordeKit.fit(player, stack -> {
 			marked(stack);
 			stack.enchant(vanishing, 1);
-		}
-		player.setItemSlot(EquipmentSlot.HEAD, worn(Items.ZOMBIE_HEAD, binding, vanishing, false));
+			return stack;
+		});
+		Inventory inventory = player.getInventory();
+		ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+		int free = helmet.isEmpty() || horde(helmet) ? -1 : inventory.getFreeSlot();
+		if (free >= 0) inventory.setItem(free, helmet.copy());
+		if (free >= 0 || helmet.isEmpty() || horde(helmet)) player.setItemSlot(EquipmentSlot.HEAD, worn(Items.ZOMBIE_HEAD, binding, vanishing, false));
 		if (player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) player.setItemSlot(EquipmentSlot.CHEST, worn(Items.LEATHER_CHESTPLATE, binding, vanishing, true));
 		if (player.getItemBySlot(EquipmentSlot.LEGS).isEmpty()) player.setItemSlot(EquipmentSlot.LEGS, worn(Items.LEATHER_LEGGINGS, binding, vanishing, true));
 		if (player.getItemBySlot(EquipmentSlot.FEET).isEmpty()) player.setItemSlot(EquipmentSlot.FEET, worn(Items.LEATHER_BOOTS, binding, vanishing, true));
@@ -150,6 +154,10 @@ public final class Horde {
 	/** Human again, on the way out: the tag off, and the horde's things taken back. */
 	public static void leave(ServerPlayer player) {
 		player.removeTag(TAG);
+		takeBack(player);
+	}
+
+	private static void takeBack(ServerPlayer player) {
 		Inventory inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			if (horde(inventory.getItem(slot))) inventory.setItem(slot, ItemStack.EMPTY);
