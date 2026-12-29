@@ -348,7 +348,7 @@ public final class ChasePlays implements FabricClientGameTest {
 	}
 
 	/** The head start, or the hiding, hurried through to the chase. */
-	private static void chase(ClientGameTestContext context, TestServerContext server) {
+	static void chase(ClientGameTestContext context, TestServerContext server) {
 		server.waitFor(s -> Chase.step(arena(s)) == Step.READY, 400);
 		context.waitTicks(3);
 		server.runOnServer(s -> Chase.hurry(arena(s), 1));
@@ -374,7 +374,7 @@ public final class ChasePlays implements FabricClientGameTest {
 		context.waitTicks(10);
 	}
 
-	private static ServerPlayer join(MinecraftServer server, String name) {
+	static ServerPlayer join(MinecraftServer server, String name) {
 		return connect(server, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
 	}
 
@@ -392,7 +392,7 @@ public final class ChasePlays implements FabricClientGameTest {
 		return player;
 	}
 
-	private static void leave(ServerPlayer player) {
+	static void leave(ServerPlayer player) {
 		if (player.level().getServer().getPlayerList().getPlayer(player.getUUID()) == null) return;
 		player.connection.onDisconnect(new DisconnectionDetails(Component.literal("gone")));
 	}
@@ -403,7 +403,7 @@ public final class ChasePlays implements FabricClientGameTest {
 		return player;
 	}
 
-	private static void enter(MinecraftServer server, ServerPlayer player) {
+	static void enter(MinecraftServer server, ServerPlayer player) {
 		arena(server).invited.add(player.getUUID());
 		Travel.join(player, arena(server));
 	}
@@ -412,7 +412,7 @@ public final class ChasePlays implements FabricClientGameTest {
 		return arena(server).inside().stream().map(member -> server.getPlayerList().getPlayer(member.id)).filter(java.util.Objects::nonNull).toList();
 	}
 
-	private static List<ServerPlayer> all(MinecraftServer server, Role role) {
+	static List<ServerPlayer> all(MinecraftServer server, Role role) {
 		return everyone(server).stream().filter(player -> role(server, player) == role).toList();
 	}
 
