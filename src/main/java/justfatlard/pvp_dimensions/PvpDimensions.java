@@ -163,11 +163,19 @@ public class PvpDimensions implements ModInitializer {
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(Travel::changedLevel);
 		net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
 			!justfatlard.pvp_dimensions.arena.Games.chat(sender, message.signedContent()));
+		// Never as it loads: the game may be walking the list it is in, and goes on to tick one taken out by then.
+		java.util.List<net.minecraft.world.entity.Entity> refused = new java.util.ArrayList<>();
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			refused.forEach(entity -> {
+				if (!entity.isRemoved()) entity.discard();
+			});
+			refused.clear();
+		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!Places.isArena(level.dimension())) return;
 			if (entity instanceof net.minecraft.world.entity.item.PrimedTnt tnt) justfatlard.pvp_dimensions.arena.Traps.primed(tnt, level);
 			if (!Mobs.allowed(entity, level)) {
-				entity.discard();
+				refused.add(entity);
 				return;
 			}
 			Mobs.loaded(entity);

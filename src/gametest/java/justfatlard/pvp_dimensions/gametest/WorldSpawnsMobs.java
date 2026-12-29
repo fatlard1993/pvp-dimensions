@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.entity.EntityTickList;
 
 /**
  * Mobs left to the world: a monster that turns up in the arena by the game's own doing stays, taken
@@ -54,13 +55,31 @@ public final class WorldSpawnsMobs implements FabricClientGameTest {
 				spawned[1] = zombie(s);
 			});
 			context.waitTicks(5);
-			server.runOnServer(s -> check(spawned[1] == null || spawned[1].isRemoved(), "with the arena sending its own, a stray monster stayed"));
+			server.runOnServer(s -> {
+				check(spawned[1] == null || spawned[1].isRemoved(), "with the arena sending its own, a stray monster stayed");
+				check(gone(s) == 0, "the server still ticks " + gone(s) + " monsters that were sent away");
+			});
 		}
 	}
 
 	private static Zombie zombie(MinecraftServer server) {
 		ServerLevel level = (ServerLevel) server.getPlayerList().getPlayers().getFirst().level();
 		return EntityTypes.ZOMBIE.spawn(level, server.getPlayerList().getPlayers().getFirst().blockPosition().offset(3, 0, 0), EntitySpawnReason.NATURAL);
+	}
+
+	/** How many entities taken out of the arena are still ticked. */
+	private static int gone(MinecraftServer server) {
+		try {
+			var field = ServerLevel.class.getDeclaredField("entityTickList");
+			field.setAccessible(true);
+			int[] gone = new int[1];
+			((EntityTickList) field.get(server.getPlayerList().getPlayers().getFirst().level())).forEach(one -> {
+				if (one.isRemoved()) gone[0]++;
+			});
+			return gone[0];
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	private static Arena arena(MinecraftServer server) {
