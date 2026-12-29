@@ -1,0 +1,15 @@
+{
+	"name": "pvp-dimensions-site",
+	"private": true,
+	"type": "module",
+	"description": "The docs site: the README, docs/ and pages of its own. Its packages stay in here, away from the mod's build.",
+	"scripts": {
+		"build": "bun build.js",
+		"test": "bun test",
+		"screenshots": "shots/take"
+	},
+	"dependencies": {
+		"@vanilla-bean/components": "^7.12.0",
+		"marked": "^18.2.0"
+	}
+}

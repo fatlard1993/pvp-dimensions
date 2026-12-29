@@ -198,12 +198,24 @@ setup is Pandorical's shared `gametest.gradle`.
 
 Each table game's test leaves a frame of its board in the run folder (`Tables.shoot`). Eight of
 them, guess who, connect four, minesweeper, memory, bowling's pins, cops and robbers' jail, tag
-and hide and seek, are also the pictures on the games page (`Tables.picture`): with `-Ppictures -Ptest.level=full`
-they are written to `screenshots/` with no HUD, hand or toasts, then cut with `mc-shots`:
-guess-who `0,120,1920,1080`, connect-four `160,0,1760,960`, minesweeper `0,240,1920,1080`,
-memory `0,240,1920,1000`, bowling-pins `200,120,1920,1080`, cops-and-robbers `0,120,1920,1080`,
-tag `0,60,1920,1080`, hide-and-seek `0,330,1920,1080`.
-The README's `arena` is Showcase's.
+and hide and seek, are also the pictures on the games page (`Tables.picture`), and the README's
+`arena` is Showcase's. `-Ppictures -Ptest.level=full` writes them to `screenshots/` with no HUD,
+hand or toasts.
+
+`site/shots/take [group...]` retakes any of them in a copy of the checkout, cuts them and puts them
+where the docs name them; the crops are in it.
+
+## The docs site
+
+https://fatlard1993.github.io/pvp-dimensions/ is this README, `docs/` and `site/pages`, built by
+`.github/workflows/site.yml`. Its packages stay in `site/`, away from the mod's build: `bun install`,
+`bun run build` and `bun test` there. `docs/` goes in the jar and is shown in the game, so a page
+only the site needs goes in `site/pages`, and its pictures in `site/pictures`.
+
+`site/settings.json`, which its page of every setting is made from, is written by the running mod
+(`SiteFacts`). After adding or changing a setting, write it again with `site/shots/take facts`; the
+site's tests fail on a setting it does not have. The same run takes the presets and commands off
+`site/pages/first-preset.md` and plays them as they are written.
 
 ## Art
 

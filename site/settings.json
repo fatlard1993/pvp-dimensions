@@ -1,0 +1,7549 @@
+{
+	"settings": [
+		{
+			"key": "name",
+			"tab": "Game",
+			"label": "Name",
+			"help": "",
+			"kind": "text",
+			"file": [
+				"name"
+			],
+			"starts": "New preset",
+			"default": "New preset",
+			"longest": 24
+		},
+		{
+			"key": "icon",
+			"tab": "Game",
+			"label": "Picture",
+			"help": "The item shown for this preset; the menu sets it from what you hold",
+			"kind": "text",
+			"file": [
+				"icon"
+			],
+			"starts": "minecraft:iron_sword",
+			"default": "minecraft:iron_sword",
+			"longest": 64
+		},
+		{
+			"key": "goal",
+			"tab": "Game",
+			"label": "Played for",
+			"help": "How the arena is won before its time runs out; capture the flag and the rest need teams",
+			"kind": "choice",
+			"file": [
+				"goal"
+			],
+			"starts": "Lasting till time's up",
+			"default": "time",
+			"choices": 28,
+			"options": [
+				[
+					"time",
+					"Lasting till time's up"
+				],
+				[
+					"kills",
+					"Kill count"
+				],
+				[
+					"mobs",
+					"Mob kills"
+				],
+				[
+					"days",
+					"Surviving days"
+				],
+				[
+					"hill",
+					"King of the hill"
+				],
+				[
+					"race",
+					"Race"
+				],
+				[
+					"spy",
+					"The odd one out"
+				],
+				[
+					"hits",
+					"Landing hits"
+				],
+				[
+					"keepaway",
+					"Keep-away"
+				],
+				[
+					"potato",
+					"Hot potato"
+				],
+				[
+					"golf",
+					"Golf"
+				],
+				[
+					"tag",
+					"Tag"
+				],
+				[
+					"hide_and_seek",
+					"Hide and seek"
+				],
+				[
+					"ctf",
+					"Capture the flag"
+				],
+				[
+					"takeover",
+					"Colour takeover"
+				],
+				[
+					"destruction",
+					"Destroy their base"
+				],
+				[
+					"bank",
+					"Banking"
+				],
+				[
+					"soccer",
+					"Soccer"
+				],
+				[
+					"pool",
+					"Pool"
+				],
+				[
+					"bowling",
+					"Bowling"
+				],
+				[
+					"mastermind",
+					"Code breaking"
+				],
+				[
+					"memory",
+					"Memory"
+				],
+				[
+					"minesweeper",
+					"Minesweeper"
+				],
+				[
+					"battleship",
+					"Battleship"
+				],
+				[
+					"guess_who",
+					"Guess who"
+				],
+				[
+					"connect_four",
+					"Connect four"
+				],
+				[
+					"cops_and_robbers",
+					"Cops and robbers"
+				],
+				[
+					"waves",
+					"Survive the waves"
+				]
+			]
+		},
+		{
+			"key": "rule_pvp-dimensions-justfatlard_floor_is_lava",
+			"tab": "Game",
+			"label": "The floor is lava",
+			"help": "Lava comes up through the ground a block at a time: climb",
+			"kind": "toggle",
+			"file": [
+				"rules"
+			],
+			"starts": "Off"
+		},
+		{
+			"key": "setting_pvp-dimensions-justfatlard_rise_every",
+			"tab": "Game",
+			"label": "Lava rises every",
+			"help": "How long the lava keeps still before it comes up another block",
+			"kind": "number",
+			"file": [
+				"settings"
+			],
+			"starts": "30 seconds",
+			"stops": [
+				[
+					10,
+					"10 seconds"
+				],
+				[
+					15,
+					"15 seconds"
+				],
+				[
+					20,
+					"20 seconds"
+				],
+				[
+					25,
+					"25 seconds"
+				],
+				[
+					30,
+					"30 seconds"
+				],
+				[
+					35,
+					"35 seconds"
+				],
+				[
+					40,
+					"40 seconds"
+				],
+				[
+					45,
+					"45 seconds"
+				],
+				[
+					50,
+					"50 seconds"
+				],
+				[
+					55,
+					"55 seconds"
+				],
+				[
+					60,
+					"60 seconds"
+				],
+				[
+					65,
+					"65 seconds"
+				],
+				[
+					70,
+					"70 seconds"
+				],
+				[
+					75,
+					"75 seconds"
+				],
+				[
+					80,
+					"80 seconds"
+				],
+				[
+					85,
+					"85 seconds"
+				],
+				[
+					90,
+					"90 seconds"
+				],
+				[
+					95,
+					"95 seconds"
+				],
+				[
+					100,
+					"100 seconds"
+				],
+				[
+					105,
+					"105 seconds"
+				],
+				[
+					110,
+					"110 seconds"
+				],
+				[
+					115,
+					"115 seconds"
+				],
+				[
+					120,
+					"120 seconds"
+				]
+			],
+			"shows": [
+				[
+					[
+						"The floor is lava",
+						[
+							"On"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "setting_pvp-dimensions-justfatlard_rise_to",
+			"tab": "Game",
+			"label": "Lava stops",
+			"help": "How many blocks above the middle of the ground the lava stops at",
+			"kind": "number",
+			"file": [
+				"settings"
+			],
+			"starts": "24 blocks up",
+			"stops": [
+				[
+					4,
+					"4 blocks up"
+				],
+				[
+					8,
+					"8 blocks up"
+				],
+				[
+					12,
+					"12 blocks up"
+				],
+				[
+					16,
+					"16 blocks up"
+				],
+				[
+					20,
+					"20 blocks up"
+				],
+				[
+					24,
+					"24 blocks up"
+				],
+				[
+					28,
+					"28 blocks up"
+				],
+				[
+					32,
+					"32 blocks up"
+				],
+				[
+					36,
+					"36 blocks up"
+				],
+				[
+					40,
+					"40 blocks up"
+				],
+				[
+					44,
+					"44 blocks up"
+				],
+				[
+					48,
+					"48 blocks up"
+				],
+				[
+					52,
+					"52 blocks up"
+				],
+				[
+					56,
+					"56 blocks up"
+				],
+				[
+					60,
+					"60 blocks up"
+				],
+				[
+					64,
+					"64 blocks up"
+				]
+			],
+			"shows": [
+				[
+					[
+						"The floor is lava",
+						[
+							"On"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "rounds",
+			"tab": "Game",
+			"label": "Rounds",
+			"help": "Played this many times over with the same people and teams; most rounds won takes it, and it stops early once the rest cannot change the answer",
+			"kind": "number",
+			"file": [
+				"rounds"
+			],
+			"starts": "One game",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"One game"
+				],
+				[
+					2,
+					"Best of 2"
+				],
+				[
+					3,
+					"Best of 3"
+				],
+				[
+					5,
+					"Best of 5"
+				],
+				[
+					7,
+					"Best of 7"
+				],
+				[
+					9,
+					"Best of 9"
+				]
+			]
+		},
+		{
+			"key": "heist_item",
+			"tab": "Game",
+			"label": "The loot",
+			"help": "What the cops' vault holds and the robbers steal; a robber carrying any glows",
+			"kind": "choice",
+			"file": [
+				"heist_item"
+			],
+			"starts": "Gold ingots",
+			"default": "minecraft:gold_ingot",
+			"choices": 5,
+			"options": [
+				[
+					"minecraft:gold_ingot",
+					"Gold ingots"
+				],
+				[
+					"minecraft:diamond",
+					"Diamonds"
+				],
+				[
+					"minecraft:emerald",
+					"Emeralds"
+				],
+				[
+					"minecraft:iron_ingot",
+					"Iron ingots"
+				],
+				[
+					"minecraft:gold_nugget",
+					"Gold nuggets"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Cops and robbers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "heist_target",
+			"tab": "Game",
+			"label": "Banked to win",
+			"help": "Banked in the robbers' hideout, 5 carried at a time. The vault holds 5 more, and loot that goes missing goes back to it",
+			"kind": "number",
+			"file": [
+				"heist_target"
+			],
+			"starts": "15 gold",
+			"default": 15,
+			"stops": [
+				[
+					5,
+					"5 gold"
+				],
+				[
+					10,
+					"10 gold"
+				],
+				[
+					15,
+					"15 gold"
+				],
+				[
+					20,
+					"20 gold"
+				],
+				[
+					25,
+					"25 gold"
+				],
+				[
+					30,
+					"30 gold"
+				],
+				[
+					40,
+					"40 gold"
+				],
+				[
+					50,
+					"50 gold"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Cops and robbers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "goal_target",
+			"tab": "Game",
+			"label": "Goals to win",
+			"help": "Scoring this many wins it; nought counts the most goals when time is up",
+			"kind": "number",
+			"file": [
+				"goal_target"
+			],
+			"starts": "5 goals",
+			"default": 5,
+			"stops": [
+				[
+					0,
+					"Most goals"
+				],
+				[
+					1,
+					"1 goal"
+				],
+				[
+					3,
+					"3 goals"
+				],
+				[
+					5,
+					"5 goals"
+				],
+				[
+					7,
+					"7 goals"
+				],
+				[
+					10,
+					"10 goals"
+				],
+				[
+					15,
+					"15 goals"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Soccer"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "goal_shape",
+			"tab": "Game",
+			"label": "The goals",
+			"help": "A line counts the ball pushed anywhere past it, so a heavy ball makes it a shoving match",
+			"kind": "choice",
+			"file": [
+				"goal_shape"
+			],
+			"starts": "Nets on the ground",
+			"default": "net",
+			"choices": 2,
+			"options": [
+				[
+					"net",
+					"Nets on the ground"
+				],
+				[
+					"line",
+					"Lines to push it over"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Soccer"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "soccer_balls",
+			"tab": "Game",
+			"label": "Balls",
+			"help": "More than one at once, knocking into each other; each goal counts and that ball starts again",
+			"kind": "number",
+			"file": [
+				"soccer_balls"
+			],
+			"starts": "1 ball",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"1 ball"
+				],
+				[
+					2,
+					"2 balls"
+				],
+				[
+					3,
+					"3 balls"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Soccer"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "bank_values",
+			"tab": "Game",
+			"label": "Points each",
+			"help": "Each item's count is what one of it scores in a bank; anything not listed scores nothing",
+			"kind": "items",
+			"file": [
+				"bank_values"
+			],
+			"starts": "10 Diamond, 8 Emerald, 5 Gold Ingot, and 3 more",
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Banking"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "bank_target",
+			"tab": "Game",
+			"label": "Win at",
+			"help": "Every team has a chest that can't be broken; what's in it is its score",
+			"kind": "number",
+			"file": [
+				"bank_target"
+			],
+			"starts": "Richest at the end",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Richest at the end"
+				],
+				[
+					50,
+					"50 points"
+				],
+				[
+					100,
+					"100 points"
+				],
+				[
+					200,
+					"200 points"
+				],
+				[
+					300,
+					"300 points"
+				],
+				[
+					500,
+					"500 points"
+				],
+				[
+					1000,
+					"1000 points"
+				],
+				[
+					2000,
+					"2000 points"
+				],
+				[
+					5000,
+					"5000 points"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Banking"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "base_size",
+			"tab": "Game",
+			"label": "Base size",
+			"help": "A cube of team terracotta; once every block of it is gone the team is out",
+			"kind": "number",
+			"file": [
+				"base_size"
+			],
+			"starts": "3 x 3 x 3",
+			"default": 3,
+			"stops": [
+				[
+					1,
+					"1 x 1 x 1"
+				],
+				[
+					2,
+					"2 x 2 x 2"
+				],
+				[
+					3,
+					"3 x 3 x 3"
+				],
+				[
+					4,
+					"4 x 4 x 4"
+				],
+				[
+					5,
+					"5 x 5 x 5"
+				],
+				[
+					6,
+					"6 x 6 x 6"
+				],
+				[
+					7,
+					"7 x 7 x 7"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Destroy their base"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "takeover_percent",
+			"tab": "Game",
+			"label": "Win at",
+			"help": "Ground covered in your team's terracotta; everyone is handed some at every spawn",
+			"kind": "number",
+			"file": [
+				"takeover_percent"
+			],
+			"starts": "Most when time's up",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Most when time's up"
+				],
+				[
+					10,
+					"10% of the ground"
+				],
+				[
+					20,
+					"20% of the ground"
+				],
+				[
+					30,
+					"30% of the ground"
+				],
+				[
+					40,
+					"40% of the ground"
+				],
+				[
+					50,
+					"50% of the ground"
+				],
+				[
+					60,
+					"60% of the ground"
+				],
+				[
+					70,
+					"70% of the ground"
+				],
+				[
+					80,
+					"80% of the ground"
+				],
+				[
+					90,
+					"90% of the ground"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Colour takeover"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "captures",
+			"tab": "Game",
+			"label": "Captures to win",
+			"help": "Take their banner from their chest and put it in yours",
+			"kind": "number",
+			"file": [
+				"captures"
+			],
+			"starts": "1 capture",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"1 capture"
+				],
+				[
+					2,
+					"2 captures"
+				],
+				[
+					3,
+					"3 captures"
+				],
+				[
+					4,
+					"4 captures"
+				],
+				[
+					5,
+					"5 captures"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Capture the flag"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hide_seconds",
+			"tab": "Game",
+			"label": "Time to hide",
+			"help": "The seeker counts this long in a shut box, where nothing can be seen",
+			"kind": "number",
+			"file": [
+				"hide_seconds"
+			],
+			"starts": "30 seconds",
+			"default": 30,
+			"stops": [
+				[
+					10,
+					"10 seconds"
+				],
+				[
+					15,
+					"15 seconds"
+				],
+				[
+					20,
+					"20 seconds"
+				],
+				[
+					30,
+					"30 seconds"
+				],
+				[
+					45,
+					"45 seconds"
+				],
+				[
+					60,
+					"1 minute"
+				],
+				[
+					90,
+					"A minute and a half"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Hide and seek"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "seek_seconds",
+			"tab": "Game",
+			"label": "Time to seek",
+			"help": "The found seek too. In the last thirty seconds every hider chimes, three times",
+			"kind": "number",
+			"file": [
+				"seek_seconds"
+			],
+			"starts": "2 minutes",
+			"default": 120,
+			"stops": [
+				[
+					60,
+					"1 minute"
+				],
+				[
+					90,
+					"A minute and a half"
+				],
+				[
+					120,
+					"2 minutes"
+				],
+				[
+					180,
+					"3 minutes"
+				],
+				[
+					240,
+					"4 minutes"
+				],
+				[
+					300,
+					"5 minutes"
+				],
+				[
+					600,
+					"10 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Hide and seek"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "tag_style",
+			"tab": "Game",
+			"label": "Being tagged",
+			"help": "Frozen, somebody free can hit you to thaw you, so play it with three or more. It instead, there's no tagging straight back",
+			"kind": "choice",
+			"file": [
+				"tag_style"
+			],
+			"starts": "You're it too",
+			"default": "spreading",
+			"choices": 3,
+			"options": [
+				[
+					"spreading",
+					"You're it too"
+				],
+				[
+					"freeze",
+					"You're frozen"
+				],
+				[
+					"plain",
+					"You're it instead"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Tag"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "tag_seconds",
+			"tab": "Game",
+			"label": "A turn lasts",
+			"help": "Everyone starts one turn as it; the most time free over all of them wins",
+			"kind": "number",
+			"file": [
+				"tag_seconds"
+			],
+			"starts": "A minute and a half",
+			"default": 90,
+			"stops": [
+				[
+					30,
+					"30 seconds"
+				],
+				[
+					60,
+					"1 minute"
+				],
+				[
+					90,
+					"A minute and a half"
+				],
+				[
+					120,
+					"2 minutes"
+				],
+				[
+					180,
+					"3 minutes"
+				],
+				[
+					300,
+					"5 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Tag"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "golf_holes",
+			"tab": "Game",
+			"label": "Holes",
+			"help": "Everyone has a ball of their own; every kick of it is a stroke. A new course every time",
+			"kind": "number",
+			"file": [
+				"golf_holes"
+			],
+			"starts": "5 holes",
+			"default": 5,
+			"stops": [
+				[
+					1,
+					"1 hole"
+				],
+				[
+					3,
+					"3 holes"
+				],
+				[
+					5,
+					"5 holes"
+				],
+				[
+					7,
+					"7 holes"
+				],
+				[
+					9,
+					"9 holes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Golf"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "keep_target",
+			"tab": "Game",
+			"label": "Keep to win",
+			"help": "Every second the ball is yours counts, and it is yours until somebody else touches it",
+			"kind": "number",
+			"file": [
+				"keep_target"
+			],
+			"starts": "3 minutes",
+			"default": 3,
+			"stops": [
+				[
+					0,
+					"Longest at the end"
+				],
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Keep-away"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "ball",
+			"tab": "Game",
+			"label": "The ball",
+			"help": "A sulfur cube with a block inside, which plays the way the block feels. Kick it, or walk it along",
+			"kind": "choice",
+			"file": [
+				"ball"
+			],
+			"starts": "Lively: dirt",
+			"default": "minecraft:dirt",
+			"choices": 9,
+			"options": [
+				[
+					"minecraft:dirt",
+					"Lively: dirt"
+				],
+				[
+					"minecraft:hay_block",
+					"Long kicks: hay bale"
+				],
+				[
+					"minecraft:stone",
+					"High hops: stone"
+				],
+				[
+					"minecraft:white_wool",
+					"Floaty: wool"
+				],
+				[
+					"minecraft:packed_ice",
+					"Slippery: packed ice"
+				],
+				[
+					"minecraft:iron_block",
+					"Heavy: iron"
+				],
+				[
+					"minecraft:honeycomb_block",
+					"Stops dead: honeycomb"
+				],
+				[
+					"minecraft:magma_block",
+					"Scorching: magma"
+				],
+				[
+					"minecraft:oak_planks",
+					"Wild: oak planks"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Keep-away",
+							"Golf"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hit_kind",
+			"tab": "Game",
+			"label": "What counts",
+			"help": "Thrown is a snowball fight, melee is a boxing match, a ball is dodgeball; none needs pvp on",
+			"kind": "choice",
+			"file": [
+				"hit_kind"
+			],
+			"starts": "Thrown: snowballs, eggs, poop",
+			"default": "thrown",
+			"choices": 4,
+			"options": [
+				[
+					"thrown",
+					"Thrown: snowballs, eggs, poop"
+				],
+				[
+					"melee",
+					"Fists and blades: a boxing match"
+				],
+				[
+					"any",
+					"Either one"
+				],
+				[
+					"ball",
+					"A kicked ball: dodgeball"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Landing hits"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hit_target",
+			"tab": "Game",
+			"label": "Hits to win",
+			"help": "Landing this many wins it; nought counts the most hits when time is up",
+			"kind": "number",
+			"file": [
+				"hit_target"
+			],
+			"starts": "50 hits",
+			"default": 50,
+			"stops": [
+				[
+					0,
+					"Most hits"
+				],
+				[
+					25,
+					"25 hits"
+				],
+				[
+					50,
+					"50 hits"
+				],
+				[
+					75,
+					"75 hits"
+				],
+				[
+					100,
+					"100 hits"
+				],
+				[
+					150,
+					"150 hits"
+				],
+				[
+					200,
+					"200 hits"
+				],
+				[
+					300,
+					"300 hits"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Landing hits"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "ball_count",
+			"tab": "Game",
+			"label": "Balls",
+			"help": "A ball kicked into somebody is a hit for whoever kicked it",
+			"kind": "number",
+			"file": [
+				"ball_count"
+			],
+			"starts": "3 balls",
+			"default": 3,
+			"stops": [
+				[
+					1,
+					"1 ball"
+				],
+				[
+					2,
+					"2 balls"
+				],
+				[
+					3,
+					"3 balls"
+				],
+				[
+					4,
+					"4 balls"
+				],
+				[
+					5,
+					"5 balls"
+				]
+			],
+			"shows": [
+				[
+					"Played for",
+					[
+						"Landing hits"
+					]
+				],
+				[
+					[
+						"What counts",
+						[
+							"A kicked ball: dodgeball"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "finish_place",
+			"tab": "Game",
+			"label": "The finish stands",
+			"help": "An emerald pad under a beacon's beam; everyone starts the same distance from it",
+			"kind": "choice",
+			"file": [
+				"finish_place"
+			],
+			"starts": "In the middle",
+			"default": "center",
+			"choices": 2,
+			"options": [
+				[
+					"center",
+					"In the middle"
+				],
+				[
+					"random",
+					"Anywhere"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Race"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "finish_style",
+			"tab": "Game",
+			"label": "Getting there",
+			"help": "In the sky you build up to it, buried you dig down: both play in survival",
+			"kind": "choice",
+			"file": [
+				"finish_style"
+			],
+			"starts": "Across the ground",
+			"default": "ground",
+			"choices": 4,
+			"options": [
+				[
+					"ground",
+					"Across the ground"
+				],
+				[
+					"tower",
+					"Up a tower"
+				],
+				[
+					"sky",
+					"Up in the sky"
+				],
+				[
+					"buried",
+					"Dug down to"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Race"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hill_place",
+			"tab": "Game",
+			"label": "The hill stands",
+			"help": "A gold pad under a beacon's beam; time on it counts only while nobody else is on it",
+			"kind": "choice",
+			"file": [
+				"hill_place"
+			],
+			"starts": "In the middle",
+			"default": "center",
+			"choices": 2,
+			"options": [
+				[
+					"center",
+					"In the middle"
+				],
+				[
+					"random",
+					"Anywhere"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hill_moves",
+			"tab": "Game",
+			"label": "The hill moves",
+			"help": "Somewhere new each time, so nobody digs in round it",
+			"kind": "number",
+			"file": [
+				"hill_moves"
+			],
+			"starts": "Never",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Never"
+				],
+				[
+					1,
+					"Every 1 minute"
+				],
+				[
+					2,
+					"Every 2 minutes"
+				],
+				[
+					3,
+					"Every 3 minutes"
+				],
+				[
+					5,
+					"Every 5 minutes"
+				],
+				[
+					10,
+					"Every 10 minutes"
+				],
+				[
+					15,
+					"Every 15 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "hill_target",
+			"tab": "Game",
+			"label": "Hold to win",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"hill_target"
+			],
+			"starts": "Longest at the end",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Longest at the end"
+				],
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "day_goal",
+			"tab": "Game",
+			"label": "Days to survive",
+			"help": "Won together at the dawn that ends the last, by whoever is still in it. A day is the world's own, twenty minutes",
+			"kind": "number",
+			"file": [
+				"day_goal"
+			],
+			"starts": "7 days",
+			"default": 7,
+			"stops": [
+				[
+					1,
+					"1 day"
+				],
+				[
+					2,
+					"2 days"
+				],
+				[
+					3,
+					"3 days"
+				],
+				[
+					5,
+					"5 days"
+				],
+				[
+					7,
+					"7 days"
+				],
+				[
+					10,
+					"10 days"
+				],
+				[
+					14,
+					"14 days"
+				],
+				[
+					21,
+					"21 days"
+				],
+				[
+					30,
+					"30 days"
+				],
+				[
+					50,
+					"50 days"
+				],
+				[
+					100,
+					"100 days"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Surviving days"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_goal_kind",
+			"tab": "Game",
+			"label": "Which mobs",
+			"help": "The kind that counts; half of what spawns, even if its own level is off",
+			"kind": "choice",
+			"file": [
+				"mob_goal_kind"
+			],
+			"starts": "Any hostile mob",
+			"default": "any",
+			"choices": 52,
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_goal_count",
+			"tab": "Game",
+			"label": "How many",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"mob_goal_count"
+			],
+			"starts": "20 kills",
+			"default": 20,
+			"stops": [
+				[
+					5,
+					"5 kills"
+				],
+				[
+					10,
+					"10 kills"
+				],
+				[
+					15,
+					"15 kills"
+				],
+				[
+					20,
+					"20 kills"
+				],
+				[
+					25,
+					"25 kills"
+				],
+				[
+					30,
+					"30 kills"
+				],
+				[
+					40,
+					"40 kills"
+				],
+				[
+					50,
+					"50 kills"
+				],
+				[
+					75,
+					"75 kills"
+				],
+				[
+					100,
+					"100 kills"
+				],
+				[
+					150,
+					"150 kills"
+				],
+				[
+					200,
+					"200 kills"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_goal_scope",
+			"tab": "Game",
+			"label": "Counted for",
+			"help": "Everyone together: all of you win or none of you do",
+			"kind": "choice",
+			"file": [
+				"mob_goal_scope"
+			],
+			"starts": "Everyone together",
+			"default": "everyone",
+			"choices": 3,
+			"options": [
+				[
+					"player",
+					"Each player"
+				],
+				[
+					"everyone",
+					"Everyone together"
+				],
+				[
+					"team",
+					"Each team"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "kill_target",
+			"tab": "Game",
+			"label": "Kills to win",
+			"help": "The first player to reach it wins; with teams, the first team between them",
+			"kind": "number",
+			"file": [
+				"kill_target"
+			],
+			"starts": "No target",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"No target"
+				],
+				[
+					3,
+					"3 kills"
+				],
+				[
+					5,
+					"5 kills"
+				],
+				[
+					10,
+					"10 kills"
+				],
+				[
+					15,
+					"15 kills"
+				],
+				[
+					20,
+					"20 kills"
+				],
+				[
+					25,
+					"25 kills"
+				],
+				[
+					30,
+					"30 kills"
+				],
+				[
+					50,
+					"50 kills"
+				],
+				[
+					100,
+					"100 kills"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Kill count"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "lives",
+			"tab": "Game",
+			"label": "Lives",
+			"help": "Out of lives is out: watching. Fighting each other, the last one standing wins; side by side, everyone out ends it",
+			"kind": "choice",
+			"file": [
+				"lives"
+			],
+			"starts": "Endless",
+			"default": "off",
+			"choices": 3,
+			"options": [
+				[
+					"off",
+					"Endless"
+				],
+				[
+					"player",
+					"Each player's own"
+				],
+				[
+					"team_pool",
+					"One pool per team"
+				]
+			]
+		},
+		{
+			"key": "lives_count",
+			"tab": "Game",
+			"label": "Lives each",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"lives_count"
+			],
+			"starts": "3 lives",
+			"default": 3,
+			"stops": [
+				[
+					1,
+					"1 life"
+				],
+				[
+					2,
+					"2 lives"
+				],
+				[
+					3,
+					"3 lives"
+				],
+				[
+					4,
+					"4 lives"
+				],
+				[
+					5,
+					"5 lives"
+				],
+				[
+					6,
+					"6 lives"
+				],
+				[
+					7,
+					"7 lives"
+				],
+				[
+					8,
+					"8 lives"
+				],
+				[
+					9,
+					"9 lives"
+				],
+				[
+					10,
+					"10 lives"
+				],
+				[
+					11,
+					"11 lives"
+				],
+				[
+					12,
+					"12 lives"
+				],
+				[
+					13,
+					"13 lives"
+				],
+				[
+					14,
+					"14 lives"
+				],
+				[
+					15,
+					"15 lives"
+				],
+				[
+					16,
+					"16 lives"
+				],
+				[
+					17,
+					"17 lives"
+				],
+				[
+					18,
+					"18 lives"
+				],
+				[
+					19,
+					"19 lives"
+				],
+				[
+					20,
+					"20 lives"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Lives",
+						[
+							"Each player's own",
+							"One pool per team"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "last_side",
+			"tab": "Game",
+			"label": "End with one side left",
+			"help": "Once only one team, or one player, is still inside",
+			"kind": "toggle",
+			"file": [
+				"last_side"
+			],
+			"starts": "Off",
+			"default": false
+		},
+		{
+			"key": "life",
+			"tab": "Game",
+			"label": "Lasts",
+			"help": "When time is up, whoever leads the goal wins",
+			"kind": "number",
+			"file": [
+				"life"
+			],
+			"starts": "30 minutes",
+			"default": 30,
+			"stops": [
+				[
+					0,
+					"For good"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				],
+				[
+					45,
+					"45 minutes"
+				],
+				[
+					60,
+					"1 hour"
+				],
+				[
+					90,
+					"1h 30m"
+				],
+				[
+					120,
+					"2 hours"
+				],
+				[
+					180,
+					"3 hours"
+				],
+				[
+					240,
+					"4 hours"
+				],
+				[
+					360,
+					"6 hours"
+				],
+				[
+					720,
+					"12 hours"
+				],
+				[
+					1440,
+					"1 day"
+				],
+				[
+					2880,
+					"2 days"
+				],
+				[
+					4320,
+					"3 days"
+				],
+				[
+					10080,
+					"7 days"
+				]
+			]
+		},
+		{
+			"key": "prize.0",
+			"tab": "Game",
+			"label": "Prize 1",
+			"help": "",
+			"kind": "items",
+			"file": [
+				"prizes"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					"Played for",
+					[
+						"Kill count"
+					]
+				],
+				[
+					[
+						"Add a prize",
+						[
+							"Add a prize"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "prize.0.remove",
+			"tab": "Game",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"prizes"
+			],
+			"starts": "Remove prize 1",
+			"shows": [
+				[
+					"Played for",
+					[
+						"Kill count"
+					]
+				],
+				[
+					[
+						"Add a prize",
+						[
+							"Add a prize"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "prize.add",
+			"tab": "Game",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"prizes"
+			],
+			"starts": "Add a prize",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Kill count",
+							"Mob kills",
+							"Surviving days",
+							"King of the hill",
+							"Race",
+							"The odd one out",
+							"Landing hits",
+							"Keep-away",
+							"Hot potato",
+							"Golf",
+							"Tag",
+							"Hide and seek"
+						]
+					],
+					[
+						"Lives",
+						[
+							"Each player's own",
+							"One pool per team"
+						]
+					],
+					[
+						"End with one side left",
+						[
+							"On"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "for_users",
+			"tab": "Game",
+			"label": "Users can start it",
+			"help": "Off keeps it for admins, for a sandbox or a test",
+			"kind": "toggle",
+			"file": [
+				"for_users"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "adjustable",
+			"tab": "Game",
+			"label": "Users may change",
+			"help": "Settings a user can set for their own game when they start this preset",
+			"kind": "grid",
+			"file": [
+				"adjustable"
+			],
+			"starts": "Nothing",
+			"choices": 12,
+			"cells": [
+				"life",
+				"size",
+				"team_size",
+				"teams",
+				"lives_count",
+				"kill_target",
+				"tag_style",
+				"tag_seconds",
+				"seek_seconds",
+				"mob_goal_count",
+				"divisions",
+				"mob_rarity"
+			]
+		},
+		{
+			"key": "mode",
+			"tab": "Players",
+			"label": "Mode",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"mode"
+			],
+			"starts": "Free for all",
+			"default": "ffa",
+			"choices": 2,
+			"options": [
+				[
+					"ffa",
+					"Free for all"
+				],
+				[
+					"teams",
+					"Teams"
+				]
+			]
+		},
+		{
+			"key": "team_size",
+			"tab": "Players",
+			"label": "Team size",
+			"help": "Counts the teams from who is invited when the arena starts: a team each, pairs, threes and on, up to 8 teams. Anyone more joins the smallest",
+			"kind": "number",
+			"file": [
+				"team_size"
+			],
+			"starts": "Set number of teams",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Set number of teams"
+				],
+				[
+					1,
+					"A team each"
+				],
+				[
+					2,
+					"Pairs"
+				],
+				[
+					3,
+					"Threes"
+				],
+				[
+					4,
+					"4 a team"
+				],
+				[
+					5,
+					"5 a team"
+				],
+				[
+					6,
+					"6 a team"
+				],
+				[
+					7,
+					"7 a team"
+				],
+				[
+					8,
+					"8 a team"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mode",
+						[
+							"Teams"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "teams",
+			"tab": "Players",
+			"label": "Teams",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"teams"
+			],
+			"starts": "2 teams",
+			"default": 2,
+			"stops": [
+				[
+					2,
+					"2 teams"
+				],
+				[
+					3,
+					"3 teams"
+				],
+				[
+					4,
+					"4 teams"
+				],
+				[
+					5,
+					"5 teams"
+				],
+				[
+					6,
+					"6 teams"
+				],
+				[
+					7,
+					"7 teams"
+				],
+				[
+					8,
+					"8 teams"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mode",
+						[
+							"Teams"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "pvp",
+			"tab": "Players",
+			"label": "Players fight",
+			"help": "Off makes it players against the mobs: nobody can hurt anybody else",
+			"kind": "toggle",
+			"file": [
+				"pvp"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "friendly_fire",
+			"tab": "Players",
+			"label": "Friendly fire",
+			"help": "",
+			"kind": "toggle",
+			"file": [
+				"friendly_fire"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Mode",
+						[
+							"Teams"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "chest_access",
+			"tab": "Players",
+			"label": "Other teams' chests",
+			"help": "A team's own chest in its base, or its bank: whether another team may open it. Nobody can lock a chest in an arena",
+			"kind": "choice",
+			"file": [
+				"chest_access"
+			],
+			"starts": "Open to anyone",
+			"default": "open",
+			"choices": 3,
+			"options": [
+				[
+					"open",
+					"Open to anyone"
+				],
+				[
+					"shut",
+					"Shut to them"
+				],
+				[
+					"pickable",
+					"Lockpicked open"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Banking"
+						]
+					],
+					[
+						"Team bases",
+						[
+							"Camp",
+							"Fort",
+							"Tower",
+							"Bunker"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "name_tags",
+			"tab": "Players",
+			"label": "Names over heads",
+			"help": "Hidden, nobody can pick out who is who from across the arena",
+			"kind": "choice",
+			"file": [
+				"name_tags"
+			],
+			"starts": "Shown",
+			"default": "shown",
+			"choices": 3,
+			"options": [
+				[
+					"shown",
+					"Shown"
+				],
+				[
+					"teammates",
+					"Teammates only"
+				],
+				[
+					"hidden",
+					"Hidden"
+				]
+			]
+		},
+		{
+			"key": "game_mode",
+			"tab": "Players",
+			"label": "Game mode",
+			"help": "Admins too, though they can change theirs after",
+			"kind": "choice",
+			"file": [
+				"game_mode"
+			],
+			"starts": "Survival",
+			"default": "survival",
+			"choices": 4,
+			"options": [
+				[
+					"survival",
+					"Survival"
+				],
+				[
+					"adventure",
+					"Adventure (no digging)"
+				],
+				[
+					"creative",
+					"Creative (building, no harm)"
+				],
+				[
+					"custom",
+					"Custom (survival, with powers)"
+				]
+			]
+		},
+		{
+			"key": "flight",
+			"tab": "Players",
+			"label": "Custom: flying",
+			"help": "Everyone can fly as in creative, and can still be hurt",
+			"kind": "toggle",
+			"file": [
+				"flight"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Game mode",
+						[
+							"Custom (survival, with powers)"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "instant_breaking",
+			"tab": "Players",
+			"label": "Custom: instant breaking",
+			"help": "Blocks break at a touch as in creative, and still drop as in survival",
+			"kind": "toggle",
+			"file": [
+				"instant_breaking"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Game mode",
+						[
+							"Custom (survival, with powers)"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "endless_blocks",
+			"tab": "Players",
+			"label": "Custom: endless blocks",
+			"help": "Everyone is handed one of each, and putting one down never uses it up. Anything else is used up as in survival",
+			"kind": "items",
+			"file": [
+				"endless_blocks"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Game mode",
+						[
+							"Custom (survival, with powers)"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "spawn",
+			"tab": "Players",
+			"label": "Spawn at",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"spawn"
+			],
+			"starts": "Random spots",
+			"default": "random",
+			"choices": 3,
+			"options": [
+				[
+					"random",
+					"Random spots"
+				],
+				[
+					"team",
+					"Team corners"
+				],
+				[
+					"center",
+					"The middle"
+				]
+			]
+		},
+		{
+			"key": "waiting_room",
+			"tab": "Players",
+			"label": "Waiting room",
+			"help": "Players gather first, pick a team by standing on its colour, and the host starts the fight",
+			"kind": "toggle",
+			"file": [
+				"waiting_room"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "late_join",
+			"tab": "Players",
+			"label": "Late arrivals",
+			"help": "Whoever arrives after the fight has started",
+			"kind": "choice",
+			"file": [
+				"late_join"
+			],
+			"starts": "Join in",
+			"default": "allow",
+			"choices": 3,
+			"options": [
+				[
+					"allow",
+					"Join in"
+				],
+				[
+					"spectate",
+					"Watch"
+				],
+				[
+					"deny",
+					"Turned away"
+				]
+			]
+		},
+		{
+			"key": "ways_home",
+			"tab": "Players",
+			"label": "Ways home",
+			"help": "An exit portal inside, the /pvp leave command, both, or neither",
+			"kind": "choice",
+			"file": [
+				"exit_command",
+				"exit_portal"
+			],
+			"starts": "Portal or command",
+			"choices": 4,
+			"options": [
+				[
+					"both",
+					"Portal or command"
+				],
+				[
+					"portal",
+					"Exit portal"
+				],
+				[
+					"command",
+					"/pvp leave"
+				],
+				[
+					"neither",
+					"Only the end"
+				]
+			]
+		},
+		{
+			"key": "sealed",
+			"tab": "Players",
+			"label": "Sealed",
+			"help": "A portal built inside goes nowhere, and an amethyst door will not open. Off, one leads out, and going through it is leaving",
+			"kind": "toggle",
+			"file": [
+				"sealed"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "source",
+			"tab": "Arena",
+			"label": "Ground",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"source"
+			],
+			"starts": "Generate",
+			"default": "generate",
+			"choices": 2,
+			"options": [
+				[
+					"generate",
+					"Generate"
+				],
+				[
+					"saved",
+					"Saved"
+				]
+			]
+		},
+		{
+			"key": "saved",
+			"tab": "Arena",
+			"label": "Saved terrain",
+			"help": "Made with /pvp terrain save, standing in an arena",
+			"kind": "choice",
+			"file": [],
+			"starts": "None",
+			"choices": 0,
+			"options": [],
+			"shows": [
+				[
+					[
+						"Ground",
+						[
+							"Saved"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "size",
+			"tab": "Arena",
+			"label": "Size",
+			"help": "Chunks across, sixteen blocks each. Small arenas find a fight fast",
+			"kind": "number",
+			"file": [
+				"size"
+			],
+			"starts": "6 chunks",
+			"default": 6,
+			"stops": [
+				[
+					2,
+					"2 chunks"
+				],
+				[
+					3,
+					"3 chunks"
+				],
+				[
+					4,
+					"4 chunks"
+				],
+				[
+					5,
+					"5 chunks"
+				],
+				[
+					6,
+					"6 chunks"
+				],
+				[
+					7,
+					"7 chunks"
+				],
+				[
+					8,
+					"8 chunks"
+				],
+				[
+					9,
+					"9 chunks"
+				],
+				[
+					10,
+					"10 chunks"
+				],
+				[
+					11,
+					"11 chunks"
+				],
+				[
+					12,
+					"12 chunks"
+				],
+				[
+					13,
+					"13 chunks"
+				],
+				[
+					14,
+					"14 chunks"
+				],
+				[
+					15,
+					"15 chunks"
+				],
+				[
+					16,
+					"16 chunks"
+				],
+				[
+					17,
+					"17 chunks, roomy"
+				],
+				[
+					18,
+					"18 chunks, roomy"
+				],
+				[
+					19,
+					"19 chunks, roomy"
+				],
+				[
+					20,
+					"20 chunks, roomy"
+				],
+				[
+					21,
+					"21 chunks, roomy"
+				],
+				[
+					22,
+					"22 chunks, roomy"
+				],
+				[
+					23,
+					"23 chunks, roomy"
+				],
+				[
+					24,
+					"24 chunks, roomy"
+				],
+				[
+					25,
+					"25 chunks, roomy"
+				],
+				[
+					26,
+					"26 chunks, roomy"
+				],
+				[
+					27,
+					"27 chunks, roomy"
+				],
+				[
+					28,
+					"28 chunks, roomy"
+				],
+				[
+					29,
+					"29 chunks, roomy"
+				],
+				[
+					30,
+					"30 chunks, roomy"
+				],
+				[
+					31,
+					"31 chunks, roomy"
+				],
+				[
+					32,
+					"32 chunks, roomy"
+				]
+			]
+		},
+		{
+			"key": "ground_chunks",
+			"tab": "Arena",
+			"label": "Ground across",
+			"help": "Ground only in the middle, whole chunks of it as the world made them, and the void round it out to the border. Smaller than the arena, or it is right across",
+			"kind": "number",
+			"file": [
+				"ground_chunks"
+			],
+			"starts": "The whole arena",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"The whole arena"
+				],
+				[
+					1,
+					"One chunk"
+				],
+				[
+					2,
+					"2 by 2 chunks"
+				],
+				[
+					3,
+					"3 by 3 chunks"
+				],
+				[
+					4,
+					"4 by 4 chunks"
+				],
+				[
+					5,
+					"5 by 5 chunks"
+				],
+				[
+					6,
+					"6 by 6 chunks"
+				],
+				[
+					8,
+					"8 by 8 chunks"
+				],
+				[
+					10,
+					"10 by 10 chunks"
+				],
+				[
+					12,
+					"12 by 12 chunks"
+				],
+				[
+					16,
+					"16 by 16 chunks"
+				]
+			]
+		},
+		{
+			"key": "world",
+			"tab": "Arena",
+			"label": "World",
+			"help": "Its shape, its biomes and its sky, and the blocks its ground is made of unless Ground says otherwise",
+			"kind": "choice",
+			"file": [
+				"world"
+			],
+			"starts": "Overworld",
+			"default": "overworld",
+			"choices": 3,
+			"options": [
+				[
+					"overworld",
+					"Overworld"
+				],
+				[
+					"nether",
+					"Nether"
+				],
+				[
+					"end",
+					"The End"
+				]
+			]
+		},
+		{
+			"key": "shape",
+			"tab": "Arena",
+			"label": "Shape",
+			"help": "Natural: the world's own hills, caverns or islands. Flat: level ground, laid by the biome. Maze: flat, walled into a maze. Islands: one each in the void, to build out from",
+			"kind": "choice",
+			"file": [
+				"shape"
+			],
+			"starts": "Natural",
+			"default": "natural",
+			"choices": 4,
+			"options": [
+				[
+					"natural",
+					"Natural"
+				],
+				[
+					"flat",
+					"Flat"
+				],
+				[
+					"maze",
+					"Maze"
+				],
+				[
+					"islands",
+					"Islands"
+				]
+			]
+		},
+		{
+			"key": "islands",
+			"tab": "Arena",
+			"label": "Islands",
+			"help": "One a player, shared out in turn when there are more players than islands. With teams there is one a team",
+			"kind": "number",
+			"file": [
+				"islands"
+			],
+			"starts": "8 round the ring",
+			"default": 8,
+			"stops": [
+				[
+					2,
+					"2 round the ring"
+				],
+				[
+					3,
+					"3 round the ring"
+				],
+				[
+					4,
+					"4 round the ring"
+				],
+				[
+					5,
+					"5 round the ring"
+				],
+				[
+					6,
+					"6 round the ring"
+				],
+				[
+					8,
+					"8 round the ring"
+				],
+				[
+					10,
+					"10 round the ring"
+				],
+				[
+					12,
+					"12 round the ring"
+				],
+				[
+					16,
+					"16 round the ring"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "island_size",
+			"tab": "Arena",
+			"label": "Island size",
+			"help": "Shrunk to fit where the arena is small or the islands many, so none touches the next",
+			"kind": "number",
+			"file": [
+				"island_size"
+			],
+			"starts": "13 blocks across",
+			"default": 6,
+			"stops": [
+				[
+					2,
+					"5 blocks across"
+				],
+				[
+					3,
+					"7 blocks across"
+				],
+				[
+					4,
+					"9 blocks across"
+				],
+				[
+					5,
+					"11 blocks across"
+				],
+				[
+					6,
+					"13 blocks across"
+				],
+				[
+					8,
+					"17 blocks across"
+				],
+				[
+					10,
+					"21 blocks across"
+				],
+				[
+					12,
+					"25 blocks across"
+				],
+				[
+					16,
+					"33 blocks across"
+				],
+				[
+					24,
+					"49 blocks across"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "island_middle",
+			"tab": "Arena",
+			"label": "Middle island",
+			"help": "A bigger island in the middle, shared, with a chest of its own: the way out stands on it",
+			"kind": "toggle",
+			"file": [
+				"island_middle"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "island_start",
+			"tab": "Arena",
+			"label": "Tree and chest",
+			"help": "A tree on each island round the ring, and a chest beside it",
+			"kind": "toggle",
+			"file": [
+				"island_start"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "island_chest",
+			"tab": "Arena",
+			"label": "Each island's chest",
+			"help": "Water and lava make cobblestone; saplings and bone meal make wood",
+			"kind": "items",
+			"file": [
+				"island_chest"
+			],
+			"starts": "1 Water Bucket, 1 Lava Bucket, 2 Oak Sapling, and 3 more",
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "middle_chest",
+			"tab": "Arena",
+			"label": "Middle chest",
+			"help": "Worth the bridge out",
+			"kind": "items",
+			"file": [
+				"middle_chest"
+			],
+			"starts": "1 Iron Sword, 1 Iron Chestplate, 1 Bow, and 4 more",
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_layout",
+			"tab": "Arena",
+			"label": "Maze",
+			"help": "Square: a grid of paths. Round: rings about a room in the middle, the paths curving round",
+			"kind": "choice",
+			"file": [
+				"maze_layout"
+			],
+			"starts": "Square",
+			"default": "square",
+			"choices": 2,
+			"options": [
+				[
+					"square",
+					"Square"
+				],
+				[
+					"round",
+					"Round"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_path",
+			"tab": "Arena",
+			"label": "Paths",
+			"help": "A round maze's paths are at least two wide",
+			"kind": "number",
+			"file": [
+				"maze_path"
+			],
+			"starts": "3 blocks wide",
+			"default": 3,
+			"stops": [
+				[
+					1,
+					"1 block wide"
+				],
+				[
+					2,
+					"2 blocks wide"
+				],
+				[
+					3,
+					"3 blocks wide"
+				],
+				[
+					4,
+					"4 blocks wide"
+				],
+				[
+					5,
+					"5 blocks wide"
+				],
+				[
+					6,
+					"6 blocks wide"
+				],
+				[
+					8,
+					"8 blocks wide"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_wall",
+			"tab": "Arena",
+			"label": "Walls",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"maze_wall"
+			],
+			"starts": "1 block thick",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"1 block thick"
+				],
+				[
+					2,
+					"2 blocks thick"
+				],
+				[
+					3,
+					"3 blocks thick"
+				],
+				[
+					4,
+					"4 blocks thick"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_height",
+			"tab": "Arena",
+			"label": "Wall height",
+			"help": "Two can be jumped with a block; higher can't be seen over",
+			"kind": "number",
+			"file": [
+				"maze_height"
+			],
+			"starts": "4 blocks",
+			"default": 4,
+			"stops": [
+				[
+					2,
+					"2 blocks"
+				],
+				[
+					3,
+					"3 blocks"
+				],
+				[
+					4,
+					"4 blocks"
+				],
+				[
+					5,
+					"5 blocks"
+				],
+				[
+					6,
+					"6 blocks"
+				],
+				[
+					8,
+					"8 blocks"
+				],
+				[
+					12,
+					"12 blocks"
+				],
+				[
+					16,
+					"16 blocks"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_loops",
+			"tab": "Arena",
+			"label": "Ways round",
+			"help": "Only one: a single way between any two places. More loops, more ways to get round someone",
+			"kind": "number",
+			"file": [
+				"maze_loops"
+			],
+			"starts": "A few loops",
+			"default": 10,
+			"stops": [
+				[
+					0,
+					"Only one"
+				],
+				[
+					10,
+					"A few loops"
+				],
+				[
+					25,
+					"Some loops"
+				],
+				[
+					50,
+					"Many loops"
+				],
+				[
+					100,
+					"No dead ends"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_block",
+			"tab": "Arena",
+			"label": "Walls of",
+			"help": "Stone bricks, nether bricks or purpur unless you pick",
+			"kind": "blockref",
+			"file": [
+				"maze_block"
+			],
+			"starts": "The ground's own",
+			"default": "",
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_roof",
+			"tab": "Arena",
+			"label": "Roof",
+			"help": "Solid makes it dark inside",
+			"kind": "choice",
+			"file": [
+				"maze_roof"
+			],
+			"starts": "Open sky",
+			"default": "none",
+			"choices": 3,
+			"options": [
+				[
+					"none",
+					"Open sky"
+				],
+				[
+					"glass",
+					"Glass"
+				],
+				[
+					"solid",
+					"Solid"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "maze_holds",
+			"tab": "Arena",
+			"label": "Walls hold",
+			"help": "Nobody can break or blow through the maze. Off, and a pickaxe is a shortcut",
+			"kind": "toggle",
+			"file": [
+				"maze_holds"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Maze"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "biome",
+			"tab": "Arena",
+			"label": "Biome",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"biome"
+			],
+			"starts": "Plains",
+			"default": "minecraft:plains",
+			"choices": 67
+		},
+		{
+			"key": "ground",
+			"tab": "Arena",
+			"label": "Ground",
+			"help": "Another world's stone, fluid and surface on this one's shape: grass over end islands, netherrack hills and lava seas",
+			"kind": "choice",
+			"file": [
+				"ground"
+			],
+			"starts": "Its own world's",
+			"default": "own",
+			"choices": 4,
+			"options": [
+				[
+					"own",
+					"Its own world's"
+				],
+				[
+					"overworld",
+					"Overworld"
+				],
+				[
+					"nether",
+					"Nether"
+				],
+				[
+					"end",
+					"The End"
+				]
+			]
+		},
+		{
+			"key": "depth",
+			"tab": "Arena",
+			"label": "Ground depth",
+			"help": "How deep the ground goes under its surface",
+			"kind": "number",
+			"file": [
+				"depth"
+			],
+			"starts": "24 blocks",
+			"default": 24,
+			"stops": [
+				[
+					0,
+					"All the way down"
+				],
+				[
+					4,
+					"4 blocks"
+				],
+				[
+					8,
+					"8 blocks"
+				],
+				[
+					12,
+					"12 blocks"
+				],
+				[
+					16,
+					"16 blocks"
+				],
+				[
+					24,
+					"24 blocks"
+				],
+				[
+					32,
+					"32 blocks"
+				],
+				[
+					48,
+					"48 blocks"
+				],
+				[
+					64,
+					"64 blocks"
+				],
+				[
+					96,
+					"96 blocks"
+				]
+			]
+		},
+		{
+			"key": "material",
+			"tab": "Arena",
+			"label": "Material",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"material"
+			],
+			"starts": "As it grows",
+			"default": "natural",
+			"choices": 4,
+			"options": [
+				[
+					"natural",
+					"As it grows"
+				],
+				[
+					"single",
+					"All one block"
+				],
+				[
+					"swap",
+					"Swap blocks"
+				],
+				[
+					"layers",
+					"Layers"
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.end_stone",
+			"tab": "Arena",
+			"label": "End Stone becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"The End"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.obsidian",
+			"tab": "Arena",
+			"label": "Obsidian becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"The End"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.chorus_plant",
+			"tab": "Arena",
+			"label": "Chorus Plant becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"The End"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.netherrack",
+			"tab": "Arena",
+			"label": "Netherrack becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.basalt",
+			"tab": "Arena",
+			"label": "Basalt becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.blackstone",
+			"tab": "Arena",
+			"label": "Blackstone becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.soul_sand",
+			"tab": "Arena",
+			"label": "Soul Sand becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.soul_soil",
+			"tab": "Arena",
+			"label": "Soul Soil becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.magma_block",
+			"tab": "Arena",
+			"label": "Magma Block becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.crimson_nylium",
+			"tab": "Arena",
+			"label": "Crimson Nylium becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.warped_nylium",
+			"tab": "Arena",
+			"label": "Warped Nylium becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.nether_wart_block",
+			"tab": "Arena",
+			"label": "Nether Wart Block becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.warped_wart_block",
+			"tab": "Arena",
+			"label": "Warped Wart Block becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.glowstone",
+			"tab": "Arena",
+			"label": "Glowstone becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					"World",
+					[
+						"Nether"
+					]
+				],
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "layer.0.block",
+			"tab": "Arena",
+			"label": "Layer 1",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"layers"
+			],
+			"starts": "Grass Block",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Layers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "layer.0.percent",
+			"tab": "Arena",
+			"label": "Layer 1 depth",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"layers"
+			],
+			"starts": "5%",
+			"stops": [
+				[
+					5,
+					"5%"
+				],
+				[
+					10,
+					"10%"
+				],
+				[
+					15,
+					"15%"
+				],
+				[
+					20,
+					"20%"
+				],
+				[
+					25,
+					"25%"
+				],
+				[
+					30,
+					"30%"
+				],
+				[
+					35,
+					"35%"
+				],
+				[
+					40,
+					"40%"
+				],
+				[
+					45,
+					"45%"
+				],
+				[
+					50,
+					"50%"
+				],
+				[
+					55,
+					"55%"
+				],
+				[
+					60,
+					"60%"
+				],
+				[
+					65,
+					"65%"
+				],
+				[
+					70,
+					"70%"
+				],
+				[
+					75,
+					"75%"
+				],
+				[
+					80,
+					"80%"
+				],
+				[
+					85,
+					"85%"
+				],
+				[
+					90,
+					"90%"
+				],
+				[
+					95,
+					"95%"
+				],
+				[
+					100,
+					"100%"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Layers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "layer.0.remove",
+			"tab": "Arena",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"layers"
+			],
+			"starts": "Remove layer 1",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Layers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "layer.add",
+			"tab": "Arena",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"layers"
+			],
+			"starts": "Add a layer",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Layers"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.grass_block",
+			"tab": "Arena",
+			"label": "Grass Block becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.dirt",
+			"tab": "Arena",
+			"label": "Dirt becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.stone",
+			"tab": "Arena",
+			"label": "Stone becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.deepslate",
+			"tab": "Arena",
+			"label": "Deepslate becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.granite",
+			"tab": "Arena",
+			"label": "Granite becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.diorite",
+			"tab": "Arena",
+			"label": "Diorite becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.andesite",
+			"tab": "Arena",
+			"label": "Andesite becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.tuff",
+			"tab": "Arena",
+			"label": "Tuff becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.sand",
+			"tab": "Arena",
+			"label": "Sand becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.sandstone",
+			"tab": "Arena",
+			"label": "Sandstone becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.gravel",
+			"tab": "Arena",
+			"label": "Gravel becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.clay",
+			"tab": "Arena",
+			"label": "Clay becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.snow_block",
+			"tab": "Arena",
+			"label": "Snow Block becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.water",
+			"tab": "Arena",
+			"label": "Water becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.lava",
+			"tab": "Arena",
+			"label": "Lava becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.oak_log",
+			"tab": "Arena",
+			"label": "Oak Log becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.minecraft.oak_leaves",
+			"tab": "Arena",
+			"label": "Oak Leaves becomes",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"swaps"
+			],
+			"starts": "Unchanged",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "swap.add",
+			"tab": "Arena",
+			"label": "Another block",
+			"help": "",
+			"kind": "action",
+			"file": [],
+			"starts": "Add a block",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"Swap blocks"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "single",
+			"tab": "Arena",
+			"label": "Made of",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"single"
+			],
+			"starts": "Stone",
+			"default": "minecraft:stone",
+			"shows": [
+				[
+					[
+						"Material",
+						[
+							"All one block"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "bedrock",
+			"tab": "Arena",
+			"label": "Bedrock",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"bedrock"
+			],
+			"starts": "A floor",
+			"default": "bottom",
+			"choices": 4,
+			"options": [
+				[
+					"off",
+					"None"
+				],
+				[
+					"bottom",
+					"A floor"
+				],
+				[
+					"bottom_walls",
+					"Floor and walls"
+				],
+				[
+					"shell",
+					"A sealed shell"
+				]
+			]
+		},
+		{
+			"key": "flat_features",
+			"tab": "Arena",
+			"label": "Biome features",
+			"help": "Trees, cacti, spikes and pools: whatever the biome grows. Off leaves the flat bare",
+			"kind": "toggle",
+			"file": [
+				"flat_features"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Shape",
+						[
+							"Flat",
+							"Maze",
+							"Islands"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "structures",
+			"tab": "Arena",
+			"label": "Villages and ruins",
+			"help": "Worldgen's own buildings, other mods' too. Scattered leaves it to chance, and a few chunks of ground often get none; placed stands each one chosen on the ground, whatever the biome",
+			"kind": "choice",
+			"file": [
+				"structures"
+			],
+			"starts": "None",
+			"default": "off",
+			"choices": 3,
+			"options": [
+				[
+					"off",
+					"None"
+				],
+				[
+					"scatter",
+					"Scattered"
+				],
+				[
+					"place",
+					"Placed"
+				]
+			]
+		},
+		{
+			"key": "structure_list",
+			"tab": "Arena",
+			"label": "Which ones",
+			"help": "Placed, each one chosen stands somewhere on the ground; scattered, only these are left to chance, or with none chosen anything the biome grows",
+			"kind": "grid",
+			"file": [
+				"structure_list"
+			],
+			"starts": "Any the biome has",
+			"choices": 52,
+			"cells": [],
+			"shows": [
+				[
+					[
+						"Villages and ruins",
+						[
+							"Scattered",
+							"Placed"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "team_bases",
+			"tab": "Arena",
+			"label": "Team bases",
+			"help": "Built at the middle of each team's ground when the fight starts, bigger for bigger teams, with a chest, crafting table and furnace. Against the mobs with no teams, one in the middle",
+			"kind": "choice",
+			"file": [
+				"team_bases"
+			],
+			"starts": "None",
+			"default": "none",
+			"choices": 5,
+			"options": [
+				[
+					"none",
+					"None"
+				],
+				[
+					"camp",
+					"Camp"
+				],
+				[
+					"fort",
+					"Fort"
+				],
+				[
+					"tower",
+					"Tower"
+				],
+				[
+					"bunker",
+					"Bunker"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mode",
+						[
+							"Teams"
+						]
+					],
+					[
+						"Players fight",
+						[
+							"Off"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "fog",
+			"tab": "Arena",
+			"label": "Fog",
+			"help": "How far anyone inside can see; nobody sees further than their own render distance",
+			"kind": "number",
+			"file": [],
+			"starts": "None",
+			"stops": [
+				[
+					0,
+					"None"
+				],
+				[
+					12,
+					"Light haze (192 blocks)"
+				],
+				[
+					8,
+					"Haze (128 blocks)"
+				],
+				[
+					6,
+					"Fog (96 blocks)"
+				],
+				[
+					4,
+					"Thick fog (64 blocks)"
+				],
+				[
+					3,
+					"Heavy fog (48 blocks)"
+				],
+				[
+					2,
+					"Pea soup (32 blocks)"
+				]
+			],
+			"refused": [
+				12,
+				8,
+				6,
+				4,
+				3
+			]
+		},
+		{
+			"key": "ambience",
+			"tab": "Arena",
+			"label": "Sounds like",
+			"help": "For players with Pandorical's richer ambience on, one of the moods its server shares. Tense hushes the birds under a low wind, stormy howls, silent takes nature away; what is set below wins over the mood",
+			"kind": "choice",
+			"file": [
+				"mood"
+			],
+			"starts": "As the world sounds",
+			"choices": 4,
+			"options": [
+				[
+					"calm",
+					"As the world sounds"
+				],
+				[
+					"tense",
+					"Tense"
+				],
+				[
+					"stormy",
+					"Stormy"
+				],
+				[
+					"silent",
+					"Silent"
+				]
+			]
+		},
+		{
+			"key": "hush",
+			"tab": "Arena",
+			"label": "Nature hushed",
+			"help": "Birds, insects, frogs and bells go quiet, as near a sculk shrieker",
+			"kind": "number",
+			"file": [
+				"hush"
+			],
+			"starts": "As the mood has it",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"As the mood has it"
+				],
+				[
+					10,
+					"10%"
+				],
+				[
+					20,
+					"20%"
+				],
+				[
+					30,
+					"30%"
+				],
+				[
+					40,
+					"40%"
+				],
+				[
+					50,
+					"50%"
+				],
+				[
+					60,
+					"60%"
+				],
+				[
+					70,
+					"70%"
+				],
+				[
+					80,
+					"80%"
+				],
+				[
+					90,
+					"90%"
+				],
+				[
+					100,
+					"100%"
+				]
+			]
+		},
+		{
+			"key": "ambience_strands",
+			"tab": "Arena",
+			"label": "Each sound",
+			"help": "Click a sound to step it from as the place would have it, to silent, to played. One heard from something, a fox or a stream, still needs it there",
+			"kind": "grid",
+			"file": [
+				"ambience_mute",
+				"ambience_play"
+			],
+			"starts": "As the place would have them",
+			"choices": 32,
+			"cells": [
+				"wind",
+				"wind_howl_low",
+				"wind_howl_high",
+				"gust_sweeping",
+				"gust_passing",
+				"distant_rumble",
+				"leaves",
+				"grass",
+				"brush",
+				"sand",
+				"birds",
+				"songbird_trill",
+				"songbird_rising",
+				"songbird_tsee",
+				"owl",
+				"crickets",
+				"insects",
+				"frogs",
+				"fox",
+				"wolves",
+				"bats",
+				"eyeblossoms",
+				"moss",
+				"house_settling",
+				"deep",
+				"drips",
+				"water",
+				"sea_waves",
+				"lava",
+				"corrupted_land",
+				"void",
+				"bell"
+			]
+		},
+		{
+			"key": "divide_by",
+			"tab": "Arena",
+			"label": "Divided",
+			"help": "Walls two blocks thick splitting the arena. A part a side follows the teams, or without teams gives each player one, counted when the arena starts",
+			"kind": "choice",
+			"file": [
+				"divide_by"
+			],
+			"starts": "Into a set number",
+			"default": "count",
+			"choices": 2,
+			"options": [
+				[
+					"count",
+					"Into a set number"
+				],
+				[
+					"sides",
+					"A part a side"
+				]
+			]
+		},
+		{
+			"key": "team_walls",
+			"tab": "Arena",
+			"label": "Walls in team colours",
+			"help": "Each side of a wall wears the colour of the team it faces",
+			"kind": "toggle",
+			"file": [
+				"team_walls"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wall.0",
+			"tab": "Arena",
+			"label": "Red side",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"team_wall_blocks"
+			],
+			"starts": "Red Stained Glass",
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "division_shape",
+			"tab": "Arena",
+			"label": "Divided as",
+			"help": "Slices all meet in the middle, so every part has two neighbours; a grid boxes the middle ones in",
+			"kind": "choice",
+			"file": [
+				"division_shape"
+			],
+			"starts": "Pie slices",
+			"default": "pie",
+			"left_out": "grid",
+			"choices": 2,
+			"options": [
+				[
+					"pie",
+					"Pie slices"
+				],
+				[
+					"grid",
+					"A grid"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "division_block",
+			"tab": "Arena",
+			"label": "Wall block",
+			"help": "",
+			"kind": "blockref",
+			"file": [
+				"division_block"
+			],
+			"starts": "Glass",
+			"default": "minecraft:glass",
+			"shows": [
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "walls_fall",
+			"tab": "Arena",
+			"label": "Walls fall after",
+			"help": "From the top down, like a curtain",
+			"kind": "number",
+			"file": [
+				"walls_fall"
+			],
+			"starts": "Never",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Never"
+				],
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "walls_hold",
+			"tab": "Arena",
+			"label": "Walls hold till then",
+			"help": "Nobody can break or blow through a wall before it falls",
+			"kind": "toggle",
+			"file": [
+				"walls_hold"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Divided",
+						[
+							"A part a side"
+						]
+					],
+					[
+						"Divisions",
+						[
+							"4 parts"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "divisions",
+			"tab": "Arena",
+			"label": "Divisions",
+			"help": "Walls two blocks thick splitting the arena",
+			"kind": "number",
+			"file": [
+				"divisions"
+			],
+			"starts": "None",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"None"
+				],
+				[
+					2,
+					"2 parts"
+				],
+				[
+					3,
+					"3 parts"
+				],
+				[
+					4,
+					"4 parts"
+				],
+				[
+					5,
+					"5 parts"
+				],
+				[
+					6,
+					"6 parts"
+				],
+				[
+					7,
+					"7 parts"
+				],
+				[
+					8,
+					"8 parts"
+				],
+				[
+					9,
+					"9 parts"
+				]
+			]
+		},
+		{
+			"key": "mode.0.minute",
+			"tab": "Timeline",
+			"label": "Game mode changes",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "After 5 minutes",
+			"stops": [
+				[
+					1,
+					"After 1 minute"
+				],
+				[
+					2,
+					"After 2 minutes"
+				],
+				[
+					3,
+					"After 3 minutes"
+				],
+				[
+					4,
+					"After 4 minutes"
+				],
+				[
+					5,
+					"After 5 minutes"
+				],
+				[
+					7,
+					"After 7 minutes"
+				],
+				[
+					10,
+					"After 10 minutes"
+				],
+				[
+					15,
+					"After 15 minutes"
+				],
+				[
+					20,
+					"After 20 minutes"
+				],
+				[
+					30,
+					"After 30 minutes"
+				],
+				[
+					45,
+					"After 45 minutes"
+				],
+				[
+					60,
+					"After 1 hour"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Add a game mode change",
+						[
+							"Add a game mode change"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mode.0.mode",
+			"tab": "Timeline",
+			"label": "To",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "Creative",
+			"choices": 4,
+			"options": [
+				[
+					"survival",
+					"Survival"
+				],
+				[
+					"adventure",
+					"Adventure"
+				],
+				[
+					"creative",
+					"Creative"
+				],
+				[
+					"custom",
+					"Custom"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Add a game mode change",
+						[
+							"Add a game mode change"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mode.0.warn",
+			"tab": "Timeline",
+			"label": "A minute's warning",
+			"help": "",
+			"kind": "toggle",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "On",
+			"shows": [
+				[
+					[
+						"Add a game mode change",
+						[
+							"Add a game mode change"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mode.0.kits",
+			"tab": "Timeline",
+			"label": "Kits handed out afresh",
+			"help": "Everyone's pack emptied and their kit given again, so nothing made before is kept",
+			"kind": "toggle",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "On",
+			"shows": [
+				[
+					[
+						"Add a game mode change",
+						[
+							"Add a game mode change"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mode.0.remove",
+			"tab": "Timeline",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "Remove this change",
+			"shows": [
+				[
+					[
+						"Add a game mode change",
+						[
+							"Add a game mode change"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mode.add",
+			"tab": "Timeline",
+			"label": "",
+			"help": "Say, a creative spell to build in, then survival as the walls come down",
+			"kind": "action",
+			"file": [
+				"mode_changes"
+			],
+			"starts": "Add a game mode change"
+		},
+		{
+			"key": "border_shrink",
+			"tab": "Timeline",
+			"label": "Border closes to",
+			"help": "The border draws in over the arena's life",
+			"kind": "number",
+			"file": [
+				"border_shrink"
+			],
+			"starts": "Stays put",
+			"default": 0,
+			"stops": [
+				[
+					0,
+					"Stays put"
+				],
+				[
+					10,
+					"90% of it"
+				],
+				[
+					20,
+					"80% of it"
+				],
+				[
+					30,
+					"70% of it"
+				],
+				[
+					40,
+					"60% of it"
+				],
+				[
+					50,
+					"50% of it"
+				],
+				[
+					60,
+					"40% of it"
+				],
+				[
+					70,
+					"30% of it"
+				],
+				[
+					80,
+					"20% of it"
+				],
+				[
+					90,
+					"10% of it"
+				]
+			]
+		},
+		{
+			"key": "weather",
+			"tab": "Timeline",
+			"label": "Weather",
+			"help": "The arena's own; thunder brings lightning down near the players",
+			"kind": "choice",
+			"file": [
+				"weather"
+			],
+			"starts": "As outside",
+			"default": "outside",
+			"choices": 4,
+			"options": [
+				[
+					"outside",
+					"As outside"
+				],
+				[
+					"clear",
+					"Clear"
+				],
+				[
+					"rain",
+					"Rain"
+				],
+				[
+					"thunder",
+					"Thunder"
+				]
+			]
+		},
+		{
+			"key": "weather_later",
+			"tab": "Timeline",
+			"label": "Then",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"weather_later"
+			],
+			"starts": "No change",
+			"default": "outside",
+			"choices": 4,
+			"options": [
+				[
+					"outside",
+					"No change"
+				],
+				[
+					"clear",
+					"Clear"
+				],
+				[
+					"rain",
+					"Rain"
+				],
+				[
+					"thunder",
+					"Thunder"
+				]
+			]
+		},
+		{
+			"key": "weather_after",
+			"tab": "Timeline",
+			"label": "After",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"weather_after"
+			],
+			"starts": "10 minutes",
+			"default": 10,
+			"stops": [
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				],
+				[
+					45,
+					"45 minutes"
+				],
+				[
+					60,
+					"1 hour"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Then",
+						[
+							"Clear",
+							"Rain",
+							"Thunder"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_style",
+			"tab": "Timeline",
+			"label": "Mobs come",
+			"help": "In waves: each one sent at the players, the next when it is cleared. As the world spawns them: by darkness, the game's own way, and from spawners and eggs",
+			"kind": "choice",
+			"file": [
+				"mob_style"
+			],
+			"starts": "Steadily",
+			"default": "steady",
+			"choices": 3,
+			"options": [
+				[
+					"steady",
+					"Steadily"
+				],
+				[
+					"waves",
+					"In waves"
+				],
+				[
+					"vanilla",
+					"As the world spawns them"
+				]
+			]
+		},
+		{
+			"key": "mobs",
+			"tab": "Timeline",
+			"label": "Hostile mobs",
+			"help": "The arena spawns its own, around its players; none arrive any other way",
+			"kind": "choice",
+			"file": [
+				"mobs"
+			],
+			"starts": "None (peaceful)",
+			"default": "off",
+			"choices": 3,
+			"options": [
+				[
+					"off",
+					"None (peaceful)"
+				],
+				[
+					"night",
+					"At night"
+				],
+				[
+					"always",
+					"Day and night"
+				]
+			]
+		},
+		{
+			"key": "mob_rarity",
+			"tab": "Timeline",
+			"label": "How many",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"mob_rarity"
+			],
+			"starts": "Some",
+			"default": "normal",
+			"choices": 4,
+			"options": [
+				[
+					"rare",
+					"A few"
+				],
+				[
+					"normal",
+					"Some"
+				],
+				[
+					"common",
+					"Lots"
+				],
+				[
+					"swarm",
+					"A swarm"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "difficulty_grows",
+			"tab": "Timeline",
+			"label": "Difficulty grows",
+			"help": "Each dawn, every other one when slowly: more mobs, tougher kinds let in, mobs by day as well, then armour and more health. Each change is told at dawn",
+			"kind": "choice",
+			"file": [
+				"difficulty_grows"
+			],
+			"starts": "No",
+			"default": "off",
+			"choices": 3,
+			"options": [
+				[
+					"off",
+					"No"
+				],
+				[
+					"slowly",
+					"Slowly"
+				],
+				[
+					"quickly",
+					"Quickly"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Mobs come",
+						[
+							"As the world spawns them"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "zombies_break",
+			"tab": "Timeline",
+			"label": "Zombies break through",
+			"help": "A zombie that can't get to a player bangs on what's in the way till it breaks, doors and trapdoors first. Never chests, a wall still standing, or what a creeper couldn't break",
+			"kind": "toggle",
+			"file": [
+				"zombies_break"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Mobs come",
+						[
+							"In waves",
+							"As the world spawns them"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave_delay",
+			"tab": "Timeline",
+			"label": "First wave after",
+			"help": "From the fight starting: time to find your feet, gear up or build before the first comes",
+			"kind": "number",
+			"file": [
+				"wave_delay"
+			],
+			"starts": "10 seconds",
+			"default": 10,
+			"stops": [
+				[
+					0,
+					"Right away"
+				],
+				[
+					5,
+					"5 seconds"
+				],
+				[
+					10,
+					"10 seconds"
+				],
+				[
+					15,
+					"15 seconds"
+				],
+				[
+					30,
+					"30 seconds"
+				],
+				[
+					45,
+					"45 seconds"
+				],
+				[
+					60,
+					"1 minute"
+				],
+				[
+					90,
+					"1 minute 30s"
+				],
+				[
+					120,
+					"2 minutes"
+				],
+				[
+					180,
+					"3 minutes"
+				],
+				[
+					300,
+					"5 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave_break",
+			"tab": "Timeline",
+			"label": "Between waves",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"wave_break"
+			],
+			"starts": "15 seconds",
+			"default": 15,
+			"stops": [
+				[
+					5,
+					"5 seconds"
+				],
+				[
+					10,
+					"10 seconds"
+				],
+				[
+					15,
+					"15 seconds"
+				],
+				[
+					20,
+					"20 seconds"
+				],
+				[
+					30,
+					"30 seconds"
+				],
+				[
+					45,
+					"45 seconds"
+				],
+				[
+					60,
+					"60 seconds"
+				],
+				[
+					90,
+					"90 seconds"
+				],
+				[
+					120,
+					"120 seconds"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave_limit",
+			"tab": "Timeline",
+			"label": "Next wave comes",
+			"help": "At most this long after the last one, cleared or not; the last few of a wave glow",
+			"kind": "number",
+			"file": [
+				"wave_limit"
+			],
+			"starts": "After 3 minutes",
+			"default": 3,
+			"stops": [
+				[
+					0,
+					"When it's cleared"
+				],
+				[
+					1,
+					"After a minute"
+				],
+				[
+					2,
+					"After 2 minutes"
+				],
+				[
+					3,
+					"After 3 minutes"
+				],
+				[
+					5,
+					"After 5 minutes"
+				],
+				[
+					10,
+					"After 10 minutes"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "after_waves",
+			"tab": "Timeline",
+			"label": "After the last",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"after_waves"
+			],
+			"starts": "It comes again",
+			"default": "repeat_last",
+			"choices": 3,
+			"options": [
+				[
+					"repeat_last",
+					"It comes again"
+				],
+				[
+					"start_over",
+					"Start over"
+				],
+				[
+					"stop",
+					"No more"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave.0",
+			"tab": "Timeline",
+			"label": "Wave 1",
+			"help": "Click a mob to add it and step up how many come for each player; past five it leaves the wave",
+			"kind": "grid",
+			"file": [
+				"waves"
+			],
+			"starts": "1 kinds",
+			"choices": 51,
+			"cells": [],
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave.0.remove",
+			"tab": "Timeline",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"waves"
+			],
+			"starts": "Remove wave 1",
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "wave.add",
+			"tab": "Timeline",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"waves"
+			],
+			"starts": "Add a wave, half again the last",
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_kinds",
+			"tab": "Timeline",
+			"label": "Each kind",
+			"help": "Click a mob to step it from off through rare and normal to common",
+			"kind": "grid",
+			"file": [
+				"mob_levels"
+			],
+			"starts": "0 kinds on",
+			"choices": 51,
+			"cells": [],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mobs.all_off",
+			"tab": "Timeline",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [],
+			"starts": "All off",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mobs.all_on",
+			"tab": "Timeline",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"mob_default"
+			],
+			"starts": "All normal",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "pinata",
+			"tab": "Timeline",
+			"label": "Pinatas",
+			"help": "Their loot is set in Gear",
+			"kind": "choice",
+			"file": [
+				"pinata"
+			],
+			"starts": "None",
+			"default": "off",
+			"choices": 4,
+			"options": [
+				[
+					"off",
+					"None"
+				],
+				[
+					"once",
+					"One at the start"
+				],
+				[
+					"every",
+					"Every so often"
+				],
+				[
+					"after_break",
+					"A new one after each"
+				]
+			]
+		},
+		{
+			"key": "pinata_minutes",
+			"tab": "Timeline",
+			"label": "Pinata every",
+			"help": "After a break, this is the wait before the next",
+			"kind": "number",
+			"file": [
+				"pinata_minutes"
+			],
+			"starts": "5 minutes",
+			"default": 5,
+			"stops": [
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					20,
+					"20 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				],
+				[
+					45,
+					"45 minutes"
+				],
+				[
+					60,
+					"1 hour"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "pinata_count",
+			"tab": "Timeline",
+			"label": "At once",
+			"help": "How many stand at a time; each broken one is replaced after the wait",
+			"kind": "number",
+			"file": [
+				"pinata_count"
+			],
+			"starts": "1 pinata",
+			"default": 1,
+			"stops": [
+				[
+					1,
+					"1 pinata"
+				],
+				[
+					2,
+					"2 pinatas"
+				],
+				[
+					3,
+					"3 pinatas"
+				],
+				[
+					4,
+					"4 pinatas"
+				],
+				[
+					5,
+					"5 pinatas"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"One at the start",
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "pinata_regardless",
+			"tab": "Timeline",
+			"label": "Even if some still stand",
+			"help": "",
+			"kind": "toggle",
+			"file": [
+				"pinata_regardless"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"Every so often"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "pinata_place",
+			"tab": "Timeline",
+			"label": "Pinatas stand",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"pinata_place"
+			],
+			"starts": "In the middle",
+			"default": "center",
+			"choices": 3,
+			"options": [
+				[
+					"center",
+					"In the middle"
+				],
+				[
+					"random",
+					"Anywhere"
+				],
+				[
+					"roaming",
+					"Anywhere, moving"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"One at the start",
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "entry_kit",
+			"tab": "Gear",
+			"label": "Entry kit",
+			"help": "Laid out as you hold it: armour worn, sword in hand",
+			"kind": "items",
+			"file": [
+				"entry_kit"
+			],
+			"starts": "1 Stone Sword, 1 Bow, 8 Steak, and 5 more"
+		},
+		{
+			"key": "first_loadout",
+			"tab": "Gear",
+			"label": "Loadout 1 name",
+			"help": "The entry kit is the first loadout, and what anyone who doesn't pick gets",
+			"kind": "text",
+			"file": [
+				"first_loadout"
+			],
+			"starts": "Standard",
+			"default": "Standard",
+			"longest": 16,
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.name",
+			"tab": "Gear",
+			"label": "Loadout 2 name",
+			"help": "",
+			"kind": "text",
+			"file": [
+				"loadouts"
+			],
+			"starts": "Loadout 2",
+			"longest": 16,
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.kit",
+			"tab": "Gear",
+			"label": "Loadout 2",
+			"help": "",
+			"kind": "items",
+			"file": [
+				"loadouts"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.respawn",
+			"tab": "Gear",
+			"label": "Comes back with",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"loadouts"
+			],
+			"starts": "The same",
+			"choices": 3,
+			"options": [
+				[
+					"none",
+					"Nothing"
+				],
+				[
+					"entry",
+					"The same"
+				],
+				[
+					"custom",
+					"Its own pack"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.respawn_custom",
+			"tab": "Gear",
+			"label": "Its respawn pack",
+			"help": "",
+			"kind": "items",
+			"file": [
+				"loadouts"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					"Add a loadout to pick",
+					[
+						"Add a loadout to pick"
+					]
+				],
+				[
+					[
+						"Comes back with",
+						[
+							"Its own pack"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.cap",
+			"tab": "Gear",
+			"label": "At most",
+			"help": "How many may have it at once",
+			"kind": "number",
+			"file": [
+				"loadouts"
+			],
+			"starts": "Any number",
+			"stops": [
+				[
+					0,
+					"Any number"
+				],
+				[
+					1,
+					"1 player"
+				],
+				[
+					2,
+					"2 players"
+				],
+				[
+					3,
+					"3 players"
+				],
+				[
+					4,
+					"4 players"
+				],
+				[
+					5,
+					"5 players"
+				],
+				[
+					8,
+					"8 players"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.0.remove",
+			"tab": "Gear",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"loadouts"
+			],
+			"starts": "Remove loadout 2",
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loadout.add",
+			"tab": "Gear",
+			"label": "",
+			"help": "Players then pick one on the way in, the entry kit or another",
+			"kind": "action",
+			"file": [
+				"loadouts"
+			],
+			"starts": "Add a loadout to pick"
+		},
+		{
+			"key": "loadout_repick",
+			"tab": "Gear",
+			"label": "Pick again after each death",
+			"help": "Off, a pick lasts; the pick is still there with /pvp loadout",
+			"kind": "toggle",
+			"file": [
+				"loadout_repick"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Add a loadout to pick",
+						[
+							"Add a loadout to pick"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "caps_per_team",
+			"tab": "Gear",
+			"label": "Caps count",
+			"help": "Each team apart: a team sees only its own picks. The whole match: everyone sees who has what",
+			"kind": "choice",
+			"file": [
+				"caps_per_team"
+			],
+			"starts": "Each team apart",
+			"default": true,
+			"choices": 2,
+			"options": [
+				[
+					"team",
+					"Each team apart"
+				],
+				[
+					"match",
+					"The whole match"
+				]
+			],
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					"Add a loadout to pick",
+					[
+						"Add a loadout to pick"
+					]
+				],
+				[
+					[
+						"At most",
+						[
+							"3 players"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "goal_compass",
+			"tab": "Gear",
+			"label": "Compass to the goal",
+			"help": "Pointed at the hill, the finish or the other team's base. With Map++ it draws its radar in the compass slot",
+			"kind": "toggle",
+			"file": [
+				"goal_compass"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill",
+							"Race"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "entry_fee",
+			"tab": "Gear",
+			"label": "Costs to join",
+			"help": "Taken from what you bring; nobody gets in without it. Handed back if the fight never starts",
+			"kind": "items",
+			"file": [
+				"entry_fee"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "fees_to_winners",
+			"tab": "Gear",
+			"label": "Winners share the pot",
+			"help": "Everyone's fee split among the winners, or back to its payers if nobody wins. Off, it's simply spent",
+			"kind": "toggle",
+			"file": [
+				"fees_to_winners"
+			],
+			"starts": "On",
+			"default": true,
+			"shows": [
+				[
+					[
+						"Costs to join",
+						[
+							"anything in it"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "kill_reward",
+			"tab": "Gear",
+			"label": "Per player kill",
+			"help": "Given to whoever made the kill",
+			"kind": "items",
+			"file": [
+				"kill_reward"
+			],
+			"starts": "1 Golden Apple"
+		},
+		{
+			"key": "bonus.first_blood",
+			"tab": "Gear",
+			"label": "+ First blood",
+			"help": "The arena's first kill, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.melee",
+			"tab": "Gear",
+			"label": "+ Up close",
+			"help": "A kill by hand or blade, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.ranged",
+			"tab": "Gear",
+			"label": "+ From range",
+			"help": "A kill by arrow, trident or anything thrown, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.knockout",
+			"tab": "Gear",
+			"label": "+ Knocked off",
+			"help": "Into the void, lava or off a height, after your hit, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.revenge",
+			"tab": "Gear",
+			"label": "+ Revenge",
+			"help": "Killing whoever last killed you, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.shutdown",
+			"tab": "Gear",
+			"label": "+ Shutdown",
+			"help": "Ending somebody's streak of three or more, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.streak_3",
+			"tab": "Gear",
+			"label": "+ Three in a row",
+			"help": "Kills without dying in between, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.streak_5",
+			"tab": "Gear",
+			"label": "+ Five in a row",
+			"help": "Kills without dying in between, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.streak_10",
+			"tab": "Gear",
+			"label": "+ Ten in a row",
+			"help": "Kills without dying in between, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.double_kill",
+			"tab": "Gear",
+			"label": "+ Double kill",
+			"help": "Two kills within ten seconds, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.triple_kill",
+			"tab": "Gear",
+			"label": "+ Triple kill",
+			"help": "Three or more kills within ten seconds of each other, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.long_shot",
+			"tab": "Gear",
+			"label": "+ Long shot",
+			"help": "A kill by arrow or anything thrown from forty blocks or more, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.trap",
+			"tab": "Gear",
+			"label": "+ Trapper",
+			"help": "A kill by a block you put down: spikes, magma, TNT, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "bonus.avenger",
+			"tab": "Gear",
+			"label": "+ Avenger",
+			"help": "Killing whoever just killed a teammate, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Mode",
+						[
+							"Teams"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "bonus.carrier",
+			"tab": "Gear",
+			"label": "+ Carrier down",
+			"help": "Killing somebody carrying a flag, on top of the kill",
+			"kind": "items",
+			"file": [
+				"kill_bonus"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Capture the flag"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.assist",
+			"tab": "Gear",
+			"label": "Assist",
+			"help": "Hurting somebody in the moments before somebody else killed them",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "feat.capture",
+			"tab": "Gear",
+			"label": "Flag captured",
+			"help": "Bringing their flag home, to whoever carried it",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					"Mode",
+					[
+						"Teams"
+					]
+				],
+				[
+					[
+						"Played for",
+						[
+							"Capture the flag"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.wave_cleared",
+			"tab": "Gear",
+			"label": "Wave cleared",
+			"help": "Every wave cleared, to everyone still standing when it falls",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.flawless_wave",
+			"tab": "Gear",
+			"label": "Flawless wave",
+			"help": "A wave cleared with nobody falling at all, on top of the wave",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Mobs come",
+						[
+							"In waves"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.hill_taken",
+			"tab": "Gear",
+			"label": "Took the hill",
+			"help": "Getting onto the hill with nobody else on it, to everyone on it",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.hill_minute",
+			"tab": "Gear",
+			"label": "A minute on the hill",
+			"help": "Every full minute a side holds the hill, to whoever is on it",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"King of the hill"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.big_game",
+			"tab": "Gear",
+			"label": "Big game",
+			"help": "Taking down a giant, a warden, a ravager or an evoker",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Mobs come",
+						[
+							"In waves",
+							"As the world spawns them"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "feat.survivor",
+			"tab": "Gear",
+			"label": "Survivor",
+			"help": "Every five minutes without dying",
+			"kind": "items",
+			"file": [
+				"feat_rewards"
+			],
+			"starts": "nothing"
+		},
+		{
+			"key": "loot.0.items",
+			"tab": "Gear",
+			"label": "Pinata 1",
+			"help": "Pinatas come in this order; the last list repeats",
+			"kind": "items",
+			"file": [
+				"pinata_loot"
+			],
+			"starts": "2 Golden Apple, 4 Ender Pearl, 16 Arrow",
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"One at the start",
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loot.0.hits",
+			"tab": "Gear",
+			"label": "",
+			"help": "",
+			"kind": "number",
+			"file": [
+				"pinata_loot"
+			],
+			"starts": "10 hits to break",
+			"stops": [
+				[
+					1,
+					"1 hits to break"
+				],
+				[
+					3,
+					"3 hits to break"
+				],
+				[
+					5,
+					"5 hits to break"
+				],
+				[
+					10,
+					"10 hits to break"
+				],
+				[
+					15,
+					"15 hits to break"
+				],
+				[
+					20,
+					"20 hits to break"
+				],
+				[
+					30,
+					"30 hits to break"
+				],
+				[
+					50,
+					"50 hits to break"
+				],
+				[
+					100,
+					"100 hits to break"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"One at the start",
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loot.0.remove",
+			"tab": "Gear",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"pinata_loot"
+			],
+			"starts": "Remove pinata 1",
+			"shows": [
+				[
+					"Pinatas",
+					[
+						"One at the start"
+					]
+				],
+				[
+					[
+						"Add a pinata",
+						[
+							"Add a pinata"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "loot.add",
+			"tab": "Gear",
+			"label": "",
+			"help": "",
+			"kind": "action",
+			"file": [
+				"pinata_loot"
+			],
+			"starts": "Add a pinata",
+			"shows": [
+				[
+					[
+						"Pinatas",
+						[
+							"One at the start",
+							"Every so often",
+							"A new one after each"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "mob_kill_reward",
+			"tab": "Gear",
+			"label": "Per mob kill",
+			"help": "Given to whoever takes down one of the arena's mobs",
+			"kind": "items",
+			"file": [
+				"mob_kill_reward"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Mob kills"
+						]
+					],
+					[
+						"Mobs come",
+						[
+							"In waves",
+							"As the world spawns them"
+						]
+					],
+					[
+						"Hostile mobs",
+						[
+							"At night",
+							"Day and night"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "death_capture",
+			"tab": "Gear",
+			"label": "Respawn inside",
+			"help": "A death comes back in the arena instead of at a bed",
+			"kind": "toggle",
+			"file": [
+				"death_capture"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "horde",
+			"tab": "Gear",
+			"label": "The fallen rise as zombies",
+			"help": "Out of the fight, they come back on the mobs' side to hunt the rest, instead of watching",
+			"kind": "toggle",
+			"file": [
+				"horde"
+			],
+			"starts": "Off",
+			"default": false,
+			"shows": [
+				[
+					[
+						"Players fight",
+						[
+							"Off"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "horde_kit",
+			"tab": "Gear",
+			"label": "Zombie kit",
+			"help": "What the fallen rise with. They always wear a zombie's head, and rags wherever the kit leaves armour off; none of it leaves the arena",
+			"kind": "items",
+			"file": [
+				"horde_kit"
+			],
+			"starts": "1 Stone Sword",
+			"shows": [
+				[
+					"Players fight",
+					[
+						"Off"
+					]
+				],
+				[
+					[
+						"The fallen rise as zombies",
+						[
+							"On"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "respawn_kit",
+			"tab": "Gear",
+			"label": "Respawn kit",
+			"help": "",
+			"kind": "choice",
+			"file": [
+				"respawn_kit"
+			],
+			"starts": "The entry kit",
+			"default": "entry",
+			"choices": 3,
+			"options": [
+				[
+					"none",
+					"Nothing"
+				],
+				[
+					"entry",
+					"The entry kit"
+				],
+				[
+					"custom",
+					"Its own"
+				]
+			]
+		},
+		{
+			"key": "respawn_custom",
+			"tab": "Gear",
+			"label": "Respawn items",
+			"help": "",
+			"kind": "items",
+			"file": [
+				"respawn_custom"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Respawn kit",
+						[
+							"Its own"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "death_compasses",
+			"tab": "Gear",
+			"label": "Death compasses",
+			"help": "Dead Heads' compass pointing back at where you fell",
+			"kind": "toggle",
+			"file": [
+				"death_compasses"
+			],
+			"starts": "On",
+			"default": true
+		},
+		{
+			"key": "head_lock",
+			"tab": "Gear",
+			"label": "Heads locked for",
+			"help": "How long a dead player's head, with everything they had, stays theirs before anyone can empty it",
+			"kind": "number",
+			"file": [
+				"head_lock"
+			],
+			"starts": "The server's time",
+			"default": -1,
+			"stops": [
+				[
+					-1,
+					"The server's time"
+				],
+				[
+					0,
+					"Nobody: anyone's"
+				],
+				[
+					1,
+					"1 minute"
+				],
+				[
+					2,
+					"2 minutes"
+				],
+				[
+					3,
+					"3 minutes"
+				],
+				[
+					5,
+					"5 minutes"
+				],
+				[
+					10,
+					"10 minutes"
+				],
+				[
+					15,
+					"15 minutes"
+				],
+				[
+					30,
+					"30 minutes"
+				],
+				[
+					60,
+					"1 hour"
+				]
+			]
+		},
+		{
+			"key": "traversal",
+			"tab": "Gear",
+			"label": "Inventories",
+			"help": "Kept apart: what you carry waits outside, and what you pick up inside stays in",
+			"kind": "choice",
+			"file": [
+				"traversal"
+			],
+			"starts": "Kept apart",
+			"default": "isolated",
+			"choices": 3,
+			"options": [
+				[
+					"free",
+					"Pass freely"
+				],
+				[
+					"isolated",
+					"Kept apart"
+				],
+				[
+					"rewards",
+					"Kept apart, rewards out"
+				]
+			]
+		},
+		{
+			"key": "rewards",
+			"tab": "Gear",
+			"label": "Allowed out",
+			"help": "Items of these kinds come home with a player; everything else stays",
+			"kind": "items",
+			"file": [
+				"rewards"
+			],
+			"starts": "nothing",
+			"shows": [
+				[
+					[
+						"Inventories",
+						[
+							"Kept apart, rewards out"
+						]
+					]
+				]
+			]
+		},
+		{
+			"key": "winners_keep",
+			"tab": "Gear",
+			"label": "Winners take home",
+			"help": "On top of their own things. Pack: whatever they were carrying inside comes home too",
+			"kind": "choice",
+			"file": [
+				"winners_keep_pack"
+			],
+			"starts": "The prize",
+			"choices": 2,
+			"options": [
+				[
+					"prize",
+					"The prize"
+				],
+				[
+					"pack",
+					"Prize and pack"
+				]
+			],
+			"shows": [
+				[
+					[
+						"Played for",
+						[
+							"Kill count",
+							"Mob kills",
+							"Surviving days",
+							"King of the hill",
+							"Race",
+							"The odd one out",
+							"Landing hits",
+							"Keep-away",
+							"Hot potato",
+							"Golf",
+							"Tag",
+							"Hide and seek"
+						]
+					],
+					[
+						"Lives",
+						[
+							"Each player's own",
+							"One pool per team"
+						]
+					],
+					[
+						"End with one side left",
+						[
+							"On"
+						]
+					]
+				]
+			]
+		}
+	],
+	"file_only": [
+		"saved",
+		"fog"
+	]
+}
