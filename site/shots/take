@@ -1,0 +1,93 @@
+#!/bin/bash
+# Retakes the docs' pictures and the settings page's facts: take [group...], every group by default (`tests` below).
+#
+# The groups run one after another in one real client, on a virtual screen, in worlds of their own, in a copy of this
+# checkout and of ../pandorical as last committed, so nothing here is built or changed but the pictures and
+# settings.json. Their players and names are made up. It needs Java 25, xvfb-run, jq and the suite's mc-shots, and
+# ../pinata, ../dead-heads and ../loot-ender built, as each adds settings of its own. About half an hour for the lot
+# without a graphics card; where the suite has its build lock, it waits its turn.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+repo=$(readlink -f "$here/../..")
+suite=$(dirname "$repo")
+work=${SHOTS_WORK:-$(mktemp -d)}
+[ -n "${SHOTS_WORK:-}" ] || trap 'command rm -rf "$work"' EXIT
+
+# The game tests that take each group's pictures
+declare -A tests=(
+	[facts]=SiteFacts
+	[site]=SitePictures
+	[arena]=Showcase
+	[guess-who]=GuessWhoPlays
+	[connect-four]=ConnectFourPlays
+	[minesweeper]=MinesweeperPlays
+	[memory]=MemoryPlays
+	[bowling]=BowlingPlays
+	[cops]=CopsRobbersPlays
+	[chase]=ChasePlays
+)
+
+# What each leaves that the docs show, as <where it goes>/<picture>[@<crop, for mc-shots>]
+declare -A pictures=(
+	[facts]=""
+	[site]="site/pictures/menu site/pictures/editor site/pictures/fight site/pictures/sky-islands@660,400,1260,775 site/pictures/one-chunk@420,130,1500,805 site/pictures/team-walls@460,120,1420,720 site/pictures/maze@440,290,1480,940 site/pictures/pool@560,320,1680,1020 site/pictures/battleship@200,300,1700,860 site/pictures/soccer@640,240,1920,1040 site/pictures/golf@480,200,1600,900"
+	[arena]="screenshots/arena"
+	[guess-who]="screenshots/guess-who@0,120,1920,1080"
+	[connect-four]="screenshots/connect-four@160,0,1760,960"
+	[minesweeper]="screenshots/minesweeper@0,240,1920,1080"
+	[memory]="screenshots/memory@0,240,1920,1000"
+	[bowling]="screenshots/bowling-pins@200,120,1920,1080"
+	[cops]="screenshots/cops-and-robbers@0,120,1920,1080"
+	[chase]="screenshots/tag@0,60,1920,1080 screenshots/hide-and-seek@0,330,1920,1080"
+)
+
+groups=("$@")
+((${#groups[@]})) || groups=(facts site arena guess-who connect-four minesweeper memory bowling cops chase)
+for group in "${groups[@]}"; do
+	[ -n "${tests[$group]:-}" ] || { echo "no group $group: ${!tests[*]}" >&2; exit 2; }
+done
+
+copy=$work/pvp-dimensions
+mkdir -p "$copy" "$work/pandorical" "$work/pinata/build/libs" "$work/mods"
+(cd "$repo" && git ls-files -z --cached --others --exclude-standard | xargs -0 sh -c 'for f; do [ -e "$f" ] && printf "%s\0" "$f"; done' _ |
+	tar --null -T - -c) | tar -C "$copy" -x
+command rm -rf "$copy/screenshots"
+git -C "$suite/pandorical" archive HEAD | tar -C "$work/pandorical" -x
+for mod in pinata dead-heads loot-ender; do
+	version=$(sed -n 's/^mod_version *= *//p' "$suite/$mod/gradle.properties")
+	cp "$suite/$mod/build/libs/$mod-$version.jar" "$work/mods/"
+done
+cp "$suite/pinata/gradle.properties" "$work/pinata/"
+cp "$work"/mods/pinata-*.jar "$work/pinata/build/libs/"
+
+# Only the tests asked for, and without the test mod's own game, rule and demo, which are nobody's settings
+manifest=$copy/src/gametest/resources/fabric.mod.json
+chosen=$(for group in "${groups[@]}"; do echo "justfatlard.pvp_dimensions.gametest.${tests[$group]}"; done | jq -R . | jq -s .)
+jq --argjson tests "$chosen" '.entrypoints = {main: .entrypoints.main, "fabric-client-gametest": $tests}' \
+	"$manifest" > "$manifest.next" && mv "$manifest.next" "$manifest"
+
+lock=$(command -v mc-suite-lock || true)
+if ! (cd "$copy" && $lock nice xvfb-run -a -s "-screen 0 2048x1152x24" ./gradlew runClientGameTest --no-daemon \
+	-Ppictures -Ptest.level=full -Ptest.heap="${SHOTS_HEAP:-2g}" -Ptest.addMods="$work/mods" --console=plain) > "$work/take.log" 2>&1; then
+	grep -E 'AssertionError|error:|Exception|FAILED' "$work/take.log" | head -20 >&2 || true
+	[ -n "${SHOTS_WORK:-}" ] && echo "the whole log: $work/take.log" >&2
+	exit 1
+fi
+
+for group in "${groups[@]}"; do
+	[ "$group" != facts ] || { cp "$copy/site/settings.json" "$repo/site/"; echo site/settings.json; }
+	for spec in ${pictures[$group]}; do
+		path=${spec%@*}
+		crop=${spec#"$path"}
+		shot=$copy/screenshots/$(basename "$path").png
+		mc-shots "$shot" ${crop:+--crop "${crop#@}"} > /dev/null
+		for made in "${shot%.png}".{jpg,png}; do
+			[ -e "$made" ] || continue
+			mkdir -p "$repo/$(dirname "$path")"
+			command rm -f "$repo/$path".{jpg,png}
+			cp "$made" "$repo/$(dirname "$path")/"
+			echo "$(dirname "$path")/$(basename "$made")"
+		done
+	done
+done
