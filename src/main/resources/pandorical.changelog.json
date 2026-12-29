@@ -5,6 +5,11 @@
   ],
   "group": "Together",
   "versions": {
+    "1.21.0": [
+      "Two new games, Tag and Hide and seek.",
+      "Tag comes three ways: the tagged join in, freeze where they stand until somebody still free hits them, or swap places with whoever tagged them. Whoever stays free longest wins.",
+      "In Hide and seek the seekers count shut in a box while everybody else hides in a village, and whoever is found comes looking too."
+    ],
     "1.20.4": [
       "A game another mod brings keeps what to do in the corner of your screen, with its score line."
     ],
