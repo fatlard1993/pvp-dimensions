@@ -122,6 +122,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> justfatlard.pvp_dimensions.arena.Games.stopping());
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
+			justfatlard.pvp_dimensions.arena.EntityCap.clearAll();
 			justfatlard.pvp_dimensions.arena.Ambience.clear();
 			justfatlard.pvp_dimensions.world.SavedTerrains.clear();
 			try {
@@ -180,6 +181,10 @@ public class PvpDimensions implements ModInitializer {
 			}
 			Mobs.loaded(entity);
 			Horde.guard(entity);
+			justfatlard.pvp_dimensions.arena.EntityCap.loaded(entity, level);
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (Places.isArena(level.dimension())) justfatlard.pvp_dimensions.arena.EntityCap.unloaded(entity);
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			if (!(level instanceof ServerLevel serverLevel) || !Places.isArena(level.dimension())) return true;
@@ -198,6 +203,7 @@ public class PvpDimensions implements ModInitializer {
 			justfatlard.pvp_dimensions.arena.Ambience.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Loadouts.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.arena.Moments.forget(handler.getPlayer().getUUID());
+			justfatlard.pvp_dimensions.arena.EntityCap.forget(handler.getPlayer().getUUID());
 			justfatlard.pvp_dimensions.onboarding.Demos.forget(handler.getPlayer().getUUID());
 			// A demo ended by its player logging out never sees them leave it: the guide goes now.
 			justfatlard.pvp_dimensions.integration.Guides.leave(handler.getPlayer());
@@ -319,6 +325,7 @@ public class PvpDimensions implements ModInitializer {
 		PandoricalApi.commandHelp().describe("/pvp leave", "Leave the arena you are in, giving up the match.");
 		PandoricalApi.commandHelp().describe("/pvp loadout", "Pick what you carry into the next round.");
 		PandoricalApi.commandHelp().describe("/pvp begin", "Start the match everyone is waiting in.");
+		PandoricalApi.commandHelp().describe("/pvp clear", "Clear the animals nobody owns out of your arena; pets and named ones stay.");
 		PandoricalApi.commandHelp().describe("/pvp invite", "Bring somebody into the arena you are in.");
 		PandoricalApi.commandHelp().describe("/pvp demos", "Every mod's demo, played or not; pick one to play it.");
 		PandoricalApi.commandHelp().describe("/pvp demo", "Play a mod's demo by its id, even from inside another.");

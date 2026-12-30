@@ -64,6 +64,10 @@ public final class Fields {
 	/** Chunks a player may see through the fog, thickest last; nought for no fog. */
 	private static final int[] FOG = {0, 12, 8, 6, 4, 3, 2};
 
+	/** Animals, boats and carts an arena holds: by its mode, no limit, or a number. */
+	private static final int[] ENTITY_CAPS = {-1, 0, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000};
+	public static final int MOST_ENTITIES = 1000;
+
 	/** Biggest arena a preset may ask for. Past sixteen it says so, since smaller plays better. */
 	public static final int MAX_SIZE = 32;
 	public static final int ROOMY_SIZE = 16;
@@ -436,6 +440,10 @@ public final class Fields {
 		fields.add(new Field.Note(ARENA, "team_bases.note", true, Summary::basesNeedSides));
 		fields.add(new Field.Number(ARENA, "fog", "Fog", FOG, Fields::fogWords, p -> p.fog, (p, v) -> p.fog = v)
 			.help("How far anyone inside can see; nobody sees further than their own render distance"));
+		fields.add(new Field.Number(ARENA, "entity_cap", "Room for animals", ENTITY_CAPS,
+			v -> v < 0 ? Preset.CREATIVE_ENTITIES + " in creative" : v == 0 ? "No limit" : String.valueOf(v), p -> p.entityCap, (p, v) -> p.entityCap = v)
+			.help("Every animal, monster, boat and minecart counts. Full, no more hatch, breed or spawn till some are gone; pets always follow their owner in")
+			.when(p -> p.activeGoal() != Preset.Goal.GAME));
 		fields.add(new Field.Heading(ARENA, "sounds_heading", "Sounds"));
 		fields.add(new Field.Choice(ARENA, "ambience", "Sounds like", Sounds::moodOptions, Sounds::moodKey, Sounds::setMood)
 			.help("For players with Pandorical's richer ambience on, one of the moods its server shares. Tense hushes the birds under a low wind, stormy howls, silent takes nature away; what is set below wins over the mood"));

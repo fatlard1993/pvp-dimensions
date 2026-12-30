@@ -412,6 +412,10 @@ public final class Preset {
 	public BaseStyle teamBases = BaseStyle.NONE;
 	/** How far anyone inside can see, in chunks, before the fog; 0 for as far as their own settings let them. */
 	public int fog = 0;
+	/** Room in a creative arena whose preset names no number. */
+	public static final int CREATIVE_ENTITIES = 150;
+	/** How many creatures, boats and minecarts the arena holds; 0 for no limit, -1 for {@link #CREATIVE_ENTITIES} while it is creative and no limit otherwise. */
+	public int entityCap = -1;
 	/** One of Pandorical's shared ambience moods, by id ({@code pandorical:tense}); empty for none, the calm. */
 	public String mood = "";
 	/** How far nature's sounds are quieted inside, in percent, for players with Pandorical's richer ambience; 0 leaves it to the mood. */
@@ -742,6 +746,12 @@ public final class Preset {
 	/** Whether it is creative at any point: anything could be made then, so nothing may be carried out. */
 	public boolean creative() {
 		return gameMode == GameRule.CREATIVE || modeChanges.stream().anyMatch(change -> change.mode == GameRule.CREATIVE);
+	}
+
+	/** How many creatures, boats and minecarts it holds in this mode, or 0 for no limit. Another mod's game keeps its own numbers. */
+	public int entityLimit(GameRule now) {
+		if (activeGoal() == Goal.GAME) return 0;
+		return entityCap >= 0 ? entityCap : now == GameRule.CREATIVE ? CREATIVE_ENTITIES : 0;
 	}
 
 	/** Whether it is custom at any point, so its powers are set. */

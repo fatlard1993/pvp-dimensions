@@ -24,7 +24,7 @@ public final class LiveRules {
 		"life", "pvp", "late_join", "last_side", "loadout_repick", "death_compasses",
 		"kill_target", "hit_target", "goal_target", "keep_target", "mob_goal_count", "day_goal", "captures",
 		"hill_target", "bank_target", "heist_target", "takeover_percent",
-		"mobs", "mob_rarity", "difficulty_grows", "zombies_break",
+		"mobs", "mob_rarity", "difficulty_grows", "zombies_break", "entity_cap",
 		"pinata_minutes", "pinata_count", "pinata_regardless");
 
 	/** This preset, just saved as {@code id}: carried into each fight running from it. */

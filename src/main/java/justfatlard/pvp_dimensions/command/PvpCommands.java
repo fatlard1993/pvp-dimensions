@@ -19,6 +19,7 @@ import justfatlard.pvp_dimensions.Access;
 import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
+import justfatlard.pvp_dimensions.arena.EntityCap;
 import justfatlard.pvp_dimensions.arena.Spies;
 import justfatlard.pvp_dimensions.arena.Places;
 import justfatlard.pvp_dimensions.arena.Portals;
@@ -146,6 +147,22 @@ public final class PvpCommands {
 				.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
 					.executes(context -> run(context, player -> moreTime(player,
 						Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena")), 0))))));
+
+		root.then(Commands.literal("clear")
+			.executes(context -> run(context, player -> clear(player, Arenas.of(player))))
+			.then(Commands.argument("arena", StringArgument.word()).suggests(SuggestionProviders.serverOnly(PvpCommands::arenas))
+				.executes(context -> {
+					Arena arena = Arenas.get(context.getSource().getServer(), StringArgument.getString(context, "arena"));
+					ServerPlayer player = context.getSource().getPlayer();
+					if (player == null) {
+						if (arena == null) return fail(context, "No arena called that");
+						int gone = EntityCap.clear(context.getSource().getServer(), arena, "The server");
+						context.getSource().sendSuccess(() -> Component.literal(gone + " cleared from " + arena.title()), true);
+						return 1;
+					}
+					clear(player, arena);
+					return 1;
+				})));
 
 		root.then(Commands.literal("end")
 			.executes(context -> run(context, player -> end(player, Arenas.of(player))))
@@ -317,6 +334,20 @@ public final class PvpCommands {
 		}
 		String refused = Arenas.moreTime(player.level().getServer(), arena, minutes, player.getGameProfile().name());
 		if (refused != null) Say.to(player, refused);
+	}
+
+	private static void clear(ServerPlayer player, @Nullable Arena arena) {
+		if (arena == null) {
+			Say.to(player, "No arena to clear");
+			return;
+		}
+		if (!EntityCap.mayClear(player, arena)) {
+			Say.to(player, "Only " + arena.hostName + " or an admin can clear " + arena.title());
+			return;
+		}
+		int gone = EntityCap.clear(player.level().getServer(), arena, player.getGameProfile().name());
+		if (gone == 0) Say.to(player, "No animals to clear: any in there are somebody's, or have a name, lead or saddle");
+		else if (Arenas.of(player) != arena) Say.to(player, gone + " cleared from " + arena.title());
 	}
 
 	private static void end(ServerPlayer player, @Nullable Arena arena) {

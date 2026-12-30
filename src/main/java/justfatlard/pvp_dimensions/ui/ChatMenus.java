@@ -79,6 +79,9 @@ public final class ChatMenus {
 				if (arena.phase == Arena.Phase.LIVE && arena.endsAt > 0 && arena.closesAt == 0) {
 					line.append(" ").append(Say.button("+10m", "/pvp time add 10 " + arena.id)).append(" ").append(Say.button("No end", "/pvp time forever " + arena.id));
 				}
+				if (arena == mine && arena.phase == Arena.Phase.LIVE && justfatlard.pvp_dimensions.arena.EntityCap.clearable(arena) > 0) {
+					line.append(" ").append(Say.button("Clear animals", "/pvp clear"));
+				}
 				line.append(" ").append(Say.button("End", "/pvp end " + arena.id));
 			}
 			Say.to(player, line);

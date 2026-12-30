@@ -3,11 +3,18 @@
   "package": "justfatlard.pvp_dimensions.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AnimalMixin",
     "BlockItemMixin",
+    "BoatItemMixin",
+    "BucketItemMixin",
+    "CarvedPumpkinBlockMixin",
+    "DispenserBlockMixin",
     "EntityMixin",
+    "FoxAccessor",
     "IronGolemMixin",
     "ItemEntityMixin",
     "LevelMixin",
+    "MinecartItemMixin",
     "MobAccessor",
     "MobMixin",
     "NaturalSpawnerMixin",
@@ -20,7 +27,10 @@
     "ServerPlayerMixin",
     "ProjectileHitMixin",
     "MeleeHitMixin",
-    "SulfurCubeMixin"
+    "SpawnEggItemMixin",
+    "SulfurCubeMixin",
+    "SummonCommandMixin",
+    "WitherSkullBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -14,6 +14,7 @@ import justfatlard.pvp_dimensions.Access;
 import justfatlard.pvp_dimensions.Say;
 import justfatlard.pvp_dimensions.arena.Arena;
 import justfatlard.pvp_dimensions.arena.Arenas;
+import justfatlard.pvp_dimensions.arena.EntityCap;
 import justfatlard.pvp_dimensions.arena.Places;
 import justfatlard.pvp_dimensions.arena.Travel;
 import justfatlard.pvp_dimensions.arena.Visit;
@@ -57,6 +58,8 @@ public final class MainScreen {
 	private static final Map<UUID, String> open = new ConcurrentHashMap<>();
 	/** Players looking at the running arenas alone, to pick one to join: kept through every rebuild. */
 	private static final java.util.Set<UUID> joining = ConcurrentHashMap.newKeySet();
+	/** Who has pressed Clear once, and is being asked if they are sure. */
+	private static final java.util.Set<UUID> clearing = ConcurrentHashMap.newKeySet();
 
 	static void register(ScreenApi screens) {
 		screens.onActionFallback(TYPE, MainScreen::pressed);
@@ -64,6 +67,7 @@ public final class MainScreen {
 			open.remove(player.getUUID());
 			choosing.remove(player.getUUID());
 			joining.remove(player.getUUID());
+			clearing.remove(player.getUUID());
 		});
 	}
 
@@ -71,6 +75,7 @@ public final class MainScreen {
 		open.remove(player);
 		choosing.remove(player);
 		joining.remove(player);
+		clearing.remove(player);
 	}
 
 	/** The whole menu. */
@@ -124,11 +129,18 @@ public final class MainScreen {
 		Arena mine = Arenas.of(player);
 		if (mine != null) {
 			over.add(icon("mine_icon", PAD, y + 2, mine.preset.icon, 1F));
-			under.add(text("mine", PAD + ICON + 4, y + 6, clip("In " + mine.title(), 22)));
 			int x = PAD + inner;
+			int unowned = mine.phase == Arena.Phase.LIVE && EntityCap.mayClear(player, mine) ? EntityCap.clearable(mine) : 0;
+			under.add(text("mine", PAD + ICON + 4, y + 6, clip("In " + mine.title(), unowned > 0 ? 14 : 22)));
 			if (mine.preset.exitCommand || tier == Access.Tier.ADMIN) {
 				x -= 46;
 				under.add(button("leave", x, y, 46, BUTTON, "Leave", "Go home"));
+			}
+			if (unowned > 0) {
+				x -= 62;
+				boolean sure = clearing.contains(player.getUUID());
+				under.add(button("clear", x, y, 60, BUTTON, sure ? "Sure?" : "Clear " + unowned,
+					"Send off the " + unowned + (unowned == 1 ? " animal" : " animals") + " nobody owns. Pets, and any with a name, lead or saddle, stay"));
 			}
 			if (mine.phase == Arena.Phase.LOBBY && (mine.host.equals(player.getUUID()) || tier == Access.Tier.ADMIN)) {
 				x -= 50;
@@ -342,6 +354,13 @@ public final class MainScreen {
 					close(player);
 					Arenas.goLive(server, arena);
 				}
+			}
+			case "clear" -> {
+				Arena arena = Arenas.of(player);
+				if (arena == null || !EntityCap.mayClear(player, arena)) return;
+				if (!clearing.remove(player.getUUID())) clearing.add(player.getUUID());
+				else EntityCap.clear(server, arena, player.getGameProfile().name());
+				show(player);
 			}
 			case "new" -> {
 				if (tier != Access.Tier.ADMIN) return;

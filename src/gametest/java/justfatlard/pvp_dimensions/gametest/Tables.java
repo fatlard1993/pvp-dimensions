@@ -41,6 +41,17 @@ final class Tables {
 		server.waitFor(s -> arena(s) != null && arena(s).phase == Arena.Phase.LIVE, 2400);
 	}
 
+	/** A second arena, a Build one nobody is in, beside whatever is running. */
+	static void neighbour(TestServerContext server) {
+		server.runOnServer(s -> {
+			Preset preset = Kinds.BUILD.make();
+			check(Arenas.start(s, null, "neighbour-test", preset, new Arenas.Start(Arenas.Invite.NOBODY, List.of(), false, false), complaint -> {
+				throw new AssertionError("the arena would not start: " + complaint);
+			}) != null, "no second arena");
+		});
+		server.waitFor(s -> Arenas.running(s).size() == 2 && Arenas.running(s).get(1).phase == Arena.Phase.LIVE, 2400);
+	}
+
 	static Arena arena(MinecraftServer server) {
 		List<Arena> running = Arenas.running(server);
 		return running.isEmpty() ? null : running.get(0);

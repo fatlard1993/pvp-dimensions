@@ -720,6 +720,7 @@ public final class Arenas {
 	public static void tick(MinecraftServer server) {
 		prepare(server);
 		Jobs.tick();
+		EntityCap.tick(server);
 		Curtain.tick();
 		Waves.drain(server);
 		Landing.setDown(server);
@@ -1043,6 +1044,7 @@ public final class Arenas {
 		Weather.forget(arena);
 		Traps.forget(arena);
 		Waves.forget(arena);
+		EntityCap.forget(arena);
 		lastMobs.remove(arena.id);
 		Portals.darken(server, arena);
 		Teams.remove(server, arena);

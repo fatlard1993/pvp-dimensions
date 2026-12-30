@@ -579,6 +579,7 @@ public final class Presets {
 		json.addProperty("team_walls", p.teamWalls);
 		json.addProperty("team_bases", name(p.teamBases));
 		json.addProperty("fog", p.fog);
+		json.addProperty("entity_cap", p.entityCap);
 		json.addProperty("mood", p.mood);
 		json.addProperty("hush", p.hush);
 		JsonArray play = new JsonArray();
@@ -869,6 +870,7 @@ public final class Presets {
 		bool(json, "team_walls", v -> p.teamWalls = v);
 		p.teamBases = choice(json, "team_bases", Preset.BaseStyle.class, p.teamBases);
 		integer(json, "fog", v -> p.fog = Math.max(0, Math.min(32, v)));
+		integer(json, "entity_cap", v -> p.entityCap = Math.clamp(v, -1, Fields.MOST_ENTITIES));
 		integer(json, "hush", v -> p.hush = Math.max(0, Math.min(100, v)));
 		p.ambiencePlay = strands(json, "ambience_play");
 		p.ambienceMute = strands(json, "ambience_mute");

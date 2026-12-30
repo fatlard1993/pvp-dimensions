@@ -11,6 +11,7 @@
 | `/pvp invite <names \| everyone> [arena]` | host, players | Invite more, to the arena you're in or host unless named |
 | `/pvp light <arena>` | host | Light another frame |
 | `/pvp accuse <player>`, `/pvp agree` | players | The odd one out: put a name up; back it |
+| `/pvp clear [arena]` | host | Send off every animal, golem, villager and monster nobody owns; also Clear in the menu while you're inside. Pets, and any with a name, a lead or a saddle, stay, and so do boats, minecarts and the arena's own mobs |
 | `/pvp end [arena]`, `/pvp list` | host, anyone | End one; list them |
 | `/pvp time add <minutes> [arena]`, `/pvp time forever [arena]` | host | More time for a fight under way, or no time limit at all; also +10m and No end beside End in the menu. A shrinking border fits the new end, or stops shrinking |
 | `/pvp demos`, `/pvp demo <mod>` | anyone | Every mod's demo, played or not; play one, from home or from inside another |

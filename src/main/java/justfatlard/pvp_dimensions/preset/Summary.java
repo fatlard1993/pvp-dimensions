@@ -28,9 +28,17 @@ public final class Summary {
 		if (mobs != null) said.add(mobs + ".");
 		String weather = weather(p);
 		if (weather != null) said.add(weather + ".");
+		String room = room(p);
+		if (room != null) said.add(room + ".");
 		said.add(gear(p) + ".");
 		said.add(waysHome(p) + ".");
 		return said;
+	}
+
+	private static @Nullable String room(Preset p) {
+		if (p.entityCap < 0 && !p.creative()) return null;
+		int limit = p.entityLimit(Preset.GameRule.CREATIVE);
+		return limit == 0 ? null : "Room for " + limit + " animals, boats and carts" + (p.entityCap < 0 ? " while it is creative" : "");
 	}
 
 	/** Every override that applies to this preset. */

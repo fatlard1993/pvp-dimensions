@@ -84,6 +84,7 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `arena/Traps.java` | Who put each block down, for crediting a trap's kill |
 | `arena/Moments.java` | The moments worth a cheer: kill bursts, long shots, assists, avenging, captures, the hill, waves, big game, surviving |
 | `preset/Needs.java` | The mods a preset names beyond the game, and whether this server has them; sharing is copying the file |
+| `arena/EntityCap.java`, `integration/BetterCompanions.java` | How many animals, boats and carts an arena holds: counted as they load and unload, turned away as they are added, and cleared on request; whose a companion is |
 | `arena/GiantSmash.java` | The giant's one attack: a marked spot, cracking, then the smash that breaks it |
 | `arena/ZombieBreaks.java` | A stuck zombie banging through what's in its way, doors and trapdoors first, where the preset allows |
 | `arena/Waves.java` | Mobs in waves: sending each, counting what is left, what comes after the last |
@@ -109,8 +110,10 @@ made in `createState` from the level's seed, passing it in place of the blank on
 | `mixin/ServerPlayerMixin.java` | Respawning inside; the arena's own PvP rule, and the horde's |
 | `mixin/PlayerListMixin.java` | The arena's border sent after the dimension's |
 | `mixin/EntityMixin.java` | No pet or mob carried across a kept-apart arena's edge, or from one arena plot to another |
-| `mixin/NaturalSpawnerMixin.java` | No hostile mob spawns by darkness in an arena |
-| `mixin/ServerLevelMixin.java`, `mixin/LevelMixin.java` | No world weather in arena worlds; rain there falls by each arena's own |
+| `mixin/NaturalSpawnerMixin.java` | No hostile mob spawns by darkness in an arena, and nothing at all in a full one |
+| `mixin/ServerLevelMixin.java`, `mixin/LevelMixin.java` | No world weather in arena worlds; rain there falls by each arena's own. Nothing newly made is added to a full arena |
+| `mixin/SpawnEggItemMixin.java`, `mixin/BucketItemMixin.java`, `mixin/BoatItemMixin.java`, `mixin/MinecartItemMixin.java`, `mixin/DispenserBlockMixin.java`, `mixin/AnimalMixin.java`, `mixin/CarvedPumpkinBlockMixin.java`, `mixin/WitherSkullBlockMixin.java` | A full arena refusing before anything is used up, and saying why |
+| `mixin/SummonCommandMixin.java`, `mixin/MobMixin.java` | What a full arena never refuses: a command's, and one creature turning into another |
 | `mixin/ItemEntityMixin.java` | The horde picks nothing up |
 | `mixin/ServerExplosionMixin.java` | Blasts leave standing what may not be broken |
 | `mixin/BlockItemMixin.java`, `mixin/PrimedTntAccessor.java` | Remembering who placed a block, and not using up custom's endless blocks; lighting TNT in its placer's name |
