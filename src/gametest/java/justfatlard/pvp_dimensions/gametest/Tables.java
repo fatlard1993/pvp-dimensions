@@ -8,6 +8,7 @@ import justfatlard.pvp_dimensions.arena.Arenas;
 import justfatlard.pvp_dimensions.preset.Kinds;
 import justfatlard.pvp_dimensions.preset.Preset;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -20,12 +21,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What the table-game tests share: an arena started from a kind, a right-click, a look, and a picture. */
 final class Tables {
 	private Tables() {}
+
+	/** An item has no components until a world has opened in this game, and a preset holds items: a test that opens none of its own can still run by itself. */
+	static void itemsReady(ClientGameTestContext context) {
+		if (context.computeOnClient(client -> Items.STICK.builtInRegistryHolder().areComponentsBound())) return;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+		}
+		context.waitTicks(10);
+	}
 
 	static void start(TestServerContext server, TestServerConnection connection, Kinds kind, Consumer<Preset> tweak) {
 		server.runOnServer(s -> {

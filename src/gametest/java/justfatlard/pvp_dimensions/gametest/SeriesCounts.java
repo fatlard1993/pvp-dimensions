@@ -24,6 +24,7 @@ public final class SeriesCounts implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		Tables.itemsReady(context);
 		context.runOnClient(client -> {
 			roundTrip();
 			oneRoundIsNotASeries();

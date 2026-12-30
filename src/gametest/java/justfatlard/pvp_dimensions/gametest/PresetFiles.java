@@ -24,6 +24,7 @@ public final class PresetFiles implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		Tables.itemsReady(context);
 		context.runOnClient(client -> {
 			wrappedIsWhatIsWritten();
 			bareStillReads();

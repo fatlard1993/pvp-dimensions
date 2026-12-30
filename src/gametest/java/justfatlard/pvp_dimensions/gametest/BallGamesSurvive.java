@@ -18,6 +18,7 @@ public final class BallGamesSurvive implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		Tables.itemsReady(context);
 		context.runOnClient(client -> {
 			Preset preset = new Preset();
 			preset.mode = Preset.Mode.TEAMS;
