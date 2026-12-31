@@ -5,6 +5,13 @@
   ],
   "group": "Together",
   "versions": {
+    "1.21.1": [
+      "A race can be run across rails, minecarts dashing back and forth in the way and some of them throwing potions.",
+      "Where inventories pass freely, your own things stay yours through a respawn's kit, a game mode change and rising with the horde.",
+      "A monster an arena sends away can no longer stop the server, or go on being counted by it.",
+      "An arena holds only so many animals, boats and carts, 150 where it is creative unless its preset says otherwise, and its host can clear out the ones nobody owns.",
+      "Leaving a world with an arena still running no longer takes ground from the arenas of the next world you open."
+    ],
     "1.21.0": [
       "Two new games, Tag and Hide and seek.",
       "Tag comes three ways: the tagged join in, freeze where they stand until somebody still free hits them, or swap places with whoever tagged them. Whoever stays free longest wins.",
