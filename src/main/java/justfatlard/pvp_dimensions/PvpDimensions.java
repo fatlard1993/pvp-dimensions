@@ -123,6 +123,7 @@ public class PvpDimensions implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
 			Footprints.clear();
 			justfatlard.pvp_dimensions.arena.EntityCap.clearAll();
+			justfatlard.pvp_dimensions.arena.Layout.clearAll();
 			justfatlard.pvp_dimensions.arena.Ambience.clear();
 			justfatlard.pvp_dimensions.world.SavedTerrains.clear();
 			try {

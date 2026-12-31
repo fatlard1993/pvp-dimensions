@@ -307,4 +307,8 @@ public final class Layout {
 		areas.remove(arena.id);
 	}
 
+	/** The world is closed, and saved: the next one opened numbers its arenas from the start again. */
+	public static void clearAll() {
+		areas.clear();
+	}
 }
