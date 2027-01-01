@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -41,7 +43,13 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
 
@@ -67,6 +75,9 @@ import org.jspecify.annotations.Nullable;
  * same rules that lay them at home.
  */
 public final class ArenaGenerator extends ChunkGenerator {
+	/** How many ways a placed village is laid out at most; each takes half a second. */
+	public static final int LAYOUTS = 5;
+
 	public static final MapCodec<ArenaGenerator> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.biomeSource),
 		NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(generator -> generator.settings)
@@ -233,33 +244,76 @@ public final class ArenaGenerator extends ChunkGenerator {
 		}
 		Structures structures = footprint.terrain().structures();
 		return CompletableFuture.supplyAsync(() -> {
-			net.minecraft.world.level.biome.Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
 			ChunkPos here = centerChunk.getPos();
 			if (structures.mode() == Structures.Mode.PLACE) {
-				java.util.List<Holder<net.minecraft.world.level.levelgen.structure.Structure>> placed = structures.placed(registryAccess);
+				java.util.List<Holder<Structure>> placed = structures.placed(registryAccess);
 				java.util.List<ChunkPos> spots = structures.spots(footprint, placed.size());
 				for (int i = 0; i < placed.size(); i++) {
 					if (!spots.get(i).equals(here)) continue;
-					Holder<net.minecraft.world.level.levelgen.structure.Structure> structure = placed.get(i);
+					Holder<Structure> structure = placed.get(i);
 					if (structureManager.getStartForStructure(structure.value(), centerChunk) != null) continue;
-					net.minecraft.world.level.levelgen.structure.StructureStart start = structure.value().generate(structure, level, registryAccess, this,
-						getBiomeSource(), climate, state.randomState(), templates, state.getLevelSeed() ^ structures.seed(), here, centerChunk, biome -> true);
+					StructureStart start = fullest(structure, level, registryAccess, state.randomState(),
+						templates, state.getLevelSeed() ^ structures.seed(), here, centerChunk, footprint, LAYOUTS);
 					if (start != null) structureManager.setStartForStructure(start.getStructure(), start, centerChunk);
 				}
 				return centerChunk;
 			}
+			Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
 			for (Holder<StructureSet> set : state.possibleStructureSets()) {
 				java.util.List<StructureSet.StructureSelectionEntry> kept = set.value().structures().stream()
 					.filter(entry -> structures.picks(entry.structure()))
 					.filter(entry -> structureManager.getStartForStructure(entry.structure().value(), centerChunk) == null)
 					.toList();
 				if (kept.isEmpty() || !set.value().placement().isStructureChunk(state, here.x(), here.z())) continue;
-				net.minecraft.world.level.levelgen.structure.StructureStart start = new StructureSet(kept, set.value().placement())
+				StructureStart start = new StructureSet(kept, set.value().placement())
 					.tryGenerateStartInChunk(this, registryAccess, state, here, centerChunk, templates, level, climate);
 				if (start != null) structureManager.setStartForStructure(start.getStructure(), start, centerChunk);
 			}
 			return centerChunk;
 		}, net.minecraft.util.Util.backgroundExecutor().forName("createStructures"));
+	}
+
+	/**
+	 * A structure as it would stand here. A village comes out at any size, and grows off any side of the
+	 * ground it is given, so one that leaves the arena bare is laid out again another way, up to so many,
+	 * and the fullest kept. Only laid out: nothing of any is in the world yet. Everything else is as
+	 * big as it is meant to be, and is laid out once.
+	 */
+	public @Nullable StructureStart fullest(Holder<Structure> structure, ResourceKey<Level> level, HolderGetter.Provider registries, RandomState random,
+			StructureTemplateManager templates, long seed, ChunkPos at, LevelHeightAccessor heights, Footprint footprint, int layouts) {
+		Climate.Sampler climate = random.createClimateSampler(SamplerContext.builder().enableCaches().build());
+		StructureStart best = null;
+		int most = -1;
+		boolean village = structure.is(StructureTags.VILLAGE);
+		for (int layout = 0; layout < (village ? layouts : 1); layout++) {
+			StructureStart start = structure.value().generate(structure, level, registries, this, getBiomeSource(), climate, random, templates,
+				seed + layout * 0x9E3779B97F4A7C15L, at, heights, biome -> true);
+			if (start == null) continue;
+			int buildings = buildings(start, footprint);
+			if (buildings > most) {
+				most = buildings;
+				best = start;
+			}
+			if (!bare(buildings, footprint)) break;
+		}
+		return best;
+	}
+
+	/** Its buildings that stand wholly inside the arena: big enough to go into, and level, as a street that follows the ground is not. */
+	private static int buildings(StructureStart start, Footprint footprint) {
+		int buildings = 0;
+		for (StructurePiece piece : start.getPieces()) {
+			if (!(piece instanceof PoolElementStructurePiece part) || part.getElement().getProjection() != StructureTemplatePool.Projection.RIGID) continue;
+			BoundingBox box = piece.getBoundingBox();
+			if (box.getYSpan() < 4 || Math.min(box.getXSpan(), box.getZSpan()) < 5) continue;
+			if (footprint.containsBlock(box.minX(), box.minZ()) && footprint.containsBlock(box.maxX(), box.maxZ())) buildings++;
+		}
+		return buildings;
+	}
+
+	/** Fewer than a building to every six chunks of ground. */
+	private static boolean bare(int buildings, Footprint footprint) {
+		return buildings * 6 < footprint.chunks() * footprint.chunks();
 	}
 
 	@Override
