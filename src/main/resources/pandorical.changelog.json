@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.21.2": [
+      "A game in a village always has a village to play in: now and then only two or three houses of it stood inside the arena."
+    ],
     "1.21.1": [
       "A race can be run across rails, minecarts dashing back and forth in the way and some of them throwing potions.",
       "Where inventories pass freely, your own things stay yours through a respawn's kit, a game mode change and rising with the horde.",
