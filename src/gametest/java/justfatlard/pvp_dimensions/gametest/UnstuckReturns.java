@@ -47,12 +47,17 @@ public final class UnstuckReturns implements FabricClientGameTest {
 			// Moving while it waits calls it off.
 			server.runOnServer(s -> {
 				ServerPlayer player = connection.getServerPlayer();
+				anew(player);
 				player.teleportTo(stuck.x, stuck.y, stuck.z);
 				Unstuck.ask(player);
 			});
 			context.waitTicks(20);
-			server.runOnServer(s -> connection.getServerPlayer().teleportTo(stuck.x + 2, stuck.y, stuck.z));
-			context.waitTicks(140);
+			server.runOnServer(s -> {
+				ServerPlayer player = connection.getServerPlayer();
+				check(player.position().subtract(stuck).horizontalDistance() < 1, "taken back before the five seconds were up");
+				player.teleportTo(stuck.x + 2, stuck.y, stuck.z);
+			});
+			waited(context, server, connection);
 			server.runOnServer(s -> check(connection.getServerPlayer().position().subtract(stuck).horizontalDistance() < 4,
 				"moving did not call it off: the player is at " + connection.getServerPlayer().position()));
 
@@ -61,17 +66,33 @@ public final class UnstuckReturns implements FabricClientGameTest {
 				connection.getServerPlayer().teleportTo(stuck.x, stuck.y, stuck.z);
 				Unstuck.ask(connection.getServerPlayer());
 			});
-			context.waitTicks(140);
+			waited(context, server, connection);
 			server.runOnServer(s -> {
 				Vec3 at = connection.getServerPlayer().position();
 				check(at.subtract(start).horizontalDistance() < 5, "standing still did not bring the player back to " + start + ": at " + at);
 				connection.getServerPlayer().teleportTo(stuck.x, stuck.y, stuck.z);
 				Unstuck.ask(connection.getServerPlayer());
 			});
-			context.waitTicks(140);
+			waited(context, server, connection);
 			server.runOnServer(s -> check(connection.getServerPlayer().position().subtract(stuck).horizontalDistance() < 1,
 				"a second ask within the minute was not refused"));
 		}
+	}
+
+	/** Free to ask, whatever they asked for in the last minute: the game remembers it past the end of a world. */
+	static void anew(ServerPlayer player) {
+		Ago.by(60_000, Unstuck.class, "last", player.getUUID());
+	}
+
+	/** The five seconds asked of them, if they are still being counted. */
+	private static void waited(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		Vec3 asked = server.computeOnServer(s -> connection.getServerPlayer().position());
+		context.waitTicks(25);
+		server.runOnServer(s -> {
+			check(connection.getServerPlayer().position().subtract(asked).horizontalDistance() < 1, "taken back before the five seconds were up");
+			Ago.by(5_000, Unstuck.class, "asked", connection.getServerPlayer().getUUID());
+		});
+		context.waitTicks(25);
 	}
 
 	private static Arena arena(MinecraftServer server) {

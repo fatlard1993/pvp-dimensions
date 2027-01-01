@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -41,13 +42,21 @@ public final class EveryonePicks implements FabricClientGameTest {
 			server.runOnServer(s -> Arenas.goLive(s, arena(s)));
 			choosing(context, "as the fight starts");
 			holds(server, connection, Items.OAK_SAPLING);
-			// Late: long past the moments when a change of mind swaps the kit.
+			// Near the end of the fifteen seconds, a kit can still be swapped.
+			server.runOnServer(s -> {
+				ServerPlayer player = connection.getServerPlayer();
+				player.getInventory().clearContent();
+				Loadouts.equip(player, arena(s), member(connection), true);
+				check(Ago.by(13_000, Loadouts.class, "handed", player.getUUID()), "no kit was handed over");
+				check(Loadouts.fresh(player), "a kit handed over thirteen seconds ago can't be swapped");
+			});
+			// Late: past the moments when a change of mind swaps the kit.
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
-			context.waitTicks(340);
+			later(context, server, connection);
 			server.runOnServer(s -> Loadouts.pick(connection.getServerPlayer(), arena(s), member(connection), 1));
 			holds(server, connection, Items.IRON_SWORD);
 			// The pick is made, so a second thought this late is refused, and said to be: nobody comes back with a kit here.
-			context.waitTicks(340);
+			later(context, server, connection);
 			server.runOnServer(s -> Loadouts.pick(connection.getServerPlayer(), arena(s), member(connection), 2));
 			holds(server, connection, Items.IRON_SWORD);
 			server.runOnServer(s -> check(member(connection).loadout == 1, "a pick that can never be handed over is kept as theirs"));
@@ -108,6 +117,14 @@ public final class EveryonePicks implements FabricClientGameTest {
 			}
 			System.out.println("[pvp-dimensions test] PASSED EveryonePicks");
 		}
+	}
+
+	private static void later(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		server.runOnServer(s -> {
+			Ago.by(16_000, Loadouts.class, "handed", connection.getServerPlayer().getUUID());
+			check(!Loadouts.fresh(connection.getServerPlayer()), "a kit handed over sixteen seconds ago still swaps");
+		});
+		context.waitTicks(25);
 	}
 
 	private static boolean shown(net.minecraft.client.Minecraft client) {

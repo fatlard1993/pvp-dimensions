@@ -1,5 +1,6 @@
 package justfatlard.pvp_dimensions.gametest;
 
+import justfatlard.pandorical.gametest.Pictures;
 import static justfatlard.pvp_dimensions.gametest.Tables.arena;
 import static justfatlard.pvp_dimensions.gametest.Tables.check;
 
@@ -26,6 +27,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
@@ -81,7 +84,7 @@ public final class ChasePlays implements FabricClientGameTest {
 
 	private void plain(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
 		open(context, server, connection, Kinds.TAG, 2, preset -> preset.tagStyle = Preset.TagStyle.PLAIN);
-		chase(context, server);
+		begun(server);
 		server.runOnServer(s -> {
 			ServerPlayer me = connection.getServerPlayer();
 			// The client is made it, by whoever is, unless it already is.
@@ -126,7 +129,7 @@ public final class ChasePlays implements FabricClientGameTest {
 
 	private void spreading(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
 		open(context, server, connection, Kinds.TAG, 2, preset -> { });
-		chase(context, server);
+		begun(server);
 		context.waitTicks(40);
 		ServerPlayer late = server.computeOnServer(s -> {
 			ServerPlayer player = join(s, "Late");
@@ -184,14 +187,17 @@ public final class ChasePlays implements FabricClientGameTest {
 	private void freeze(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
 		open(context, server, connection, Kinds.TAG, 3, preset -> preset.tagStyle = Preset.TagStyle.FREEZE);
 		// Turn about until it is not the client's, so the client is there to be frozen.
-		chase(context, server);
+		begun(server);
 		if (server.computeOnServer(s -> role(s, connection.getServerPlayer()) == Role.IT)) {
 			server.runOnServer(s -> Chase.hurry(arena(s), 0));
 			context.waitTicks(3);
 			chase(context, server);
 		}
 		float fov = context.computeOnClient(client -> client.player.getFieldOfViewModifier(true, 1F));
-		server.runOnServer(s -> Chase.hit(only(s, Role.IT), connection.getServerPlayer()));
+		server.runOnServer(s -> {
+			clear(connection.getServerPlayer());
+			Chase.hit(only(s, Role.IT), connection.getServerPlayer());
+		});
 		context.waitTicks(15);
 		Vec3 stuck = server.computeOnServer(s -> connection.getServerPlayer().position());
 		context.getInput().holdKeyFor(options -> options.keyUp, 20);
@@ -217,7 +223,8 @@ public final class ChasePlays implements FabricClientGameTest {
 		context.getInput().holdKeyFor(options -> options.keyUp, 20);
 		server.runOnServer(s -> {
 			ServerPlayer me = connection.getServerPlayer();
-			check(me.position().distanceTo(stuck) > 0.5, "a thawed player can't walk");
+			check(me.position().distanceTo(stuck) > 0.5, "a thawed player can't walk: " + role(s, me) + " at " + me.position()
+				+ " facing " + me.getDirection() + ", before them " + me.level().getBlockState(me.blockPosition().relative(me.getDirection())));
 			for (ServerPlayer free : all(s, Role.FREE)) Chase.hit(only(s, Role.IT), free);
 		});
 		context.waitTicks(3);
@@ -270,15 +277,17 @@ public final class ChasePlays implements FabricClientGameTest {
 			Chase.hurry(arena, 31);
 			check(all(s, Role.FREE).size() == 2, all(s, Role.FREE).size() + " hiding, not two");
 			// A hider asks to be unstuck: it works, and gives them up.
-			Unstuck.ask(all(s, Role.FREE).get(0));
+			ServerPlayer stuck = all(s, Role.FREE).get(0);
+			UnstuckReturns.anew(stuck);
+			Unstuck.ask(stuck);
+			check(Ago.by(5_000, Unstuck.class, "asked", stuck.getUUID()), "a hider can't ask to be unstuck");
 		});
 		context.waitTicks(130);
 		server.runOnServer(s -> {
 			check(count(s, Role.IT) == 3, "/pvp unstuck took a hider back to the middle and left them hiding");
 			check(all(s, Role.FREE).stream().allMatch(hider -> points(s, hider) > 100), "hiding scores nothing");
 		});
-		context.waitTicks(60);
-		village(context, server, connection);
+		if (Pictures.wanted()) village(context, server, connection);
 		server.runOnServer(s -> Chase.hit(all(s, Role.IT).get(0), all(s, Role.FREE).get(0)));
 		context.waitTicks(3);
 		server.runOnServer(s -> check(Chase.step(arena(s)) == Step.BREAK, "with everybody found the turn did not end"));
@@ -344,7 +353,17 @@ public final class ChasePlays implements FabricClientGameTest {
 			check(connection.getServerPlayer().getInventory().countItem(Items.DIAMOND) == 0, "what was carried came in");
 			Arenas.goLive(s, arena(s));
 		});
+		// Before the client has drawn the ground, which can take longer than a head start.
+		server.waitFor(s -> Chase.step(arena(s)) == Step.READY, 400);
 		connection.waitForChunksRender();
+	}
+
+	/** The first turn come to its chase, which it may have by itself while the client was drawing the ground. */
+	private static void begun(TestServerContext server) {
+		server.runOnServer(s -> {
+			if (Chase.step(arena(s)) == Step.READY) Chase.hurry(arena(s), 1);
+		});
+		server.waitFor(s -> Chase.step(arena(s)) == Step.CHASE, 100);
 	}
 
 	/** The head start, or the hiding, hurried through to the chase. */
@@ -471,14 +490,24 @@ public final class ChasePlays implements FabricClientGameTest {
 		Tables.look(context, server, connection, server.computeOnServer(s -> connection.getServerPlayer().position()), at);
 	}
 
+	/** The ground is a different hill each time: nothing of it in a player's way. */
+	private static void clear(ServerPlayer player) {
+		for (int x = -5; x <= 5; x++) for (int y = 0; y <= 2; y++) for (int z = -5; z <= 5; z++) {
+			player.level().setBlockAndUpdate(player.blockPosition().offset(x, y, z), Blocks.AIR.defaultBlockState());
+		}
+	}
+
 	private static void beside(ServerPlayer me, ServerPlayer other) {
+		clear(me);
 		other.teleportTo(me.getX() + 2, me.getY(), me.getZ());
 	}
 
-	/** The client turned to look them in the chest, with time for it to have seen them arrive. */
+	/** The client turned to look them in the chest, until they are what it would hit. */
 	private static void face(ClientGameTestContext context, TestServerContext server, TestServerConnection connection, ServerPlayer other) {
 		Vec3 from = server.computeOnServer(s -> connection.getServerPlayer().position());
 		Vec3 at = server.computeOnServer(s -> other.position().add(0, 1.2, 0));
 		Tables.look(context, server, connection, from, at);
+		int id = other.getId();
+		context.waitFor(client -> client.hitResult instanceof EntityHitResult hit && hit.getEntity().getId() == id, 200);
 	}
 }
